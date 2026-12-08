@@ -1,4 +1,4 @@
-import { ATTRIBUTION_KEYS, sanitizeAttribution } from "./attribution.ts";
+import { ATTRIBUTION_KEYS, sanitizeAttribution, stripControlChars } from "./attribution.ts";
 import type { Attribution } from "./attribution.ts";
 
 // Booking metadata travels through Cal.com as `metadata[key]` prefill params
@@ -7,6 +7,18 @@ import type { Attribution } from "./attribution.ts";
 const CAL_LINK_PATTERN = /^[A-Za-z0-9._/-]{1,100}$/;
 const LANG_PATTERN = /^[a-z]{2}$/;
 const FB_COOKIE_PATTERN = /^[A-Za-z0-9._-]{1,200}$/;
+const USER_AGENT_MAX_LENGTH = 300;
+
+// Marks bookings that came from our own button. Not tracking data, so it is
+// sent even when tracking is blocked.
+export const BOOKING_SOURCE_KEY = "onzio_src";
+export const BOOKING_SOURCE_VALUE = "site_button";
+
+export function sanitizeUserAgent(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const cleaned = stripControlChars(value).trim().slice(0, USER_AGENT_MAX_LENGTH).trim();
+  return cleaned || undefined;
+}
 
 export function normalizeCalLink(raw: string | undefined): string | undefined {
   if (typeof raw !== "string") return undefined;
@@ -29,14 +41,44 @@ export type BookingConfigInput = {
   blocked: boolean;
   fbp: string | undefined;
   fbc: string | undefined;
+  userAgent?: string | undefined;
 };
 
 function validFbCookie(value: unknown): string | undefined {
   return typeof value === "string" && FB_COOKIE_PATTERN.test(value) ? value : undefined;
 }
 
+// Meta's fbc format: fb.<subdomainIndex>.<creationTimeMs>.<fbclid>.
+export function fbcFromFbclid(fbclid: unknown, captureMs: unknown): string | undefined {
+  if (typeof fbclid !== "string" || !FB_COOKIE_PATTERN.test(fbclid)) return undefined;
+  if (typeof captureMs !== "number" || !Number.isSafeInteger(captureMs) || captureMs <= 0) return undefined;
+  return validFbCookie(`fb.1.${captureMs}.${fbclid}`);
+}
+
+// The _fbc cookie wins; otherwise build it from the fbclid. Blocked -> none.
+export function resolveFbc(input: {
+  blocked: boolean;
+  fbcCookie: string | undefined;
+  fbclid: string | undefined;
+  fbclidAtMs: number | undefined;
+  nowMs: number;
+}): string | undefined {
+  if (input.blocked) return undefined;
+  const fromCookie = validFbCookie(input.fbcCookie);
+  if (fromCookie !== undefined) return fromCookie;
+  // A click time from the future is not credible; use the current time instead.
+  const at =
+    input.fbclidAtMs !== undefined &&
+    Number.isSafeInteger(input.fbclidAtMs) &&
+    input.fbclidAtMs > 0 &&
+    input.fbclidAtMs <= input.nowMs
+      ? input.fbclidAtMs
+      : input.nowMs;
+  return fbcFromFbclid(input.fbclid, at);
+}
+
 export function buildBookingConfig(input: BookingConfigInput): Record<string, string> {
-  const config: Record<string, string> = {};
+  const config: Record<string, string> = { [`metadata[${BOOKING_SOURCE_KEY}]`]: BOOKING_SOURCE_VALUE };
   const attribution = sanitizeAttribution(input.attribution);
   for (const key of ATTRIBUTION_KEYS) {
     if (key === "lang") continue;
@@ -52,6 +94,8 @@ export function buildBookingConfig(input: BookingConfigInput): Record<string, st
     const fbc = validFbCookie(input.fbc);
     if (fbp !== undefined) config["metadata[fbp]"] = fbp;
     if (fbc !== undefined) config["metadata[fbc]"] = fbc;
+    const userAgent = sanitizeUserAgent(input.userAgent);
+    if (userAgent !== undefined) config["metadata[client_ua]"] = userAgent;
   }
   return config;
 }
@@ -62,9 +106,10 @@ export type MetadataAttribution = {
   blocked: boolean;
   fbp: string | undefined;
   fbc: string | undefined;
+  userAgent: string | undefined;
 };
 
-function readOwn(record: Record<string, unknown>, key: string): unknown {
+export function readOwn(record: Record<string, unknown>, key: string): unknown {
   try {
     return Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined;
   } catch {
@@ -79,6 +124,7 @@ export function attributionFromMetadata(metadata: unknown): MetadataAttribution 
     blocked: false,
     fbp: undefined,
     fbc: undefined,
+    userAgent: undefined,
   };
   if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) return empty;
   const record = metadata as Record<string, unknown>;
@@ -97,5 +143,6 @@ export function attributionFromMetadata(metadata: unknown): MetadataAttribution 
     blocked,
     fbp: blocked ? undefined : validFbCookie(readOwn(record, "fbp")),
     fbc: blocked ? undefined : validFbCookie(readOwn(record, "fbc")),
+    userAgent: blocked ? undefined : sanitizeUserAgent(readOwn(record, "client_ua")),
   };
 }

@@ -1,6 +1,13 @@
-import { ATTRIBUTION_COOKIE, attributionFromSearch, mergeFirstTouch, parseAttributionCookie } from "./attribution.ts";
+import {
+  ATTRIBUTION_COOKIE,
+  attributionFromSearch,
+  fbclidAtFromCookie,
+  mergeFirstTouch,
+  parseAttributionCookie,
+} from "./attribution.ts";
 import type { Attribution } from "./attribution.ts";
 import { createClientDeduper } from "./event-id.ts";
+import { resolveFbc, sanitizeUserAgent } from "./metadata.ts";
 
 // Browser-only helpers for the booking embed. No PostHog here: the cal.com
 // webhook is the source of truth for the PostHog Schedule event.
@@ -40,11 +47,21 @@ export type BookingContext = {
   blocked: boolean;
   fbp: string | undefined;
   fbc: string | undefined;
+  userAgent: string | undefined;
 };
+
+function readUserAgent(): string | undefined {
+  try {
+    return typeof navigator !== "undefined" ? sanitizeUserAgent(navigator.userAgent) : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 export function readBookingContext(): BookingContext {
   const blocked = isTrackingBlockedInBrowser();
-  const fromCookie = parseAttributionCookie(readCookie(ATTRIBUTION_COOKIE));
+  const attributionCookie = readCookie(ATTRIBUTION_COOKIE);
+  const fromCookie = parseAttributionCookie(attributionCookie);
   let search = "";
   try {
     search = typeof location !== "undefined" ? location.search : "";
@@ -57,7 +74,14 @@ export function readBookingContext(): BookingContext {
     lang: "en",
     blocked,
     fbp: blocked ? undefined : readCookie("_fbp"),
-    fbc: blocked ? undefined : readCookie("_fbc"),
+    fbc: resolveFbc({
+      blocked,
+      fbcCookie: readCookie("_fbc"),
+      fbclid: attribution.fbclid,
+      fbclidAtMs: fbclidAtFromCookie(attributionCookie),
+      nowMs: Date.now(),
+    }),
+    userAgent: blocked ? undefined : readUserAgent(),
   };
 }
 

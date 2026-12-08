@@ -1,7 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { buildCapiPayload, buildPostHogCapture, sha256Normalized } from "../src/lib/booking/capi.ts";
+import {
+  POSTHOG_UUID_NAMESPACE,
+  buildCapiPayload,
+  buildPostHogCapture,
+  sha256Normalized,
+  uuidV5,
+} from "../src/lib/booking/capi.ts";
+
+const UUID_V5_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 const expectedHash = createHash("sha256").update("coach@example.com").digest("hex");
 
@@ -48,14 +56,26 @@ test("test_event_code is only present when set", () => {
   assert.equal(buildCapiPayload({ ...base, testEventCode: "TEST123" }).test_event_code, "TEST123");
 });
 
-test("omits undefined fields and never sends client IP or user agent", () => {
+test("client_user_agent is sent plain and only when provided", () => {
+  const ua = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36";
+  const base = { eventName: "Schedule", eventId: "schedule_abcdef", eventTimeSeconds: 1, email: "a@b.co" };
+  const [withUa] = buildCapiPayload({ ...base, userAgent: ua }).data;
+  assert.equal(withUa.user_data.client_user_agent, ua);
+  assert.equal(withUa.user_data.em?.length, 1);
+  const [without] = buildCapiPayload(base).data;
+  assert.equal("client_user_agent" in without.user_data, false);
+  const [empty] = buildCapiPayload({ ...base, userAgent: "" }).data;
+  assert.equal("client_user_agent" in empty.user_data, false);
+});
+
+test("omits undefined fields and never sends client IP", () => {
   const payload = buildCapiPayload({ eventName: "Schedule", eventId: "schedule_abcdef", eventTimeSeconds: 1.9 });
   const [event] = payload.data;
   assert.equal(event.event_time, 1);
   assert.equal("event_source_url" in event, false);
   assert.deepEqual(event.user_data, {});
   const json = JSON.stringify(payload);
-  for (const field of ["client_ip_address", "client_user_agent", "ip", "user_agent"]) {
+  for (const field of ["client_ip_address", "client_user_agent", "user_agent"]) {
     assert.equal(json.includes(field), false, field);
   }
   assert.equal(json.includes("undefined"), false);
@@ -73,6 +93,7 @@ test("buildPostHogCapture is anonymous and carries the event id", () => {
     api_key: "phc_test",
     event: "Schedule",
     distinct_id: "schedule_abcdef",
+    uuid: uuidV5("schedule_abcdef", POSTHOG_UUID_NAMESPACE),
     properties: {
       lang: "en",
       utm_source: "facebook",
@@ -81,4 +102,25 @@ test("buildPostHogCapture is anonymous and carries the event id", () => {
       $process_person_profile: false,
     },
   });
+});
+
+test("uuidV5 matches the RFC 4122 / python uuid5 known vector", () => {
+  assert.equal(uuidV5("www.example.com", "6ba7b810-9dad-11d1-80b4-00c04fd430c8"), "2ed6657d-e927-568b-95e1-2665a8aea6a2");
+});
+
+test("uuidV5 rejects a malformed namespace", () => {
+  assert.throws(() => uuidV5("x", "not-a-uuid"));
+});
+
+test("PostHog uuid is stable per booking, differs per uid and is a v5 uuid", () => {
+  const capture = (eventId: string) =>
+    buildPostHogCapture({ apiKey: "phc_test", distinctId: eventId, eventName: "Schedule", eventId });
+  const a1 = capture("schedule_bk_aaaaaa").uuid;
+  const a2 = capture("schedule_bk_aaaaaa").uuid;
+  const b = capture("schedule_bk_bbbbbb").uuid;
+  assert.equal(a1, a2);
+  assert.notEqual(a1, b);
+  assert.match(a1, UUID_V5_PATTERN);
+  assert.match(b, UUID_V5_PATTERN);
+  assert.match(POSTHOG_UUID_NAMESPACE, /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
 });

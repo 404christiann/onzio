@@ -22,7 +22,7 @@ const DEFAULT_MAX_LENGTH = 100;
 const FBCLID_MAX_LENGTH = 200;
 const LANG_PATTERN = /^[a-z]{2}$/;
 
-function stripControlChars(value: string): string {
+export function stripControlChars(value: string): string {
   let out = "";
   for (let i = 0; i < value.length; i += 1) {
     const code = value.charCodeAt(i);
@@ -81,6 +81,24 @@ export function parseAttributionCookie(raw: string | undefined): Attribution {
     return sanitizeAttribution(JSON.parse(decoded));
   } catch {
     return {};
+  }
+}
+
+// PR #13 stores the click time as `fbclidAt` (integer ms) in the same cookie.
+// It is not an attribution key, so it is read separately and only if sane.
+export function fbclidAtFromCookie(raw: string | undefined): number | undefined {
+  if (typeof raw !== "string" || !raw) return undefined;
+  try {
+    const decoded = raw.startsWith("%") ? decodeURIComponent(raw) : raw;
+    const parsed: unknown = JSON.parse(decoded);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return undefined;
+    const record = parsed as Record<string, unknown>;
+    if (!Object.prototype.hasOwnProperty.call(record, "fbclidAt")) return undefined;
+    const value = record.fbclidAt;
+    const ms = typeof value === "string" && /^\d{1,16}$/.test(value) ? Number(value) : value;
+    return typeof ms === "number" && Number.isSafeInteger(ms) && ms > 0 ? ms : undefined;
+  } catch {
+    return undefined;
   }
 }
 

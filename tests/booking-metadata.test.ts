@@ -1,8 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { attributionFromMetadata, buildBookingConfig, normalizeCalLink } from "../src/lib/booking/metadata.ts";
+import {
+  attributionFromMetadata,
+  buildBookingConfig,
+  fbcFromFbclid,
+  normalizeCalLink,
+  resolveFbc,
+  sanitizeUserAgent,
+} from "../src/lib/booking/metadata.ts";
 import {
   attributionFromSearch,
+  fbclidAtFromCookie,
   mergeFirstTouch,
   parseAttributionCookie,
   sanitizeAttribution,
@@ -45,6 +53,7 @@ test("buildBookingConfig maps attribution, lang and fb cookies", () => {
     fbc: "fb.1.1700000000000.IwAR1",
   });
   assert.deepEqual(config, {
+    "metadata[onzio_src]": "site_button",
     "metadata[utm_source]": "facebook",
     "metadata[utm_medium]": "paid",
     "metadata[fbclid]": "IwAR1",
@@ -69,6 +78,7 @@ test("buildBookingConfig enforces caps and patterns", () => {
     fbc: "c".repeat(201),
   });
   assert.deepEqual(config, {
+    "metadata[onzio_src]": "site_button",
     "metadata[utm_campaign]": "c".repeat(100),
     "metadata[fbclid]": "f".repeat(200),
   });
@@ -85,8 +95,10 @@ test("buildBookingConfig marks blocked visitors and drops fb cookies", () => {
     blocked: true,
     fbp: "fb.1.1700000000000.123",
     fbc: "fb.1.1700000000000.IwAR1",
+    userAgent: "Mozilla/5.0 Test",
   });
   assert.deepEqual(config, {
+    "metadata[onzio_src]": "site_button",
     "metadata[utm_source]": "google",
     "metadata[lang]": "en",
     "metadata[tracking_blocked]": "1",
@@ -102,6 +114,8 @@ test("buildBookingConfig never emits PII keys", () => {
   } as unknown as Record<string, string>;
   const config = buildBookingConfig({ attribution: hostile, lang: "en", blocked: false, fbp: undefined, fbc: undefined });
   const allowed = new Set([
+    "metadata[onzio_src]",
+    "metadata[client_ua]",
     "metadata[utm_source]",
     "metadata[utm_medium]",
     "metadata[utm_campaign]",
@@ -122,7 +136,7 @@ test("buildBookingConfig never emits PII keys", () => {
 });
 
 test("attributionFromMetadata survives hostile input", () => {
-  const empty = { attribution: {}, lang: undefined, blocked: false, fbp: undefined, fbc: undefined };
+  const empty = { attribution: {}, lang: undefined, blocked: false, fbp: undefined, fbc: undefined, userAgent: undefined };
   for (const input of [undefined, null, "string", 42, [], ["utm_source"], true]) {
     assert.deepEqual(attributionFromMetadata(input), empty);
   }
@@ -140,6 +154,7 @@ test("attributionFromMetadata survives hostile input", () => {
     tracking_blocked: 1,
     fbp: "fb.1.1.1 <script>",
     fbc: "fb.1.1.2",
+    client_ua: { nested: true },
     __proto__: { utm_term: "polluted" },
   });
   assert.deepEqual(result, {
@@ -148,11 +163,91 @@ test("attributionFromMetadata survives hostile input", () => {
     blocked: false,
     fbp: undefined,
     fbc: "fb.1.1.2",
+    userAgent: undefined,
   });
 
   assert.equal(attributionFromMetadata({ tracking_blocked: "true" }).blocked, false);
   assert.equal(attributionFromMetadata({ tracking_blocked: "1", fbp: "fb.1.1.1" }).blocked, true);
   assert.equal(attributionFromMetadata({ tracking_blocked: "1", fbp: "fb.1.1.1" }).fbp, undefined);
+});
+
+test("sanitizeUserAgent trims, strips control chars and caps at 300", () => {
+  assert.equal(sanitizeUserAgent("  Mozilla/5.0 (X11)\u0000\u0007\r\n "), "Mozilla/5.0 (X11)");
+  assert.equal(sanitizeUserAgent("a".repeat(500)), "a".repeat(300));
+  assert.equal(sanitizeUserAgent("\u0001\u0002  "), undefined);
+  for (const value of [undefined, null, 42, {}, ["ua"], ""]) assert.equal(sanitizeUserAgent(value), undefined);
+});
+
+test("user agent round-trips through booking metadata, unless blocked", () => {
+  const ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15";
+  const base = { attribution: {}, lang: "en", fbp: undefined, fbc: undefined };
+  const config = buildBookingConfig({ ...base, blocked: false, userAgent: ua });
+  assert.equal(config["metadata[client_ua]"], ua);
+  assert.equal(attributionFromMetadata({ client_ua: config["metadata[client_ua]"] }).userAgent, ua);
+  assert.equal("metadata[client_ua]" in buildBookingConfig({ ...base, blocked: true, userAgent: ua }), false);
+  assert.equal("metadata[client_ua]" in buildBookingConfig({ ...base, blocked: false }), false);
+  assert.equal(attributionFromMetadata({ tracking_blocked: "1", client_ua: ua }).userAgent, undefined);
+});
+
+test("server-side read sanitizes the user agent again", () => {
+  assert.equal(attributionFromMetadata({ client_ua: "  Evil\u0000UA\n" }).userAgent, "EvilUA");
+  assert.equal(attributionFromMetadata({ client_ua: "u".repeat(1000) }).userAgent, "u".repeat(300));
+  assert.equal(attributionFromMetadata({ client_ua: "" }).userAgent, undefined);
+  assert.equal(attributionFromMetadata({ client_ua: 7 }).userAgent, undefined);
+  const inherited = Object.create({ client_ua: "inherited" }) as Record<string, unknown>;
+  assert.equal(attributionFromMetadata(inherited).userAgent, undefined);
+});
+
+test("the site button marker is always sent, even when blocked", () => {
+  for (const blocked of [true, false]) {
+    const config = buildBookingConfig({ attribution: {}, lang: undefined, blocked, fbp: undefined, fbc: undefined });
+    assert.equal(config["metadata[onzio_src]"], "site_button");
+  }
+});
+
+test("fbcFromFbclid builds fb.1.<ms>.<fbclid> and validates", () => {
+  assert.equal(fbcFromFbclid("IwAR123", 1700000000000), "fb.1.1700000000000.IwAR123");
+  assert.equal(fbcFromFbclid("bad id;", 1700000000000), undefined);
+  assert.equal(fbcFromFbclid("", 1700000000000), undefined);
+  assert.equal(fbcFromFbclid(undefined, 1700000000000), undefined);
+  assert.equal(fbcFromFbclid("IwAR123", 0), undefined);
+  assert.equal(fbcFromFbclid("IwAR123", -5), undefined);
+  assert.equal(fbcFromFbclid("IwAR123", 1.5), undefined);
+  assert.equal(fbcFromFbclid("IwAR123", Number.NaN), undefined);
+  assert.equal(fbcFromFbclid("IwAR123", Number.POSITIVE_INFINITY), undefined);
+  assert.equal(fbcFromFbclid("f".repeat(200), 1700000000000), undefined);
+});
+
+test("resolveFbc: cookie wins, then fbclid + fbclidAt, then fbclid + now; blocked -> none", () => {
+  const now = 1800000000000;
+  const base = { blocked: false, fbcCookie: undefined, fbclid: "IwAR9", fbclidAtMs: undefined, nowMs: now };
+  assert.equal(resolveFbc({ ...base, fbcCookie: "fb.1.1.cookie", fbclidAtMs: 1700000000000 }), "fb.1.1.cookie");
+  assert.equal(resolveFbc({ ...base, fbclidAtMs: 1700000000000 }), "fb.1.1700000000000.IwAR9");
+  assert.equal(resolveFbc(base), `fb.1.${now}.IwAR9`);
+  // Unusable timestamps fall back to the supplied now.
+  for (const bad of [0, -1, 1.5, Number.NaN, now + 10_000]) {
+    assert.equal(resolveFbc({ ...base, fbclidAtMs: bad }), `fb.1.${now}.IwAR9`, String(bad));
+  }
+  // An invalid cookie does not win; an invalid fbclid yields nothing.
+  assert.equal(resolveFbc({ ...base, fbcCookie: "bad cookie;" }), `fb.1.${now}.IwAR9`);
+  assert.equal(resolveFbc({ ...base, fbclid: "bad id;" }), undefined);
+  assert.equal(resolveFbc({ ...base, fbclid: undefined }), undefined);
+  assert.equal(resolveFbc({ ...base, blocked: true, fbcCookie: "fb.1.1.cookie" }), undefined);
+  assert.equal(resolveFbc({ ...base, blocked: true, fbclidAtMs: 1700000000000 }), undefined);
+});
+
+test("fbclidAtFromCookie reads a sane integer from the attribution cookie", () => {
+  const encode = (value: unknown) => encodeURIComponent(JSON.stringify(value));
+  assert.equal(fbclidAtFromCookie(encode({ fbclid: "x", fbclidAt: 1700000000000 })), 1700000000000);
+  assert.equal(fbclidAtFromCookie(JSON.stringify({ fbclidAt: "1700000000000" })), 1700000000000);
+  for (const bad of [0, -1, 1.5, "abc", null, true, [1], {}, 1e300]) {
+    assert.equal(fbclidAtFromCookie(encode({ fbclidAt: bad })), undefined, JSON.stringify(bad));
+  }
+  assert.equal(fbclidAtFromCookie(encode({ utm_source: "x" })), undefined);
+  assert.equal(fbclidAtFromCookie("%zz"), undefined);
+  assert.equal(fbclidAtFromCookie("not json"), undefined);
+  assert.equal(fbclidAtFromCookie(undefined), undefined);
+  assert.equal(fbclidAtFromCookie(encode([1700000000000])), undefined);
 });
 
 test("attribution helpers sanitize, parse cookies and keep first touch", () => {

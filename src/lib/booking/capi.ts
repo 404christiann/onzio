@@ -1,7 +1,26 @@
 import { createHash } from "node:crypto";
 
-// Meta Conversions API and PostHog capture bodies. No client IP or user agent:
-// booking webhooks come from cal.com's servers, not the visitor's browser.
+// Meta Conversions API and PostHog capture bodies. No client IP: booking
+// webhooks come from cal.com's servers, not the visitor's browser. The visitor's
+// user agent is captured in the browser at click time (booking metadata) and is
+// sent plain, as Meta requires client_user_agent for website events.
+
+// Fixed project namespace for deriving PostHog event uuids (UUID v5).
+export const POSTHOG_UUID_NAMESPACE = "5d0c6a1e-7b3f-4e92-9a48-2f6c1d8b0e57";
+
+export function uuidV5(name: string, namespace: string): string {
+  const nsHex = namespace.replace(/-/g, "");
+  if (!/^[0-9a-fA-F]{32}$/.test(nsHex)) throw new Error("invalid namespace uuid");
+  const hash = createHash("sha1")
+    .update(Buffer.from(nsHex, "hex"))
+    .update(name, "utf8")
+    .digest();
+  const bytes = Buffer.from(hash.subarray(0, 16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x50;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = bytes.toString("hex");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
 
 export function sha256Normalized(value: string): string {
   return createHash("sha256").update(value.trim().toLowerCase(), "utf8").digest("hex");
@@ -11,6 +30,7 @@ export type CapiUserData = {
   em?: string[];
   fbp?: string;
   fbc?: string;
+  client_user_agent?: string;
 };
 
 export type CapiEvent = {
@@ -35,12 +55,14 @@ export function buildCapiPayload(input: {
   email?: string;
   fbp?: string;
   fbc?: string;
+  userAgent?: string;
   testEventCode?: string;
 }): CapiPayload {
   const userData: CapiUserData = {};
   if (input.email) userData.em = [sha256Normalized(input.email)];
   if (input.fbp) userData.fbp = input.fbp;
   if (input.fbc) userData.fbc = input.fbc;
+  if (input.userAgent) userData.client_user_agent = input.userAgent;
 
   const event: CapiEvent = {
     event_name: input.eventName,
@@ -60,6 +82,7 @@ export type PostHogCapture = {
   api_key: string;
   event: string;
   distinct_id: string;
+  uuid: string;
   properties: Record<string, unknown>;
 };
 
@@ -80,6 +103,8 @@ export function buildPostHogCapture(input: {
     api_key: input.apiKey,
     event: input.eventName,
     distinct_id: input.distinctId,
+    // Deterministic per booking so a redelivered webhook dedupes in PostHog.
+    uuid: uuidV5(input.eventId, POSTHOG_UUID_NAMESPACE),
     properties,
   };
 }

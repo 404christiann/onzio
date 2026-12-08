@@ -1,6 +1,6 @@
 import { verifyCalSignature } from "./signature.ts";
-import { scheduleEventId } from "./event-id.ts";
-import { attributionFromMetadata } from "./metadata.ts";
+import { isConfirmedBookingStatus, scheduleEventId } from "./event-id.ts";
+import { BOOKING_SOURCE_KEY, BOOKING_SOURCE_VALUE, attributionFromMetadata, readOwn } from "./metadata.ts";
 import type { Attribution } from "./attribution.ts";
 
 export type ScheduleEvent = {
@@ -11,6 +11,7 @@ export type ScheduleEvent = {
   blocked: boolean;
   fbp: string | undefined;
   fbc: string | undefined;
+  userAgent: string | undefined;
 };
 
 export type CalWebhookResult =
@@ -56,9 +57,22 @@ export function evaluateCalWebhook(input: {
   }
   if (!isRecord(parsed)) return { kind: "reject", status: 400, reason: "invalid json" };
 
-  if (parsed.triggerEvent !== "BOOKING_CREATED") return { kind: "ignored" };
+  // Schedule means a confirmed booking. A booking that needs host approval first
+  // arrives as BOOKING_REQUESTED/PENDING and again as BOOKING_CREATED/ACCEPTED
+  // (same uid) once accepted; instant bookings arrive as CREATED/ACCEPTED.
+  const trigger = parsed.triggerEvent;
+  if (trigger !== "BOOKING_CREATED" && trigger !== "BOOKING_CONFIRMED") return { kind: "ignored" };
 
   const payload = isRecord(parsed.payload) ? parsed.payload : undefined;
+  if (!payload || !isConfirmedBookingStatus(payload.status)) return { kind: "ignored" };
+
+  // Only bookings started from our own button count; direct cal.com bookings
+  // and other event types fire nothing.
+  const metadataRecord = isRecord(payload.metadata) ? payload.metadata : undefined;
+  if (!metadataRecord || readOwn(metadataRecord, BOOKING_SOURCE_KEY) !== BOOKING_SOURCE_VALUE) {
+    return { kind: "ignored" };
+  }
+
   const eventId = payload ? scheduleEventId(payload.uid) : undefined;
   if (!payload || !eventId) return { kind: "reject", status: 400, reason: "invalid booking uid" };
 
@@ -73,6 +87,7 @@ export function evaluateCalWebhook(input: {
       blocked: meta.blocked,
       fbp: meta.fbp,
       fbc: meta.fbc,
+      userAgent: meta.userAgent,
     },
   };
 }
@@ -80,11 +95,15 @@ export function evaluateCalWebhook(input: {
 export function planScheduleEvents(input: {
   blocked: boolean;
   hasEmail: boolean;
+  hasUserAgent: boolean;
   pixelId: string | null | undefined;
   capiToken: string | null | undefined;
   posthogKey: string | null | undefined;
 }): { capi: boolean; posthog: boolean } {
-  const capi = !!input.pixelId && !!input.capiToken && !input.blocked && input.hasEmail;
+  // Meta requires client_user_agent for website events: without it skip CAPI
+  // rather than send an invalid event.
+  const capi =
+    !!input.pixelId && !!input.capiToken && !input.blocked && input.hasEmail && input.hasUserAgent;
   // Opt-out never disables PostHog: its capture is anonymous (no person profile, no PII).
   const posthog = !!input.posthogKey;
   return { capi, posthog };
