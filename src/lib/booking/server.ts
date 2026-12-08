@@ -1,0 +1,41 @@
+import type { CapiPayload, PostHogCapture } from "./capi.ts";
+
+// Server-only senders. Failures are swallowed and logged with fixed strings
+// only: never the URL (it carries the token), the token, or the body.
+
+const SEND_TIMEOUT_MS = 2000;
+
+export async function sendCapi(
+  payload: CapiPayload,
+  options: { pixelId: string; token: string },
+): Promise<void> {
+  try {
+    const url = `https://graph.facebook.com/v21.0/${encodeURIComponent(options.pixelId)}/events?access_token=${encodeURIComponent(options.token)}`;
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      cache: "no-store",
+      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+    });
+    if (!response.ok) console.error("CAPI send failed");
+  } catch {
+    console.error("CAPI send failed");
+  }
+}
+
+export async function sendPostHog(body: PostHogCapture, host: string): Promise<void> {
+  try {
+    const base = host.replace(/\/+$/, "");
+    const response = await fetch(`${base}/capture/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      cache: "no-store",
+      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+    });
+    if (!response.ok) console.error("PostHog send failed");
+  } catch {
+    console.error("PostHog send failed");
+  }
+}
