@@ -25,6 +25,11 @@ export function leadResponseBody(realSend: boolean): { ok: true; sent?: true } {
   return realSend ? { ok: true, sent: true } : { ok: true };
 }
 
+/** Browser Lead fires only when the server confirms a real send (not the honeypot's neutral ok). */
+export function shouldFireBrowserLead(result: { ok?: boolean; sent?: boolean } | null | undefined): boolean {
+  return result?.sent === true;
+}
+
 export function planLeadEvents(input: {
   emailSent: boolean;
   blocked: boolean;

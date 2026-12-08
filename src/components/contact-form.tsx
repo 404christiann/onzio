@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { contactInterests } from "@/lib/contact";
 import { getPostHogDistinctId, getStoredAttribution, track } from "@/lib/tracking/browser";
 import { createEventId } from "@/lib/tracking/event-id";
+import { shouldFireBrowserLead } from "@/lib/tracking/plan";
 
 type FormStatus = "idle" | "sending" | "success" | "error";
 export function ContactForm() {
@@ -45,7 +46,7 @@ export function ContactForm() {
         throw new Error(result.message ?? "Your inquiry could not be sent. Please try again.");
       }
 
-      if (result.sent === true) track("Lead", {}, { eventId });
+      if (shouldFireBrowserLead(result)) track("Lead", {}, { eventId });
       form.reset();
       setStatus("success");
     } catch (error) {

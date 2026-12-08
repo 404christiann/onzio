@@ -5,6 +5,7 @@ import {
   planBrowserFanout,
   planLeadEvents,
   shouldCaptureInPostHogFromBrowser,
+  shouldFireBrowserLead,
 } from "../src/lib/tracking/plan.ts";
 
 test("browser skips PostHog for server-owned Lead only", () => {
@@ -51,4 +52,15 @@ test("planBrowserFanout", () => {
   assert.deepEqual(planBrowserFanout({ blocked: false, pixelId: "123", posthogKey: "phc" }), { meta: true, posthog: true });
   assert.deepEqual(planBrowserFanout({ blocked: true, pixelId: "123", posthogKey: "phc" }), { meta: false, posthog: true });
   assert.deepEqual(planBrowserFanout({ blocked: false, pixelId: "", posthogKey: "" }), { meta: false, posthog: false });
+});
+
+test("browser Lead fires only when the server reports sent === true", () => {
+  assert.equal(shouldFireBrowserLead({ ok: true, sent: true }), true);
+  assert.equal(shouldFireBrowserLead({ ok: true }), false);
+  assert.equal(shouldFireBrowserLead({ ok: true, sent: false }), false);
+  assert.equal(shouldFireBrowserLead({ sent: undefined }), false);
+  assert.equal(shouldFireBrowserLead({ ok: true, sent: "true" as unknown as boolean }), false);
+  assert.equal(shouldFireBrowserLead({ ok: true, sent: 1 as unknown as boolean }), false);
+  assert.equal(shouldFireBrowserLead(null), false);
+  assert.equal(shouldFireBrowserLead(undefined), false);
 });

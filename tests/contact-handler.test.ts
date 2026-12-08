@@ -202,7 +202,14 @@ test("unset tracking env sends no tracking", async () => {
   assert.equal(h.capi.length + h.posthog.length, 0);
 });
 
-test("opt-out cookie blocks CAPI but PostHog Lead is unaffected by plan", async () => {
+test("opt-out cookie alone blocks CAPI but PostHog Lead still sends", async () => {
+  const h = harness();
+  await run(h, validBody, { cookie: "onzio_privacy_optout=1" });
+  assert.equal(h.capi.length, 0);
+  assert.equal(h.posthog.length, 1);
+});
+
+test("Sec-GPC header alone blocks CAPI but PostHog Lead still sends", async () => {
   const h = harness();
   await run(h, validBody, { "sec-gpc": "1" });
   assert.equal(h.capi.length, 0);
