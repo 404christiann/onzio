@@ -1,10 +1,11 @@
+import { buildCapiUrl } from "./capi.ts";
 import type { CapiPayload, PostHogCaptureBody } from "./capi.ts";
 
 const SEND_TIMEOUT_MS = 2000;
 
 export async function sendCapi(payload: CapiPayload, config: { pixelId: string; token: string }): Promise<void> {
   try {
-    const url = `https://graph.facebook.com/v21.0/${encodeURIComponent(config.pixelId)}/events?access_token=${encodeURIComponent(config.token)}`;
+    const url = buildCapiUrl(config.pixelId, config.token);
     const response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

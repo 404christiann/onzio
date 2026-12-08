@@ -6,7 +6,7 @@ import type { Attribution } from "@/lib/tracking/attribution";
 import { buildCapiPayload, buildPostHogCapture, fbcFromFbclid } from "@/lib/tracking/capi";
 import { isTrackingBlocked, parseCookieHeader } from "@/lib/tracking/consent";
 import { isValidEventId } from "@/lib/tracking/event-id";
-import { planLeadEvents } from "@/lib/tracking/plan";
+import { leadResponseBody, planLeadEvents } from "@/lib/tracking/plan";
 import { sendCapi, sendPostHog } from "@/lib/tracking/server";
 
 export const runtime = "nodejs";
@@ -55,7 +55,7 @@ async function scheduleLeadEvents(request: Request, lead: LeadContext): Promise<
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://onziofutbol.com";
     const origin = request.headers.get("origin") || siteUrl.replace(/\/+$/, "");
     const clientIp = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || undefined;
-    const fbc = cookies._fbc || (lead.attribution.fbclid ? fbcFromFbclid(lead.attribution.fbclid, Date.now()) : undefined);
+    const fbc = cookies._fbc || (lead.attribution.fbclid ? fbcFromFbclid(lead.attribution.fbclid, lead.attribution.fbclidAt ?? Date.now()) : undefined);
     const payload = buildCapiPayload({
       eventName: "Lead",
       eventId: lead.eventId,
@@ -81,7 +81,7 @@ async function scheduleLeadEvents(request: Request, lead: LeadContext): Promise<
       eventId: lead.eventId,
       properties: {
         ...(lead.lang ? { lang: lead.lang } : {}),
-        ...lead.attribution,
+        ...Object.fromEntries(Object.entries(lead.attribution).filter(([key]) => key !== "fbclidAt")),
       },
     });
     sends.push(() => sendPostHog(body, host));
@@ -122,7 +122,7 @@ function escapeHtml(value: string) {
   })[character] ?? character);
 }
 
-function json(body: { ok: boolean; message?: string }, status = 200) {
+function json(body: { ok: boolean; sent?: boolean; message?: string }, status = 200) {
   return Response.json(body, {
     status,
     headers: { "Cache-Control": "no-store" },
@@ -149,7 +149,7 @@ export async function POST(request: Request) {
   const interest = readString(payload.interest) as ContactInterest;
   const companyWebsite = readString(payload.companyWebsite);
 
-  if (companyWebsite) return json({ ok: true });
+  if (companyWebsite) return json(leadResponseBody(false));
 
   const emailIsValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const phoneIsValid = /^[+()\d.\-\s]{7,30}$/.test(phone) && phone.replace(/\D/g, "").length >= 7;
@@ -218,7 +218,7 @@ export async function POST(request: Request) {
 
     if (eventId) await fireLeadEvents(request, { eventId, email, phone, attribution, lang, posthogId });
 
-    return json({ ok: true });
+    return json(leadResponseBody(true));
   } catch {
     console.error("Contact form delivery failed");
     return json({ ok: false, message: "Your inquiry could not be sent. Please try again." }, 502);

@@ -3,7 +3,7 @@ import { ATTRIBUTION_COOKIE, parseAttributionCookie } from "./attribution.ts";
 import type { Attribution } from "./attribution.ts";
 import { isTrackingBlocked, parseCookieHeader } from "./consent.ts";
 import { createDeduper, createEventId } from "./event-id.ts";
-import { planBrowserFanout } from "./plan.ts";
+import { planBrowserFanout, shouldCaptureInPostHogFromBrowser } from "./plan.ts";
 
 export type TrackEventName = "PageView" | "ViewContent" | "Lead";
 
@@ -13,6 +13,7 @@ type FbqFunction = ((...args: unknown[]) => void) & {
   push?: unknown;
   loaded?: boolean;
   version?: string;
+  disablePushState?: boolean;
 };
 
 declare global {
@@ -65,6 +66,8 @@ export function loadMetaPixel(pixelId: string): void {
   fbq.loaded = true;
   fbq.version = "2.0";
   fbq.queue = [];
+  // Our own track("PageView") is the only PageView; stop the pixel's history listener.
+  fbq.disablePushState = true;
   window.fbq = fbq;
   if (!window._fbq) window._fbq = fbq;
 
@@ -91,7 +94,7 @@ export function track(name: TrackEventName, props?: Record<string, unknown>, opt
       window.fbq("track", name, properties, { eventID: eventId });
     }
 
-    if (plan.posthog && posthogInstance) {
+    if (plan.posthog && posthogInstance && shouldCaptureInPostHogFromBrowser(name)) {
       posthogInstance.capture(name, { ...properties, event_id: eventId });
     }
   } catch {

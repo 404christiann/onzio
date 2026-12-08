@@ -13,6 +13,18 @@ export function planBrowserFanout(input: {
   };
 }
 
+/** Events the server also sends to PostHog; the browser must not capture them there. */
+export const SERVER_OWNED_EVENTS: readonly string[] = ["Lead"];
+
+export function shouldCaptureInPostHogFromBrowser(eventName: string): boolean {
+  return !SERVER_OWNED_EVENTS.includes(eventName);
+}
+
+/** Neutral body for the contact endpoint; `sent` appears only after a real send. */
+export function leadResponseBody(realSend: boolean): { ok: true; sent?: true } {
+  return realSend ? { ok: true, sent: true } : { ok: true };
+}
+
 export function planLeadEvents(input: {
   emailSent: boolean;
   blocked: boolean;

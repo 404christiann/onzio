@@ -40,12 +40,12 @@ export function ContactForm() {
         }),
       });
 
-      const result = await response.json() as { ok?: boolean; message?: string };
+      const result = await response.json() as { ok?: boolean; sent?: boolean; message?: string };
       if (!response.ok || !result.ok) {
         throw new Error(result.message ?? "Your inquiry could not be sent. Please try again.");
       }
 
-      track("Lead", {}, { eventId });
+      if (result.sent === true) track("Lead", {}, { eventId });
       form.reset();
       setStatus("success");
     } catch (error) {

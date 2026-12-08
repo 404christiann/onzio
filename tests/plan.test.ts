@@ -1,6 +1,23 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { planBrowserFanout, planLeadEvents } from "../src/lib/tracking/plan.ts";
+import {
+  leadResponseBody,
+  planBrowserFanout,
+  planLeadEvents,
+  shouldCaptureInPostHogFromBrowser,
+} from "../src/lib/tracking/plan.ts";
+
+test("browser skips PostHog for server-owned Lead only", () => {
+  assert.equal(shouldCaptureInPostHogFromBrowser("Lead"), false);
+  assert.equal(shouldCaptureInPostHogFromBrowser("PageView"), true);
+  assert.equal(shouldCaptureInPostHogFromBrowser("ViewContent"), true);
+});
+
+test("leadResponseBody flags only real sends", () => {
+  assert.deepEqual(leadResponseBody(true), { ok: true, sent: true });
+  assert.deepEqual(leadResponseBody(false), { ok: true });
+  assert.equal("sent" in leadResponseBody(false), false);
+});
 
 const configured = { pixelId: "123", capiToken: "token", posthogKey: "phc_key" };
 

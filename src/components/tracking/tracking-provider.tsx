@@ -18,7 +18,9 @@ let pricingViewed = false;
 
 function captureAttribution() {
   try {
-    const merged = mergeFirstTouch(getStoredAttribution(), attributionFromSearch(window.location.search));
+    const incoming = attributionFromSearch(window.location.search);
+    if (incoming.fbclid) incoming.fbclidAt = Date.now();
+    const merged = mergeFirstTouch(getStoredAttribution(), incoming);
     if (Object.keys(merged).length === 0) return;
     const secure = window.location.protocol === "https:" ? "; Secure" : "";
     document.cookie = `${ATTRIBUTION_COOKIE}=${serializeAttributionCookie(merged)}; path=/; max-age=${ATTRIBUTION_MAX_AGE_SECONDS}; SameSite=Lax${secure}`;

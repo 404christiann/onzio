@@ -10,7 +10,10 @@ export const ATTRIBUTION_KEYS = [
 ] as const;
 
 export type AttributionKey = (typeof ATTRIBUTION_KEYS)[number];
-export type Attribution = Partial<Record<AttributionKey, string>>;
+export type Attribution = Partial<Record<AttributionKey, string>> & {
+  /** Capture time (ms since epoch) of the stored fbclid. Internal: used only to build fbc. */
+  fbclidAt?: number;
+};
 
 export const ATTRIBUTION_COOKIE = "onzio_attr";
 export const ATTRIBUTION_MAX_AGE_SECONDS = 90 * 24 * 60 * 60;
@@ -18,6 +21,15 @@ export const ATTRIBUTION_MAX_AGE_SECONDS = 90 * 24 * 60 * 60;
 const DEFAULT_MAX_LENGTH = 100;
 const FBCLID_MAX_LENGTH = 200;
 const LANG_PATTERN = /^[a-z]{2}$/;
+const MIN_CAPTURE_MS = 1_000_000_000_000; // 2001-09-09
+const MAX_CAPTURE_MS = 32_503_680_000_000; // year 3000
+
+function sanitizeCaptureMs(value: unknown): number | undefined {
+  if (typeof value !== "number" || !Number.isSafeInteger(value)) return undefined;
+  if (value < MIN_CAPTURE_MS || value > MAX_CAPTURE_MS) return undefined;
+  return value;
+}
+
 function stripControlChars(value: string): string {
   let out = "";
   for (const character of value) {
@@ -49,6 +61,10 @@ export function sanitizeAttribution(input: unknown): Attribution {
       const value = sanitizeValue(key, source[key]);
       if (value !== undefined) result[key] = value;
     }
+    if (result.fbclid !== undefined && Object.prototype.hasOwnProperty.call(source, "fbclidAt")) {
+      const at = sanitizeCaptureMs(source.fbclidAt);
+      if (at !== undefined) result.fbclidAt = at;
+    }
   } catch {
     return {};
   }
@@ -75,7 +91,10 @@ export function mergeFirstTouch(existing: Attribution, incoming: Attribution): A
   if (Object.keys(safeExisting).length === 0) return safeIncoming;
   const merged: Attribution = { ...safeExisting };
   for (const key of ATTRIBUTION_KEYS) {
-    if (merged[key] === undefined && safeIncoming[key] !== undefined) merged[key] = safeIncoming[key];
+    if (merged[key] === undefined && safeIncoming[key] !== undefined) {
+      merged[key] = safeIncoming[key];
+      if (key === "fbclid" && safeIncoming.fbclidAt !== undefined) merged.fbclidAt = safeIncoming.fbclidAt;
+    }
   }
   return merged;
 }

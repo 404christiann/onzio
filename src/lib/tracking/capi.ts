@@ -4,8 +4,25 @@ export function sha256Normalized(value: string): string {
   return createHash("sha256").update(value.trim().toLowerCase()).digest("hex");
 }
 
-export function fbcFromFbclid(fbclid: string, nowMs: number): string {
-  return `fb.1.${nowMs}.${fbclid}`;
+export function fbcFromFbclid(fbclid: string, captureMs: number): string {
+  return `fb.1.${captureMs}.${fbclid}`;
+}
+
+/** Digits-only phone with country code for Meta hashing; US default for 10 digits. */
+export function normalizePhone(raw: string): string | undefined {
+  if (typeof raw !== "string") return undefined;
+  const hasPlus = raw.trim().startsWith("+");
+  let digits = raw.replace(/\D/g, "");
+  if (!hasPlus) digits = digits.replace(/^0+/, "");
+  if (digits.length < 10 || digits.length > 15) return undefined;
+  if (digits.length === 10 && !hasPlus) return `1${digits}`;
+  return digits;
+}
+
+export const GRAPH_API_VERSION = "v27.0";
+
+export function buildCapiUrl(pixelId: string, token: string): string {
+  return `https://graph.facebook.com/${GRAPH_API_VERSION}/${encodeURIComponent(pixelId)}/events?access_token=${encodeURIComponent(token)}`;
 }
 
 export type CapiPayloadInput = {
@@ -53,8 +70,8 @@ export function buildCapiPayload(input: CapiPayloadInput): CapiPayload {
   const userData: CapiUserData = {};
   if (present(input.email)) userData.em = [sha256Normalized(input.email)];
   if (present(input.phone)) {
-    const digits = input.phone.replace(/\D/g, "");
-    if (digits) userData.ph = [sha256Normalized(digits)];
+    const phone = normalizePhone(input.phone);
+    if (phone) userData.ph = [sha256Normalized(phone)];
   }
   if (present(input.clientIp)) userData.client_ip_address = input.clientIp.trim();
   if (present(input.userAgent)) userData.client_user_agent = input.userAgent;

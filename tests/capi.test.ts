@@ -1,7 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { buildCapiPayload, buildPostHogCapture, fbcFromFbclid, sha256Normalized } from "../src/lib/tracking/capi.ts";
+import {
+  GRAPH_API_VERSION,
+  buildCapiPayload,
+  buildCapiUrl,
+  buildPostHogCapture,
+  fbcFromFbclid,
+  normalizePhone,
+  sha256Normalized,
+} from "../src/lib/tracking/capi.ts";
 
 const sha = (value: string) => createHash("sha256").update(value).digest("hex");
 
@@ -32,7 +40,7 @@ test("buildCapiPayload hashes email and phone and carries event_id", () => {
   assert.equal(event.event_source_url, "https://onziofutbol.com/");
   assert.equal(event.action_source, "website");
   assert.deepEqual(event.user_data.em, [sha("coach@example.com")]);
-  assert.deepEqual(event.user_data.ph, [sha("5551234567")]);
+  assert.deepEqual(event.user_data.ph, [sha("15551234567")]);
   assert.equal(event.user_data.client_ip_address, "203.0.113.7");
   assert.equal(event.user_data.client_user_agent, "Mozilla/5.0");
   assert.equal(event.user_data.fbp, baseInput.fbp);
@@ -62,8 +70,33 @@ test("undefined fields are omitted", () => {
   assert.equal(JSON.stringify(payload).includes("undefined"), false);
 });
 
-test("fbcFromFbclid", () => {
+test("fbcFromFbclid uses the capture time, not now", () => {
   assert.equal(fbcFromFbclid("abc", 1_700_000_000_000), "fb.1.1700000000000.abc");
+  assert.ok(!fbcFromFbclid("abc", 1_700_000_000_000).includes(String(Date.now()).slice(0, 6)));
+});
+
+test("phone formats normalize to the same US hash", () => {
+  for (const raw of ["(555) 123-4567", "5551234567", "+1 555 123 4567", "1-555-123-4567"]) {
+    const ph = buildCapiPayload({ ...baseInput, phone: raw }).data[0].user_data.ph;
+    assert.deepEqual(ph, [sha("15551234567")], raw);
+  }
+});
+
+test("international phone keeps its country code", () => {
+  const ph = buildCapiPayload({ ...baseInput, phone: "+44 20 7946 0958" }).data[0].user_data.ph;
+  assert.deepEqual(ph, [sha("442079460958")]);
+});
+
+test("normalizePhone rejects too short and too long", () => {
+  assert.equal(normalizePhone("555-1234"), undefined);
+  assert.equal(normalizePhone("1234567890123456"), undefined);
+  assert.equal("ph" in buildCapiPayload({ ...baseInput, phone: "555-1234" }).data[0].user_data, false);
+});
+
+test("CAPI URL uses the single Graph version constant and encodes the token", () => {
+  assert.match(GRAPH_API_VERSION, /^v\d+\.0$/);
+  const url = buildCapiUrl("123", "a b&c");
+  assert.equal(url, `https://graph.facebook.com/${GRAPH_API_VERSION}/123/events?access_token=a%20b%26c`);
 });
 
 test("buildPostHogCapture adds event_id and disables person processing", () => {

@@ -89,3 +89,24 @@ test("formatAttributionText returns key: value lines", () => {
   assert.deepEqual(formatAttributionText({ utm_source: "meta", lang: "en" }), ["utm_source: meta", "lang: en"]);
   assert.deepEqual(formatAttributionText({}), []);
 });
+
+test("fbclidAt is kept as a sane integer ms and dropped otherwise", () => {
+  const ms = 1_700_000_000_000;
+  assert.equal(sanitizeAttribution({ fbclid: "abc", fbclidAt: ms }).fbclidAt, ms);
+  for (const bad of ["1700000000000", 1.5, NaN, Infinity, -5, 12, 1e20, null, {}]) {
+    assert.equal("fbclidAt" in sanitizeAttribution({ fbclid: "abc", fbclidAt: bad }), false);
+  }
+  assert.equal("fbclidAt" in sanitizeAttribution({ fbclidAt: ms }), false);
+});
+
+test("fbclidAt follows first-touch fbclid and never reaches notification text", () => {
+  const first = { fbclid: "one", fbclidAt: 1_700_000_000_000 };
+  const merged = mergeFirstTouch(first, { fbclid: "two", fbclidAt: 1_800_000_000_000, utm_source: "meta" });
+  assert.equal(merged.fbclid, "one");
+  assert.equal(merged.fbclidAt, 1_700_000_000_000);
+  const later = mergeFirstTouch({ utm_source: "x" }, { fbclid: "two", fbclidAt: 1_800_000_000_000 });
+  assert.equal(later.fbclidAt, 1_800_000_000_000);
+  const text = formatAttributionText(merged).join("\n");
+  assert.ok(!text.includes("fbclidAt"));
+  assert.ok(!text.includes("1700000000000"));
+});
