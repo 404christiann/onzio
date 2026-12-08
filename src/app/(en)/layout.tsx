@@ -1,0 +1,18 @@
+import type { Metadata, ResolvingMetadata, Viewport } from "next";
+import { buildMetadata, viewport as sharedViewport } from "@/i18n/metadata";
+import { barlowCondensed, geistMono, geistSans } from "@/lib/fonts";
+import "../globals.css";
+
+export async function generateMetadata(_props: unknown, parent: ResolvingMetadata): Promise<Metadata> {
+  return buildMetadata("en", await parent);
+}
+
+export const viewport: Viewport = sharedViewport;
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${barlowCondensed.variable}`}>
+      <body>{children}</body>
+    </html>
+  );
+}

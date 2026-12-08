@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import { contactInterestLabels, type ContactInterest } from "@/lib/contact";
+import { isLocale } from "@/i18n/locales";
 
 export const runtime = "nodejs";
 
@@ -11,6 +12,7 @@ type ContactPayload = {
   phone?: unknown;
   interest?: unknown;
   companyWebsite?: unknown;
+  lang?: unknown;
 };
 
 function readString(value: unknown) {
@@ -53,6 +55,7 @@ export async function POST(request: Request) {
   const phone = readString(payload.phone);
   const interest = readString(payload.interest) as ContactInterest;
   const companyWebsite = readString(payload.companyWebsite);
+  const lang = isLocale(payload.lang) ? payload.lang : null;
 
   if (companyWebsite) return json({ ok: true });
 
@@ -84,7 +87,7 @@ export async function POST(request: Request) {
       to,
       replyTo: email,
       subject: `New Onzio inquiry — ${interestLabel}`,
-      text: `New Onzio website inquiry\n\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\nInterest: ${interestLabel}`,
+      text: `New Onzio website inquiry\n\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\nInterest: ${interestLabel}${lang ? `\nLanguage: ${lang}` : ""}`,
       html: `
         <div style="font-family:Arial,sans-serif;background:#f4f7f4;padding:32px;color:#122018">
           <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #dce5de;border-radius:16px;overflow:hidden">
@@ -97,7 +100,8 @@ export async function POST(request: Request) {
                 <tr><td style="padding:10px 0;color:#68746c;width:120px">Name</td><td style="padding:10px 0;font-weight:600">${safeName}</td></tr>
                 <tr><td style="padding:10px 0;color:#68746c">Email</td><td style="padding:10px 0"><a href="mailto:${safeEmail}" style="color:#0b7a36">${safeEmail}</a></td></tr>
                 <tr><td style="padding:10px 0;color:#68746c">Phone</td><td style="padding:10px 0"><a href="tel:${safePhone}" style="color:#0b7a36">${safePhone}</a></td></tr>
-                <tr><td style="padding:10px 0;color:#68746c">Interest</td><td style="padding:10px 0">${safeInterest}</td></tr>
+                <tr><td style="padding:10px 0;color:#68746c">Interest</td><td style="padding:10px 0">${safeInterest}</td></tr>${lang ? `
+                <tr><td style="padding:10px 0;color:#68746c">Language</td><td style="padding:10px 0">${escapeHtml(lang)}</td></tr>` : ""}
               </table>
               <p style="margin:24px 0 0;padding-top:20px;border-top:1px solid #e6ebe7;color:#68746c;font-size:13px">Reply to this email to contact the lead directly.</p>
             </div>

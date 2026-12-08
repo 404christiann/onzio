@@ -2,18 +2,24 @@
 
 import Image from "next/image";
 import { CentralIcon } from "@/components/icons/central/icon";
+import type { Dictionary } from "@/i18n";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 const links = [
-  { href: "#top", label: "Home" },
-  { href: "#tour", label: "Admin" },
-  { href: "#staff-tools", label: "Product" },
-  { href: "#pricing", label: "Pricing" },
-  { href: "#faq", label: "FAQ" },
-  { href: "#contact", label: "Contact" },
-];
+  { href: "#top", key: "home" },
+  { href: "#tour", key: "admin" },
+  { href: "#staff-tools", key: "product" },
+  { href: "#pricing", key: "pricing" },
+  { href: "#faq", key: "faq" },
+  { href: "#contact", key: "contact" },
+] as const;
 
-export function SiteHeader() {
+export function SiteHeader({ dict, switchHref, switchLabel, switchLang }: {
+  dict: Dictionary["header"];
+  switchHref: string;
+  switchLabel: string;
+  switchLang: string;
+}) {
   const [activeHref, setActiveHref] = useState<string | null>(links[0].href);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -101,8 +107,8 @@ export function SiteHeader() {
 
   return (
     <header className="site-header" ref={headerRef}>
-      <nav className="shell nav" aria-label="Primary navigation">
-        <a className="wordmark" href="#top" aria-label="Onzio home" onClick={() => selectDestination(links[0].href)}>
+      <nav className="shell nav" aria-label={dict.primaryNavLabel}>
+        <a className="wordmark" href="#top" aria-label={dict.homeLabel} onClick={() => selectDestination(links[0].href)}>
           <Image className="wordmark-image" src="/onzio-logo.png" alt="" width={500} height={500} loading="eager" unoptimized />
         </a>
 
@@ -118,20 +124,21 @@ export function SiteHeader() {
               aria-current={activeHref === link.href ? "location" : undefined}
               onClick={() => selectDestination(link.href)}
             >
-              {link.label}
+              {dict.links[link.key]}
             </a>
           ))}
         </div>
 
         <div className="nav-actions">
-          <a className="button button-primary button-small" href="#contact" onClick={() => selectDestination("#contact")}>Get started</a>
+          <a className="lang-switch" href={switchHref} hrefLang={switchLang} lang={switchLang}>{switchLabel}</a>
+          <a className="button button-primary button-small" href="#contact" onClick={() => selectDestination("#contact")}>{dict.getStarted}</a>
           <button
             className="nav-toggle"
             type="button"
             popoverTarget="mobile-navigation"
             aria-controls="mobile-navigation"
             aria-expanded={isMenuOpen}
-            aria-label={isMenuOpen ? "Close navigation" : "Open navigation"}
+            aria-label={isMenuOpen ? dict.closeNavLabel : dict.openNavLabel}
           >
             <CentralIcon name={isMenuOpen ? "close" : "menu"} width={22} height={22} />
           </button>
@@ -144,7 +151,7 @@ export function SiteHeader() {
         popover="auto"
         onToggle={(event) => setIsMenuOpen(event.currentTarget.matches(":popover-open"))}
       >
-        <nav aria-label="Mobile navigation">
+        <nav aria-label={dict.mobileNavLabel}>
           {links.map((link) => (
             <a
               href={link.href}
@@ -152,9 +159,10 @@ export function SiteHeader() {
               aria-current={activeHref === link.href ? "location" : undefined}
               onClick={() => selectDestination(link.href)}
             >
-              {link.label}
+              {dict.links[link.key]}
             </a>
           ))}
+          <a href={switchHref} hrefLang={switchLang} lang={switchLang}>{switchLabel}</a>
         </nav>
       </div>
     </header>

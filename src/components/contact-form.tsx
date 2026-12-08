@@ -2,9 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import { contactInterests } from "@/lib/contact";
+import type { Dictionary, Locale } from "@/i18n";
 
 type FormStatus = "idle" | "sending" | "success" | "error";
-export function ContactForm() {
+export function ContactForm({ dict, lang }: { dict: Dictionary["contact"]["form"]; lang: Locale }) {
   const [status, setStatus] = useState<FormStatus>("idle");
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -28,11 +29,18 @@ export function ContactForm() {
           phone: formData.get("phone"),
           interest: formData.get("interest"),
           companyWebsite: formData.get("companyWebsite"),
+          lang,
         }),
       });
 
       const result = await response.json() as { ok?: boolean; message?: string };
       if (!response.ok || !result.ok) {
+        // The server's messages are English; other locales show their own.
+        if (lang !== "en") {
+          setStatus("error");
+          setErrorMessage(response.status === 400 ? dict.errorValidation : dict.errorGeneric);
+          return;
+        }
         throw new Error(result.message ?? "Your inquiry could not be sent. Please try again.");
       }
 
@@ -40,50 +48,51 @@ export function ContactForm() {
       setStatus("success");
     } catch (error) {
       setStatus("error");
-      setErrorMessage(error instanceof Error ? error.message : "Your inquiry could not be sent. Please try again.");
+      if (lang !== "en") setErrorMessage(dict.errorGeneric);
+      else setErrorMessage(error instanceof Error ? error.message : "Your inquiry could not be sent. Please try again.");
     }
   };
 
   if (status === "success") {
     return (
       <div className="contact-form contact-success" role="status" aria-live="polite">
-        <h3>Thanks for reaching out.</h3>
-        <p>Your inquiry has been sent. We&apos;ll be in contact soon.</p>
+        <h3>{dict.successTitle}</h3>
+        <p>{dict.successText}</p>
       </div>
     );
   }
 
   return (
-    <form className="contact-form" aria-label="Club inquiry" aria-busy={status === "sending"} onSubmit={handleSubmit}>
+    <form className="contact-form" aria-label={dict.ariaLabel} aria-busy={status === "sending"} onSubmit={handleSubmit}>
       <div className="form-grid">
         <label>
-          <span>Name</span>
+          <span>{dict.nameLabel}</span>
           <span className="form-control">
-            <input type="text" name="name" autoComplete="name" minLength={2} maxLength={80} placeholder="Your name" required />
+            <input type="text" name="name" autoComplete="name" minLength={2} maxLength={80} placeholder={dict.namePlaceholder} required />
           </span>
         </label>
         <label>
-          <span>Email</span>
+          <span>{dict.emailLabel}</span>
           <span className="form-control">
-            <input type="email" name="email" autoComplete="email" maxLength={254} placeholder="you@club.com" required />
+            <input type="email" name="email" autoComplete="email" maxLength={254} placeholder={dict.emailPlaceholder} required />
           </span>
         </label>
         <label>
-          <span>Phone number</span>
+          <span>{dict.phoneLabel}</span>
           <span className="form-control">
-            <input type="tel" name="phone" autoComplete="tel" inputMode="tel" minLength={7} maxLength={30} placeholder="(555) 123-4567" required />
+            <input type="tel" name="phone" autoComplete="tel" inputMode="tel" minLength={7} maxLength={30} placeholder={dict.phonePlaceholder} required />
           </span>
         </label>
       </div>
 
       <fieldset className="form-topics">
-        <legend>What are you interested in?</legend>
+        <legend>{dict.interestLegend}</legend>
         <div className="form-topic-grid">
           {contactInterests.map((interest) => (
             <label className="form-topic" key={interest.value}>
               <input type="radio" name="interest" value={interest.value} required />
               <span className="form-topic-content">
-                <span>{interest.label}</span>
+                <span>{dict.interests[interest.value]}</span>
               </span>
             </label>
           ))}
@@ -99,10 +108,10 @@ export function ContactForm() {
 
       {/* Both labels share one cell, so the button never changes width; they cross-fade. */}
       <button className="button button-primary form-submit" type="submit" disabled={status === "sending"} data-state={status === "sending" ? "sending" : "idle"}>
-        <span className="form-submit-label" aria-hidden={status === "sending"}>Send inquiry</span>
-        <span className="form-submit-label" aria-hidden={status !== "sending"}><span className="form-submit-ring" />Sending inquiry…</span>
+        <span className="form-submit-label" aria-hidden={status === "sending"}>{dict.submit}</span>
+        <span className="form-submit-label" aria-hidden={status !== "sending"}><span className="form-submit-ring" />{dict.sending}</span>
       </button>
-      <p className="form-consent">By submitting, you agree that Onzio may contact you about your inquiry.</p>
+      <p className="form-consent">{dict.consent}</p>
     </form>
   );
 }

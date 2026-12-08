@@ -2,40 +2,21 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { CostsPicture, RegistrationPicture, WebsitePicture } from "@/components/stageshow/section-demos";
+import type { Dictionary } from "@/i18n";
 import styles from "./faq.module.css";
 
-const items = [
-  {
-    question: "How much does Onzio cost?",
-    answer: "Every plan includes your professional website, hosting, the Onzio admin portal, and platform updates. Your monthly price depends on what your club, league, or tournament needs, and we scope it with you in one conversation.",
-  },
-  {
-    question: "Do I need my own domain?",
-    answer: "Bring your own, or we'll help you get one.",
-  },
-  {
-    question: "Can our club update the website?",
-    answer: "Yes. Approved club staff can use the admin portal to update the homepage, programs, tryouts, roster, schedule, match results, sponsors, and other supported club content.",
-  },
-  {
-    question: "Is the subscription month-to-month?",
-    answer: "Yes. Onzio is month-to-month with no annual commitment and no special notice period. Cancel before the next renewal and your access continues through the period you already paid for.",
-  },
-  {
-    question: "Does Onzio handle player registration or participant payments?",
-    answer: "Yes. Clubs can create native registration forms, collect participant details and waivers, and accept payments through their connected Stripe account. Existing external registration links can stay in place wherever a club prefers them.",
-  },
-];
+type FaqDict = Dictionary["faq"];
 
+// `indices` point into the dictionary's FAQ items.
 const topics = [
-  { id: "costs", label: "Costs", title: "Costs & commitment", icon: "cash", indices: [0, 1, 3] },
-  { id: "website", label: "Website", title: "Managing your website", icon: "desktop", indices: [2] },
-  { id: "registrations", label: "Registrations", title: "Player registrations", icon: "clipboard-text", indices: [4] },
+  { id: "costs", icon: "cash", indices: [0, 1, 3] },
+  { id: "website", icon: "desktop", indices: [2] },
+  { id: "registrations", icon: "clipboard-text", indices: [4] },
 ] as const;
 
 const pictures = { costs: CostsPicture, website: WebsitePicture, registrations: RegistrationPicture };
 
-export function Faq() {
+export function Faq({ dict }: { dict: FaqDict }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const selectedTopic = topics[selectedIndex];
   const Picture = pictures[selectedTopic.id];
@@ -44,9 +25,9 @@ export function Faq() {
     <section className={styles.section} id="faq" aria-labelledby="faq-title">
       <div className={styles.inner}>
         <div className={styles.sidebar}>
-          <h2 id="faq-title">Questions clubs ask</h2>
-          <p>Costs, what&apos;s included, and what your staff can change themselves.</p>
-          <div className={styles.topics} role="group" aria-label="FAQ topics">
+          <h2 id="faq-title">{dict.title}</h2>
+          <p>{dict.intro}</p>
+          <div className={styles.topics} role="group" aria-label={dict.topicsLabel}>
             {topics.map((topic, index) => (
               <button
                 key={topic.id}
@@ -60,16 +41,16 @@ export function Faq() {
                   aria-hidden="true"
                   style={{ "--faq-icon": `url('/icons/faq/${topic.icon}.svg')` } as CSSProperties}
                 />
-                {topic.label}
+                {dict.topics[topic.id].label}
               </button>
             ))}
           </div>
           <Picture key={selectedTopic.id} />
         </div>
         <div className={styles.content} id="faq-topic-questions" key={selectedTopic.id}>
-          <h3>{selectedTopic.title}</h3>
-          <Accordion indices={selectedTopic.indices} />
-          <p className={styles.hint}>Choose another topic to explore more questions.</p>
+          <h3>{dict.topics[selectedTopic.id].title}</h3>
+          <Accordion items={dict.items} indices={selectedTopic.indices} />
+          <p className={styles.hint}>{dict.hint}</p>
         </div>
       </div>
     </section>
@@ -82,7 +63,7 @@ export function Faq() {
  * alternating sides, blurred, and settle. Opening grows the pill, fades the
  * answer in and turns the + into an x.
  */
-function Accordion({ indices }: { indices: readonly number[] }) {
+function Accordion({ items, indices }: { items: FaqDict["items"]; indices: readonly number[] }) {
   const [open, setOpen] = useState<number | null>(0);
   const [entered, setEntered] = useState(false);
   const list = useRef<HTMLUListElement>(null);

@@ -1,0 +1,142 @@
+// DRAFT: Spanish copy drafted from the English for Christian's review. Not reviewed by a fluent speaker. Do not publish as final.
+import type { Dictionary } from "./types.ts";
+
+export const es: Dictionary = {
+  languageName: "Español",
+  meta: {
+    title: "Onzio — Un mejor hogar digital para tu club de fútbol",
+    description:
+      "Onzio aloja tu sitio y le da a tu staff un solo panel de administración para páginas, calendarios, plantillas e inscripciones, ya sea que dirijas un club o toda una liga.",
+  },
+  header: {
+    primaryNavLabel: "Navegación principal",
+    mobileNavLabel: "Navegación móvil",
+    homeLabel: "Inicio de Onzio",
+    openNavLabel: "Abrir navegación",
+    closeNavLabel: "Cerrar navegación",
+    getStarted: "Empieza ya",
+    links: {
+      home: "Inicio",
+      admin: "Panel",
+      product: "Producto",
+      pricing: "Precios",
+      faq: "Preguntas",
+      contact: "Contacto",
+    },
+  },
+  hero: {
+    titleLead: "Tu club merece",
+    titleEmphasis: "un mejor hogar.",
+    copy: "Onzio aloja tu sitio y le da a tu staff un solo panel de administración para páginas, calendarios, plantillas e inscripciones, ya sea que dirijas un club o toda una liga.",
+    seeAdmin: "Ver el panel",
+    talkToUs: "Habla con nosotros",
+  },
+  staffTools: {
+    titleLine1: "Las herramientas que tu staff",
+    titleLine2: "realmente va a usar.",
+    introLine1: "El trabajo diario detrás de un gran club.",
+    introLine2: "Todo en un solo lugar. Fácil de mantener al día.",
+    tools: {
+      website: {
+        title: "Actualiza tu sitio web",
+        subtitle: "Publica sin un desarrollador.",
+        copy: "Mantén al día tu página de inicio, programas, pruebas, patrocinadores y los datos de tu club.",
+      },
+      competition: {
+        title: "Organiza la temporada",
+        subtitle: "Mantén cada partido en orden.",
+        copy: "Gestiona plantillas, calendarios, resultados, tablas de posiciones y estadísticas de la temporada en un solo lugar.",
+      },
+      staff: {
+        title: "Reúne a tu staff",
+        subtitle: "Da acceso a las personas indicadas.",
+        copy: "Invita al staff aprobado del club a un espacio de trabajo separado del sitio público.",
+      },
+      analytics: {
+        title: "Entiende la temporada",
+        subtitle: "Mira cómo avanza tu club.",
+        copy: "Revisa el rendimiento de partidos y jugadores en una sola vista clara.",
+      },
+    },
+    descriptions: {
+      website: "Ilustración: en el panel de Rose City FC, un miembro del staff publica la página de pruebas y aparece en el sitio web del club.",
+      competition: "Ilustración: un miembro del staff registra un resultado de 3-1 y Rose City FC sube al primer lugar de la tabla.",
+      staff: "Ilustración: en Acceso del equipo, un administrador del club invita a un entrenador por correo electrónico y este aparece en la lista como invitado.",
+      analytics: "Ilustración: las contribuciones de gol de un jugador por partido, revisadas partido a partido. Los nombres y las cifras son inventados.",
+    },
+    replay: "Repetir",
+    pauseTour: "Pausar recorrido",
+    playTour: "Reproducir recorrido",
+    footer: "Hecho para el trabajo detrás del club.",
+  },
+  pricing: {
+    title: "Precios",
+    copy: "Un plan mensual, sin contrato. Todo club empieza con el sitio web, el alojamiento, el panel de administración y las actualizaciones. Agrega las funciones que necesites, para un solo club o toda una liga. Te damos una cotización en una llamada corta, incluida la configuración única del sitio web.",
+    close: "¿No sabes bien qué necesitas? Cuéntanos sobre tu club o liga y lo armamos juntos.",
+    cta: "Agenda una llamada",
+  },
+  faq: {
+    title: "Preguntas que hacen los clubes",
+    intro: "Costos, qué incluye y qué puede cambiar tu staff por su cuenta.",
+    topicsLabel: "Temas de preguntas frecuentes",
+    hint: "Elige otro tema para ver más preguntas.",
+    topics: {
+      costs: { label: "Costos", title: "Costos y compromiso" },
+      website: { label: "Sitio web", title: "Cómo administrar tu sitio web" },
+      registrations: { label: "Inscripciones", title: "Inscripción de jugadores" },
+    },
+    items: [
+      {
+        question: "¿Cuánto cuesta Onzio?",
+        answer: "Todos los planes incluyen tu sitio web profesional, el alojamiento, el portal de administración de Onzio y las actualizaciones de la plataforma. Tu precio mensual depende de lo que necesite tu club, liga o torneo, y lo definimos contigo en una sola conversación.",
+      },
+      {
+        question: "¿Necesito mi propio dominio?",
+        answer: "Puedes usar el tuyo, o te ayudamos a conseguir uno.",
+      },
+      {
+        question: "¿Nuestro club puede actualizar el sitio web?",
+        answer: "Sí. El staff aprobado del club puede usar el portal de administración para actualizar la página de inicio, programas, pruebas, plantilla, calendario, resultados de partidos, patrocinadores y otro contenido compatible del club.",
+      },
+      {
+        question: "¿La suscripción es mes a mes?",
+        answer: "Sí. Onzio es mes a mes, sin compromiso anual y sin periodo especial de aviso. Cancela antes de la próxima renovación y conservas tu acceso durante el periodo que ya pagaste.",
+      },
+      {
+        question: "¿Onzio gestiona la inscripción de jugadores o los pagos de los participantes?",
+        answer: "Sí. Los clubes pueden crear formularios de inscripción propios, recopilar los datos y las exenciones de responsabilidad de los participantes, y aceptar pagos a través de su cuenta de Stripe conectada. Los enlaces de inscripción externos que ya existen pueden mantenerse donde el club lo prefiera.",
+      },
+    ],
+  },
+  contact: {
+    title: "¿Qué sigue para tu club?",
+    intro: "Compártenos algunos datos. Hablaremos de cómo Onzio podría ayudarte.",
+    form: {
+      ariaLabel: "Consulta del club",
+      nameLabel: "Nombre",
+      namePlaceholder: "Tu nombre",
+      emailLabel: "Correo electrónico",
+      emailPlaceholder: "tu@club.com",
+      phoneLabel: "Número de teléfono",
+      phonePlaceholder: "(555) 123-4567",
+      interestLegend: "¿Qué te interesa?",
+      interests: {
+        "new-club-website": "Lanzar un nuevo sitio web para el club",
+        "replace-club-website": "Reemplazar el sitio web actual del club",
+        "learn-about-onzio": "Saber más sobre Onzio",
+        "something-else": "Otra cosa",
+      },
+      submit: "Enviar consulta",
+      sending: "Enviando consulta…",
+      consent: "Al enviar, aceptas que Onzio se comunique contigo sobre tu consulta.",
+      successTitle: "Gracias por escribirnos.",
+      successText: "Tu consulta fue enviada. Nos pondremos en contacto pronto.",
+      errorValidation: "Completa todos los campos con información válida.",
+      errorGeneric: "No pudimos enviar tu consulta. Inténtalo de nuevo.",
+    },
+  },
+  footer: {
+    homeLabel: "Inicio de Onzio",
+    tagline: "Hecho para el deporte rey.",
+  },
+};
