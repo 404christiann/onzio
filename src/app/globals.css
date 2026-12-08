@@ -338,6 +338,7 @@ svg { flex: none; }
 }
 
 .site-footer { color: #6e7a72; background: #071c11; }
+.site-footer .footer-link { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .footer-inner { min-height: 104px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 30px; font-size: 12px; }
 .footer-inner > p { margin: 0; }
 .footer-inner > p:last-child { text-align: right; }

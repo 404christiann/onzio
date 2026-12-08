@@ -1,9 +1,19 @@
+import { after } from "next/server";
 import { Resend } from "resend";
 import { contactInterestLabels, type ContactInterest } from "@/lib/contact";
+import { formatAttributionText, sanitizeAttribution } from "@/lib/tracking/attribution";
+import type { Attribution } from "@/lib/tracking/attribution";
+import { buildCapiPayload, buildPostHogCapture, fbcFromFbclid } from "@/lib/tracking/capi";
+import { isTrackingBlocked, parseCookieHeader } from "@/lib/tracking/consent";
+import { isValidEventId } from "@/lib/tracking/event-id";
+import { planLeadEvents } from "@/lib/tracking/plan";
+import { sendCapi, sendPostHog } from "@/lib/tracking/server";
 
 export const runtime = "nodejs";
 
 const MAX_BODY_SIZE = 10_000;
+const DEFAULT_POSTHOG_HOST = "https://us.i.posthog.com";
+const POSTHOG_ID_PATTERN = /^[A-Za-z0-9_.:-]{1,100}$/;
 
 type ContactPayload = {
   name?: unknown;
@@ -11,7 +21,92 @@ type ContactPayload = {
   phone?: unknown;
   interest?: unknown;
   companyWebsite?: unknown;
+  eventId?: unknown;
+  attribution?: unknown;
+  lang?: unknown;
+  posthogId?: unknown;
 };
+
+type LeadContext = {
+  eventId: string;
+  email: string;
+  phone: string;
+  attribution: Attribution;
+  lang: string | undefined;
+  posthogId: string | undefined;
+};
+
+async function scheduleLeadEvents(request: Request, lead: LeadContext): Promise<void> {
+  const blocked = isTrackingBlocked({
+    gpcSignal: false,
+    sentGpcHeader: request.headers.get("sec-gpc"),
+    cookieHeader: request.headers.get("cookie"),
+  });
+  const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
+  const capiToken = process.env.META_CAPI_ACCESS_TOKEN;
+  const posthogKey = process.env.NEXT_PUBLIC_POSTHOG_KEY;
+  const plan = planLeadEvents({ emailSent: true, blocked, pixelId, capiToken, posthogKey });
+  if (!plan.capi && !plan.posthog) return;
+
+  const sends: Array<() => Promise<void>> = [];
+
+  if (plan.capi && pixelId && capiToken) {
+    const cookies = parseCookieHeader(request.headers.get("cookie"));
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://onziofutbol.com";
+    const origin = request.headers.get("origin") || siteUrl.replace(/\/+$/, "");
+    const clientIp = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || undefined;
+    const fbc = cookies._fbc || (lead.attribution.fbclid ? fbcFromFbclid(lead.attribution.fbclid, Date.now()) : undefined);
+    const payload = buildCapiPayload({
+      eventName: "Lead",
+      eventId: lead.eventId,
+      eventTimeSeconds: Math.floor(Date.now() / 1000),
+      eventSourceUrl: `${origin}/`,
+      email: lead.email,
+      phone: lead.phone,
+      clientIp,
+      userAgent: request.headers.get("user-agent") ?? undefined,
+      fbp: cookies._fbp || undefined,
+      fbc,
+      testEventCode: process.env.META_CAPI_TEST_EVENT_CODE || undefined,
+    });
+    sends.push(() => sendCapi(payload, { pixelId, token: capiToken }));
+  }
+
+  if (plan.posthog && posthogKey) {
+    const host = process.env.NEXT_PUBLIC_POSTHOG_HOST || DEFAULT_POSTHOG_HOST;
+    const body = buildPostHogCapture({
+      apiKey: posthogKey,
+      distinctId: lead.posthogId ?? lead.eventId,
+      eventName: "Lead",
+      eventId: lead.eventId,
+      properties: {
+        ...(lead.lang ? { lang: lead.lang } : {}),
+        ...lead.attribution,
+      },
+    });
+    sends.push(() => sendPostHog(body, host));
+  }
+
+  const run = async () => {
+    await Promise.allSettled(sends.map((send) => send()));
+  };
+
+  try {
+    after(run);
+  } catch {
+    // `after` unavailable: run now; senders time out after 2s and never throw.
+    await run();
+  }
+}
+
+/** Never throws, so tracking can never change the contact response. */
+async function fireLeadEvents(request: Request, lead: LeadContext): Promise<void> {
+  try {
+    await scheduleLeadEvents(request, lead);
+  } catch {
+    console.error("Lead tracking failed");
+  }
+}
 
 function readString(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
@@ -77,6 +172,16 @@ export async function POST(request: Request) {
   const safePhone = escapeHtml(phone);
   const safeInterest = escapeHtml(interestLabel);
 
+  const attribution = sanitizeAttribution(payload.attribution);
+  const lang = sanitizeAttribution({ lang: payload.lang }).lang;
+  const eventId = isValidEventId(payload.eventId) ? payload.eventId : undefined;
+  const posthogId = typeof payload.posthogId === "string" && POSTHOG_ID_PATTERN.test(payload.posthogId) ? payload.posthogId : undefined;
+  const attributionLines = formatAttributionText(attribution);
+  const attributionText = attributionLines.length > 0 ? `\n\nAttribution:\n${attributionLines.join("\n")}` : "";
+  const attributionRow = attributionLines.length > 0
+    ? `\n                <tr><td style="padding:10px 0;color:#68746c">Source</td><td style="padding:10px 0">${attributionLines.map(escapeHtml).join("<br>")}</td></tr>`
+    : "";
+
   try {
     const resend = new Resend(apiKey);
     const { error } = await resend.emails.send({
@@ -84,7 +189,7 @@ export async function POST(request: Request) {
       to,
       replyTo: email,
       subject: `New Onzio inquiry — ${interestLabel}`,
-      text: `New Onzio website inquiry\n\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\nInterest: ${interestLabel}`,
+      text: `New Onzio website inquiry\n\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\nInterest: ${interestLabel}${attributionText}`,
       html: `
         <div style="font-family:Arial,sans-serif;background:#f4f7f4;padding:32px;color:#122018">
           <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #dce5de;border-radius:16px;overflow:hidden">
@@ -97,7 +202,7 @@ export async function POST(request: Request) {
                 <tr><td style="padding:10px 0;color:#68746c;width:120px">Name</td><td style="padding:10px 0;font-weight:600">${safeName}</td></tr>
                 <tr><td style="padding:10px 0;color:#68746c">Email</td><td style="padding:10px 0"><a href="mailto:${safeEmail}" style="color:#0b7a36">${safeEmail}</a></td></tr>
                 <tr><td style="padding:10px 0;color:#68746c">Phone</td><td style="padding:10px 0"><a href="tel:${safePhone}" style="color:#0b7a36">${safePhone}</a></td></tr>
-                <tr><td style="padding:10px 0;color:#68746c">Interest</td><td style="padding:10px 0">${safeInterest}</td></tr>
+                <tr><td style="padding:10px 0;color:#68746c">Interest</td><td style="padding:10px 0">${safeInterest}</td></tr>${attributionRow}
               </table>
               <p style="margin:24px 0 0;padding-top:20px;border-top:1px solid #e6ebe7;color:#68746c;font-size:13px">Reply to this email to contact the lead directly.</p>
             </div>
@@ -110,6 +215,8 @@ export async function POST(request: Request) {
       console.error("Contact form delivery failed");
       return json({ ok: false, message: "Your inquiry could not be sent. Please try again." }, 502);
     }
+
+    if (eventId) await fireLeadEvents(request, { eventId, email, phone, attribution, lang, posthogId });
 
     return json({ ok: true });
   } catch {
