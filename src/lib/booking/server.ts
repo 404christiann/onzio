@@ -5,12 +5,18 @@ import type { CapiPayload, PostHogCapture } from "./capi.ts";
 
 const SEND_TIMEOUT_MS = 2000;
 
+export const GRAPH_API_VERSION = "v27.0";
+
+export function buildCapiUrl(pixelId: string, token: string): string {
+  return `https://graph.facebook.com/${GRAPH_API_VERSION}/${encodeURIComponent(pixelId)}/events?access_token=${encodeURIComponent(token)}`;
+}
+
 export async function sendCapi(
   payload: CapiPayload,
   options: { pixelId: string; token: string },
 ): Promise<void> {
   try {
-    const url = `https://graph.facebook.com/v21.0/${encodeURIComponent(options.pixelId)}/events?access_token=${encodeURIComponent(options.token)}`;
+    const url = buildCapiUrl(options.pixelId, options.token);
     const response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
