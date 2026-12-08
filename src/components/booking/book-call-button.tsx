@@ -4,8 +4,8 @@ import type { MouseEvent } from "react";
 import { normalizeCalLink, buildBookingConfig } from "@/lib/booking/metadata";
 import { isConfirmedBookingStatus, scheduleEventId } from "@/lib/booking/event-id";
 import { fireClientSchedule, readBookingContext } from "@/lib/booking/client";
-import { EMBED_READY_TIMEOUT_MS, createBookingOpener } from "@/lib/booking/fallback";
-import { isEmbedExecuted, resetStaleEmbed, waitForEmbed } from "@/lib/booking/embed-loader";
+import { createBookingOpener } from "@/lib/booking/fallback";
+import { createEmbedScriptTracker, isEmbedExecuted, resetStaleEmbed, waitForEmbedReady } from "@/lib/booking/embed-loader";
 
 // With NEXT_PUBLIC_CAL_LINK unset this is the plain "#contact" link. With it
 // set, nothing from cal.com loads until the visitor clicks.
@@ -19,17 +19,21 @@ let calApi: CalApi | undefined;
 
 type CalWindow = { Cal?: unknown };
 
-// Resolves once embed.js has executed (window.Cal.instance set). A previous
-// failed attempt is cleaned up first so getCalApi() appends a fresh script.
+const embedTracker = createEmbedScriptTracker({
+  findScripts: () =>
+    Array.from(document.querySelectorAll("script")).filter((script) => script.src.includes("embed.js")),
+});
+
+// Resolves once embed.js has executed (window.Cal.instance set); rejects only on
+// a real script error. A previously errored tag is cleaned up first so
+// getCalApi() appends a fresh one; a tag still downloading is reused.
 async function loadEmbed(): Promise<void> {
-  resetStaleEmbed(window as unknown as CalWindow, document);
+  resetStaleEmbed(window as unknown as CalWindow, embedTracker);
   const { getCalApi } = await import("@calcom/embed-react");
   const cal = (await getCalApi()) as unknown as CalApi;
-  await waitForEmbed({
+  await waitForEmbedReady({
     isExecuted: () => isEmbedExecuted(window as unknown as CalWindow),
-    setTimer: (callback, ms) => window.setTimeout(callback, ms),
-    clearTimer: (handle) => window.clearTimeout(handle as number),
-    maxMs: EMBED_READY_TIMEOUT_MS,
+    tracker: embedTracker,
   });
   calApi = cal;
 }

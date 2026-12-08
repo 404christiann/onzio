@@ -4,7 +4,9 @@
 // open the modal only once it has executed and the attempt is still current. If
 // it does not in time we fall back to the on-page contact form and the attempt
 // is cancelled, so a late embed never pops a modal over the contact section.
-// A later click is a fresh attempt (and retries the load).
+// A click while an attempt is pending supersedes it (new attempt, new timer) and
+// reuses the in-flight load. After a fallback, a click is a fresh attempt that
+// reuses a load still in flight, else starts a new one.
 
 export const EMBED_READY_TIMEOUT_MS = 4000;
 
@@ -25,6 +27,7 @@ export function createBookingOpener(deps: BookingOpenerDeps): { click(): void } 
   let pending = false;
   let timer: unknown;
   let hasTimer = false;
+  let inflight: Promise<void> | undefined;
 
   function clearPending(): void {
     pending = false;
@@ -44,8 +47,8 @@ export function createBookingOpener(deps: BookingOpenerDeps): { click(): void } 
         deps.openModal();
         return;
       }
-      if (pending) return;
-
+      // Supersede any pending attempt: its timer and handlers become inert.
+      clearPending();
       attempt += 1;
       const mine = attempt;
       pending = true;
@@ -61,7 +64,16 @@ export function createBookingOpener(deps: BookingOpenerDeps): { click(): void } 
         deps.onFallback();
       }, EMBED_READY_TIMEOUT_MS);
 
-      deps.load().then(
+      // Reuse a load still in flight (even one a timed-out attempt started).
+      if (!inflight) {
+        const started = deps.load();
+        const settle = () => {
+          if (inflight === started) inflight = undefined;
+        };
+        started.then(settle, settle);
+        inflight = started;
+      }
+      inflight.then(
         () => {
           if (!current()) return;
           clearPending();

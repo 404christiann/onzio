@@ -102,7 +102,7 @@ test("late embed after the fallback never opens the modal; a later click does, i
   assert.equal(t.state.fallbacks, 1);
 });
 
-test("embed that never loads: each later click retries load and waits 4 s again", async () => {
+test("embed still loading: each later click is a fresh attempt with its own 4 s timer, reusing the load", async () => {
   const t = setup();
   t.opener.click();
   assert.equal(t.state.loadCalls, 1);
@@ -112,15 +112,58 @@ test("embed that never loads: each later click retries load and waits 4 s again"
   assert.equal(t.state.fallbacks, 1);
 
   t.opener.click();
-  assert.equal(t.state.loadCalls, 2);
+  assert.equal(t.state.loadCalls, 1, "load still in flight, so it is reused");
   t.advance(EMBED_READY_TIMEOUT_MS - 1);
   assert.equal(t.state.fallbacks, 1);
   t.advance(1);
   assert.equal(t.state.fallbacks, 2);
-
-  t.opener.click();
-  assert.equal(t.state.loadCalls, 3);
   assert.equal(t.state.openCalls, 0);
+});
+
+test("nothing happening: the 4 s timeout falls back exactly once", async () => {
+  const t = setup();
+  t.opener.click();
+  t.advance(EMBED_READY_TIMEOUT_MS * 5);
+  await t.flush();
+  assert.equal(t.state.fallbacks, 1);
+  assert.equal(t.state.openCalls, 0);
+});
+
+test("an error falls back immediately (before 4 s) and the next click retries the load", async () => {
+  const t = setup();
+  t.opener.click();
+  t.advance(1000);
+  t.failLatestLoad();
+  await t.flush();
+  assert.equal(t.state.fallbacks, 1);
+  t.opener.click();
+  assert.equal(t.state.loadCalls, 2);
+});
+
+test("click after the fallback while still loading, then load: that live attempt opens once", async () => {
+  const t = setup();
+  t.opener.click();
+  t.advance(EMBED_READY_TIMEOUT_MS);
+  t.advance(2200);
+  t.opener.click();
+  assert.equal(t.state.loadCalls, 1);
+  t.embedExecutes();
+  await t.flush();
+  assert.equal(t.state.openCalls, 1);
+  assert.equal(t.state.fallbacks, 1);
+});
+
+test("superseded attempt: only one fallback in total", async () => {
+  const t = setup();
+  t.opener.click();
+  t.advance(2000);
+  t.opener.click();
+  t.advance(3999);
+  assert.equal(t.state.fallbacks, 0, "old attempt's timer was cancelled");
+  t.advance(1);
+  assert.equal(t.state.fallbacks, 1);
+  t.advance(EMBED_READY_TIMEOUT_MS * 2);
+  assert.equal(t.state.fallbacks, 1);
 });
 
 test("load rejecting falls back immediately and the next click retries", async () => {

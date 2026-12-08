@@ -1,80 +1,155 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  createEmbedScriptTracker,
   isEmbedExecuted,
   resetStaleEmbed,
-  waitForEmbed,
+  waitForEmbedReady,
 } from "../src/lib/booking/embed-loader.ts";
+
+type FakeScript = {
+  src: string;
+  remove(): void;
+  addEventListener(type: string, listener: () => void): void;
+  fire(type: "load" | "error"): void;
+};
 
 function fakeDoc(srcs: string[]) {
   const removed: string[] = [];
-  let scripts = srcs.map((src) => ({
-    src,
-    remove() {
-      removed.push(src);
-      scripts = scripts.filter((s) => s.src !== src);
-    },
-  }));
-  return { doc: { querySelectorAll: () => [...scripts] }, removed };
+  let scripts: FakeScript[] = [];
+  function add(src: string): FakeScript {
+    const handlers: Record<string, Array<() => void>> = {};
+    const script: FakeScript = {
+      src,
+      remove() {
+        removed.push(src);
+        scripts = scripts.filter((s) => s !== script);
+      },
+      addEventListener(type, listener) {
+        (handlers[type] ??= []).push(listener);
+      },
+      fire(type) {
+        for (const l of handlers[type] ?? []) l();
+      },
+    };
+    scripts.push(script);
+    return script;
+  }
+  const initial = srcs.map(add);
+  const tracker = createEmbedScriptTracker({
+    findScripts: () => scripts.filter((s) => s.src.includes("embed.js")),
+  });
+  return { tracker, removed, add, initial, count: () => scripts.length };
 }
 
-test("stale embed.js script is removed and Cal.loaded reset when embed never executed", () => {
+test("tag still loading is never removed, even if Cal.loaded is set", () => {
   const Cal = Object.assign(() => {}, { loaded: true });
-  const { doc, removed } = fakeDoc([
-    "https://app.cal.com/embed/embed.js",
-    "https://example.com/other.js",
-  ]);
-  assert.equal(resetStaleEmbed({ Cal }, doc), true);
-  assert.deepEqual(removed, ["https://app.cal.com/embed/embed.js"]);
-  assert.equal(Cal.loaded, false);
+  const d = fakeDoc(["https://app.cal.com/embed/embed.js"]);
+  assert.equal(d.tracker.getState(), "loading");
+  assert.equal(resetStaleEmbed({ Cal }, d.tracker), false);
+  assert.deepEqual(d.removed, []);
+  assert.equal(Cal.loaded, true);
 });
 
-test("Cal.loaded alone (script element already gone) is reset", () => {
+test("reset happens only after a real error event: tag removed, Cal.loaded cleared", () => {
+  const Cal = Object.assign(() => {}, { loaded: true });
+  const d = fakeDoc(["https://app.cal.com/embed/embed.js", "https://example.com/other.js"]);
+  d.tracker.refresh();
+  d.initial[0].fire("error");
+  assert.equal(d.tracker.getState(), "errored");
+  assert.equal(resetStaleEmbed({ Cal }, d.tracker), true);
+  assert.deepEqual(d.removed, ["https://app.cal.com/embed/embed.js"]);
+  assert.equal(Cal.loaded, false);
+  assert.equal(d.tracker.getState(), "none");
+});
+
+test("a loaded tag is not removed", () => {
   const Cal = { loaded: true } as Record<string, unknown>;
-  const { doc } = fakeDoc([]);
-  assert.equal(resetStaleEmbed({ Cal }, doc), true);
+  const d = fakeDoc(["https://app.cal.com/embed/embed.js"]);
+  d.tracker.refresh();
+  d.initial[0].fire("load");
+  assert.equal(d.tracker.getState(), "loaded");
+  assert.equal(resetStaleEmbed({ Cal }, d.tracker), false);
+  assert.deepEqual(d.removed, []);
+});
+
+test("Cal.loaded alone (no tag at all) is reset", () => {
+  const Cal = { loaded: true } as Record<string, unknown>;
+  const d = fakeDoc([]);
+  assert.equal(resetStaleEmbed({ Cal }, d.tracker), true);
   assert.equal(Cal.loaded, false);
 });
 
 test("nothing is reset when embed.js has executed", () => {
   const Cal = Object.assign(() => {}, { loaded: true, instance: {} });
-  const { doc, removed } = fakeDoc(["https://app.cal.com/embed/embed.js"]);
+  const d = fakeDoc(["https://app.cal.com/embed/embed.js"]);
+  d.tracker.refresh();
+  d.initial[0].fire("error");
   assert.equal(isEmbedExecuted({ Cal }), true);
-  assert.equal(resetStaleEmbed({ Cal }, doc), false);
-  assert.deepEqual(removed, []);
+  assert.equal(resetStaleEmbed({ Cal }, d.tracker), false);
+  assert.deepEqual(d.removed, []);
   assert.equal(Cal.loaded, true);
 });
 
 test("first attempt with no Cal and no script is a no-op", () => {
-  const { doc, removed } = fakeDoc([]);
-  assert.equal(resetStaleEmbed({}, doc), false);
-  assert.deepEqual(removed, []);
+  const d = fakeDoc([]);
+  assert.equal(resetStaleEmbed({}, d.tracker), false);
+  assert.deepEqual(d.removed, []);
   assert.equal(isEmbedExecuted({}), false);
 });
 
-test("waitForEmbed resolves when the embed executes and rejects at the cap", async () => {
-  let executed = false;
-  const queue: Array<() => void> = [];
-  const deps = {
-    isExecuted: () => executed,
-    setTimer: (cb: () => void) => {
-      queue.push(cb);
-      return queue.length;
-    },
-    clearTimer: () => {},
-    maxMs: 300,
-    intervalMs: 100,
-  };
+test("tracker attaches listeners once per tag and notifies subscribers", () => {
+  const d = fakeDoc(["https://app.cal.com/embed/embed.js"]);
+  const seen: string[] = [];
+  d.tracker.subscribe((state) => seen.push(state));
+  d.tracker.refresh();
+  d.tracker.refresh();
+  d.initial[0].fire("load");
+  d.initial[0].fire("load");
+  d.initial[0].fire("error"); // ignored once settled
+  assert.deepEqual(seen, ["loaded"]);
+});
 
-  const ok = waitForEmbed(deps);
-  queue.shift()?.();
-  executed = true;
-  queue.shift()?.();
-  await ok;
+test("second click while loading reuses the tag; a new tag appears only after an error", async () => {
+  const Cal = Object.assign(() => {}, { loaded: true }) as unknown as Record<string, unknown>;
+  const d = fakeDoc(["https://app.cal.com/embed/embed.js"]);
+  const env = { Cal };
+  const first = waitForEmbedReady({ isExecuted: () => isEmbedExecuted(env), tracker: d.tracker });
+  // Second click, still loading: reset must not run.
+  assert.equal(resetStaleEmbed(env, d.tracker), false);
+  assert.equal(d.count(), 1);
+  assert.deepEqual(d.removed, []);
+  const firstResult = assert.rejects(first);
+  d.initial[0].fire("error");
+  await firstResult;
+  // Next click: errored, so reset removes it and getCalApi may inject a fresh tag.
+  assert.equal(resetStaleEmbed(env, d.tracker), true);
+  assert.equal(Cal.loaded, false);
+  assert.equal(d.count(), 0);
+  const fresh = d.add("https://app.cal.com/embed/embed.js");
+  assert.equal(d.tracker.getState(), "loading");
+  const ready = waitForEmbedReady({ isExecuted: () => isEmbedExecuted(env), tracker: d.tracker });
+  Cal.instance = {};
+  fresh.fire("load");
+  await ready;
+});
 
-  executed = false;
-  const bad = waitForEmbed(deps);
-  const assertion = assert.rejects(bad);
-  while (queue.length) queue.shift()?.();
+test("waitForEmbedReady has no time cap: pending while the tag loads, rejects on error", async () => {
+  const d = fakeDoc(["https://app.cal.com/embed/embed.js"]);
+  let settled = false;
+  const p = waitForEmbedReady({ isExecuted: () => false, tracker: d.tracker });
+  p.then(
+    () => (settled = true),
+    () => (settled = true),
+  );
+  await new Promise<void>((resolve) => setImmediate(resolve));
+  assert.equal(settled, false);
+  const assertion = assert.rejects(p);
+  d.initial[0].fire("error");
   await assertion;
+});
+
+test("waitForEmbedReady rejects when no embed.js tag exists and it has not executed", async () => {
+  const d = fakeDoc([]);
+  await assert.rejects(waitForEmbedReady({ isExecuted: () => false, tracker: d.tracker }));
 });
