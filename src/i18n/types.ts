@@ -59,7 +59,6 @@ export type Dictionary = {
     copy: string;
     close: string;
     cta: string;
-    /** English equals PlanFeatures' built-in label, which is generated from its feature lists. */
     planFeaturesLabel: string;
   };
   adminTour: {

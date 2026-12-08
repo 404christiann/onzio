@@ -16,7 +16,7 @@ function FaqPicture({ label, children }: { label: string; children: React.ReactN
   );
 }
 
-export function CostsPicture({ label = "Every plan includes the website, hosting, admin portal, and updates, and is quoted to what you need. Bring your own domain, or get help with one." }: { label?: string }) {
+export function CostsPicture({ label }: { label: string }) {
   return (
     <FaqPicture label={label}>
       <div className="fp-card">
@@ -27,7 +27,7 @@ export function CostsPicture({ label = "Every plan includes the website, hosting
   );
 }
 
-export function WebsitePicture({ label = "Staff can update the homepage, programs, tryouts, roster, schedule, results, and sponsors." }: { label?: string }) {
+export function WebsitePicture({ label }: { label: string }) {
   const pages = ["Homepage", "Programs", "Tryouts", "Roster", "Schedule", "Results", "Sponsors"];
   return (
     <FaqPicture label={label}>
@@ -38,7 +38,7 @@ export function WebsitePicture({ label = "Staff can update the homepage, program
   );
 }
 
-export function RegistrationPicture({ label = "A player registration with the waiver signed and the payment taken through Stripe." }: { label?: string }) {
+export function RegistrationPicture({ label }: { label: string }) {
   return (
     <FaqPicture label={label}>
       <div className="fp-card">

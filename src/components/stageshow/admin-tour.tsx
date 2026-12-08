@@ -24,13 +24,8 @@ const REST: Record<Layout, { x: number; y: number }> = { wide: { x: 640, y: 560 
 
 type Cursor = { x: number; y: number; duration: number; presses: number };
 
-const DEFAULT_TOUR_LABELS = {
-  stageLabel: "Illustration: Rose City FC's Onzio admin next to its public website. {chapter}. Names and numbers are made up.",
-  chaptersLabel: "Admin tour chapters",
-};
-
 /** `stageLabel` may contain `{chapter}`, replaced by the current chapter's label (mock UI, stays English). */
-export function AdminTour({ labels = DEFAULT_TOUR_LABELS }: { labels?: { stageLabel: string; chaptersLabel: string } }) {
+export function AdminTour({ labels }: { labels: { stageLabel: string; chaptersLabel: string } }) {
   const fitRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useState<Layout>("wide");
@@ -238,7 +233,7 @@ export function AdminTour({ labels = DEFAULT_TOUR_LABELS }: { labels?: { stageLa
 
       <div className="at-tabs" role="group" aria-label={labels.chaptersLabel}>
         {CHAPTERS.map((item, index) => (
-          <button key={item.id} type="button" className="at-tab" aria-pressed={index === s.chapter} onClick={() => select(index)}>
+          <button key={item.id} type="button" lang="en" className="at-tab" aria-pressed={index === s.chapter} onClick={() => select(index)}>
             <AdminIcon name={item.icon} size={18} />
             <span>{item.label}</span>
             {index === s.chapter && !still ? (

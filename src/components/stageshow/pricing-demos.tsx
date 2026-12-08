@@ -248,10 +248,8 @@ function PlanParts({ step }: PlanState) {
   );
 }
 
-const PLAN_LABEL = `Every plan includes ${PLAN_INCLUDES.join(", ")}. For clubs and academies: ${PLAN_GROUPS[0]!.features.join(", ")}. For leagues and tournaments: ${PLAN_GROUPS[1]!.features.join(", ")}.`;
-
 /** "desktop" is 1180 wide, with a 720 tablet design below 1000px of column; "phone" is the 358 stack. */
-export function PlanFeatures({ size, ariaLabel = PLAN_LABEL }: { size: "desktop" | "phone"; ariaLabel?: string }) {
+export function PlanFeatures({ size, ariaLabel }: { size: "desktop" | "phone"; ariaLabel: string }) {
   const dims = size === "desktop"
     ? { width: 1180, height: 392, compact: { below: 1000, width: 720, height: 412 } }
     : { width: 358, height: 788 };
