@@ -1,26 +1,33 @@
 // State machine for the "Book a call" button. getCalApi() resolves even when
-// cal.com's embed.js never loads, so a click can silently do nothing. After
-// queuing the modal we wait for the embed's linkReady signal; if it does not
-// arrive in time we fall back to the on-page contact form. Later clicks retry.
+// cal.com's embed.js never loads, so a click can silently do nothing. Each click
+// that finds the embed not yet executed starts an attempt: load embed.js, and
+// open the modal only once it has executed and the attempt is still current. If
+// it does not in time we fall back to the on-page contact form and the attempt
+// is cancelled, so a late embed never pops a modal over the contact section.
+// A later click is a fresh attempt (and retries the load).
 
 export const EMBED_READY_TIMEOUT_MS = 4000;
 
 export type BookingOpenerDeps = {
-  // Queues the cal.com modal. Rejects if the embed API could not be obtained.
-  openModal(): Promise<void>;
+  // Loads embed.js; resolves once it has executed, rejects if it cannot.
+  load(): Promise<void>;
+  // True when embed.js has already executed.
+  isLoaded(): boolean;
+  // Opens the modal. Only called after embed.js has executed.
+  openModal(): void;
   onFallback(): void;
   setTimer(callback: () => void, ms: number): unknown;
   clearTimer(handle: unknown): void;
 };
 
-export function createBookingOpener(deps: BookingOpenerDeps): { click(): void; markReady(): void } {
-  let ready = false;
-  // A modal call is queued with the embed but the embed has not reported ready.
-  let modalInFlight = false;
+export function createBookingOpener(deps: BookingOpenerDeps): { click(): void } {
+  let attempt = 0;
+  let pending = false;
   let timer: unknown;
   let hasTimer = false;
 
   function clearPending(): void {
+    pending = false;
     if (hasTimer) {
       deps.clearTimer(timer);
       hasTimer = false;
@@ -28,36 +35,44 @@ export function createBookingOpener(deps: BookingOpenerDeps): { click(): void; m
     }
   }
 
-  function queueModal(): void {
-    modalInFlight = true;
-    deps.openModal().catch(() => {
-      // Script blocked or offline: fall back right away and allow a retry.
-      modalInFlight = false;
-      clearPending();
-      deps.onFallback();
-    });
-  }
-
   return {
     click(): void {
-      if (ready) {
-        deps.openModal().catch(() => deps.onFallback());
+      if (deps.isLoaded()) {
+        // Supersede any pending attempt so it cannot open a second modal.
+        attempt += 1;
+        clearPending();
+        deps.openModal();
         return;
       }
-      if (!modalInFlight) queueModal();
-      // Fresh wait on every click, so a stale timer never fires early.
-      clearPending();
+      if (pending) return;
+
+      attempt += 1;
+      const mine = attempt;
+      pending = true;
+      const current = () => pending && attempt === mine;
+
       hasTimer = true;
       timer = deps.setTimer(() => {
         hasTimer = false;
         timer = undefined;
-        if (!ready) deps.onFallback();
+        if (!current()) return;
+        // Timed out: cancel this attempt for good and show the contact form.
+        pending = false;
+        deps.onFallback();
       }, EMBED_READY_TIMEOUT_MS);
-    },
-    markReady(): void {
-      ready = true;
-      modalInFlight = false;
-      clearPending();
+
+      deps.load().then(
+        () => {
+          if (!current()) return;
+          clearPending();
+          deps.openModal();
+        },
+        () => {
+          if (!current()) return;
+          clearPending();
+          deps.onFallback();
+        },
+      );
     },
   };
 }

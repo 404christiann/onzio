@@ -4,16 +4,29 @@ import { EMBED_READY_TIMEOUT_MS, createBookingOpener } from "../src/lib/booking/
 
 type Pending = { id: number; at: number; callback: () => void };
 
-function setup(options: { rejectOpen?: boolean } = {}) {
+function setup() {
   let now = 0;
   let nextId = 1;
   let timers: Pending[] = [];
-  const state = { openCalls: 0, fallbacks: 0, rejectOpen: options.rejectOpen === true };
+  let loaded = false;
+  let resolveLoad: Array<() => void> = [];
+  const rejectLoad: Array<() => void> = [];
+  const state = { loadCalls: 0, openCalls: 0, fallbacks: 0 };
 
   const opener = createBookingOpener({
+    load: () => {
+      state.loadCalls += 1;
+      return new Promise<void>((resolve, reject) => {
+        resolveLoad.push(() => {
+          loaded = true;
+          resolve();
+        });
+        rejectLoad.push(() => reject(new Error("blocked")));
+      });
+    },
+    isLoaded: () => loaded,
     openModal: () => {
       state.openCalls += 1;
-      return state.rejectOpen ? Promise.reject(new Error("blocked")) : Promise.resolve();
     },
     onFallback: () => {
       state.fallbacks += 1;
@@ -39,7 +52,16 @@ function setup(options: { rejectOpen?: boolean } = {}) {
       timers = timers.filter((timer) => timer.at > now);
       for (const timer of due) timer.callback();
     },
-    // Let rejected-promise handlers run.
+    // Embed.js executes: every outstanding load resolves.
+    embedExecutes() {
+      const fns = resolveLoad;
+      resolveLoad = [];
+      for (const fn of fns) fn();
+    },
+    // The newest load fails.
+    failLatestLoad() {
+      rejectLoad[rejectLoad.length - 1]?.();
+    },
     flush: () => new Promise<void>((resolve) => setImmediate(resolve)),
   };
 }
@@ -48,103 +70,99 @@ test("timeout constant is 4000 ms", () => {
   assert.equal(EMBED_READY_TIMEOUT_MS, 4000);
 });
 
-test("ready before the timeout means no fallback", async () => {
+test("ready before the timeout opens the modal once, no fallback", async () => {
   const t = setup();
   t.opener.click();
-  await t.flush();
+  assert.equal(t.state.openCalls, 0, "modal is not queued before embed.js has executed");
   t.advance(EMBED_READY_TIMEOUT_MS - 1);
-  t.opener.markReady();
+  t.embedExecutes();
+  await t.flush();
   t.advance(EMBED_READY_TIMEOUT_MS * 2);
   assert.equal(t.state.fallbacks, 0);
   assert.equal(t.state.openCalls, 1);
   assert.equal(t.pendingTimers(), 0);
 });
 
-test("no ready signal falls back exactly once after the timeout", async () => {
+test("late embed after the fallback never opens the modal; a later click does, immediately", async () => {
   const t = setup();
   t.opener.click();
-  await t.flush();
-  t.advance(EMBED_READY_TIMEOUT_MS - 1);
-  assert.equal(t.state.fallbacks, 0);
-  t.advance(1);
-  assert.equal(t.state.fallbacks, 1);
-  t.advance(EMBED_READY_TIMEOUT_MS * 5);
-  assert.equal(t.state.fallbacks, 1);
-});
-
-test("a second click after a fallback retries without queuing another modal call", async () => {
-  const t = setup();
-  t.opener.click();
-  await t.flush();
   t.advance(EMBED_READY_TIMEOUT_MS);
   assert.equal(t.state.fallbacks, 1);
-  assert.equal(t.state.openCalls, 1);
+  t.advance(1500); // embed ready at 5.5 s
+  t.embedExecutes();
+  await t.flush();
+  assert.equal(t.state.openCalls, 0, "expired attempt must not open the modal");
+  assert.equal(t.state.fallbacks, 1);
 
   t.opener.click();
-  await t.flush();
-  assert.equal(t.state.openCalls, 1, "modal call is still in flight, must not be queued twice");
-  t.advance(EMBED_READY_TIMEOUT_MS - 1);
-  assert.equal(t.state.fallbacks, 1);
-  t.advance(1);
-  assert.equal(t.state.fallbacks, 2);
-  assert.equal(t.state.openCalls, 1);
-});
-
-test("rapid repeat clicks keep a single pending wait", async () => {
-  const t = setup();
-  t.opener.click();
-  t.opener.click();
-  t.opener.click();
-  await t.flush();
-  assert.equal(t.state.openCalls, 1);
-  assert.equal(t.pendingTimers(), 1);
-  t.advance(EMBED_READY_TIMEOUT_MS);
-  assert.equal(t.state.fallbacks, 1);
-});
-
-test("a late ready after a fallback is accepted and later clicks open directly", async () => {
-  const t = setup();
-  t.opener.click();
-  await t.flush();
-  t.advance(EMBED_READY_TIMEOUT_MS);
-  assert.equal(t.state.fallbacks, 1);
-  t.opener.markReady();
-  t.opener.click();
-  await t.flush();
-  assert.equal(t.state.openCalls, 2);
+  assert.equal(t.state.openCalls, 1, "embed.js has executed, so open right away");
+  assert.equal(t.state.loadCalls, 1);
   assert.equal(t.pendingTimers(), 0);
   t.advance(EMBED_READY_TIMEOUT_MS * 3);
   assert.equal(t.state.fallbacks, 1);
 });
 
-test("openModal rejecting falls back immediately and the next click retries", async () => {
-  const t = setup({ rejectOpen: true });
+test("embed that never loads: each later click retries load and waits 4 s again", async () => {
+  const t = setup();
   t.opener.click();
+  assert.equal(t.state.loadCalls, 1);
+  t.advance(EMBED_READY_TIMEOUT_MS - 1);
+  assert.equal(t.state.fallbacks, 0);
+  t.advance(1);
+  assert.equal(t.state.fallbacks, 1);
+
+  t.opener.click();
+  assert.equal(t.state.loadCalls, 2);
+  t.advance(EMBED_READY_TIMEOUT_MS - 1);
+  assert.equal(t.state.fallbacks, 1);
+  t.advance(1);
+  assert.equal(t.state.fallbacks, 2);
+
+  t.opener.click();
+  assert.equal(t.state.loadCalls, 3);
+  assert.equal(t.state.openCalls, 0);
+});
+
+test("load rejecting falls back immediately and the next click retries", async () => {
+  const t = setup();
+  t.opener.click();
+  t.failLatestLoad();
   await t.flush();
   assert.equal(t.state.fallbacks, 1);
   assert.equal(t.pendingTimers(), 0);
   t.advance(EMBED_READY_TIMEOUT_MS * 2);
   assert.equal(t.state.fallbacks, 1);
 
-  t.state.rejectOpen = false;
   t.opener.click();
+  assert.equal(t.state.loadCalls, 2);
+  t.embedExecutes();
   await t.flush();
-  assert.equal(t.state.openCalls, 2, "a rejected call is not in flight, so it is retried");
-  t.opener.markReady();
-  t.advance(EMBED_READY_TIMEOUT_MS * 2);
+  assert.equal(t.state.openCalls, 1);
   assert.equal(t.state.fallbacks, 1);
 });
 
-test("once ready, later clicks open directly with no fallback", async () => {
+test("repeated clicks while an attempt is pending queue one load and one modal", async () => {
   const t = setup();
   t.opener.click();
-  await t.flush();
-  t.opener.markReady();
   t.opener.click();
   t.opener.click();
+  assert.equal(t.state.loadCalls, 1);
+  assert.equal(t.pendingTimers(), 1);
+  t.embedExecutes();
   await t.flush();
+  assert.equal(t.state.openCalls, 1);
+  assert.equal(t.state.fallbacks, 0);
+});
+
+test("once loaded, later clicks open directly with no fallback", async () => {
+  const t = setup();
+  t.opener.click();
+  t.embedExecutes();
+  await t.flush();
+  t.opener.click();
+  t.opener.click();
   assert.equal(t.state.openCalls, 3);
-  assert.equal(t.pendingTimers(), 0);
+  assert.equal(t.state.loadCalls, 1);
   t.advance(EMBED_READY_TIMEOUT_MS * 3);
   assert.equal(t.state.fallbacks, 0);
 });
