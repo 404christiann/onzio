@@ -59,6 +59,18 @@ export type Dictionary = {
     copy: string;
     close: string;
     cta: string;
+    /** English equals PlanFeatures' built-in label, which is generated from its feature lists. */
+    planFeaturesLabel: string;
+  };
+  adminTour: {
+    /** Contains `{chapter}`, replaced by the current chapter's label. */
+    stageLabel: string;
+    chaptersLabel: string;
+  };
+  notFound: {
+    title: string;
+    text: string;
+    backHome: string;
   };
   faq: {
     title: string;
@@ -70,6 +82,7 @@ export type Dictionary = {
       website: { label: string; title: string };
       registrations: { label: string; title: string };
     };
+    pictures: { costs: string; website: string; registrations: string };
     items: Array<{ question: string; answer: string }>;
   };
   contact: {

@@ -16,9 +16,9 @@ function FaqPicture({ label, children }: { label: string; children: React.ReactN
   );
 }
 
-export function CostsPicture() {
+export function CostsPicture({ label = "Every plan includes the website, hosting, admin portal, and updates, and is quoted to what you need. Bring your own domain, or get help with one." }: { label?: string }) {
   return (
-    <FaqPicture label="Every plan includes the website, hosting, admin portal, and updates, and is quoted to what you need. Bring your own domain, or get help with one.">
+    <FaqPicture label={label}>
       <div className="fp-card">
         <div className="fp-line"><span>Monthly plan</span><span>Quoted on a call</span></div>
         <div className="fp-line fp-faint"><span>Domain</span><span>Yours, or we&apos;ll help</span></div>
@@ -27,10 +27,10 @@ export function CostsPicture() {
   );
 }
 
-export function WebsitePicture() {
+export function WebsitePicture({ label = "Staff can update the homepage, programs, tryouts, roster, schedule, results, and sponsors." }: { label?: string }) {
   const pages = ["Homepage", "Programs", "Tryouts", "Roster", "Schedule", "Results", "Sponsors"];
   return (
-    <FaqPicture label="Staff can update the homepage, programs, tryouts, roster, schedule, results, and sponsors.">
+    <FaqPicture label={label}>
       <div className="fp-chips">
         {pages.map(page => <span key={page}>{page}</span>)}
       </div>
@@ -38,9 +38,9 @@ export function WebsitePicture() {
   );
 }
 
-export function RegistrationPicture() {
+export function RegistrationPicture({ label = "A player registration with the waiver signed and the payment taken through Stripe." }: { label?: string }) {
   return (
-    <FaqPicture label="A player registration with the waiver signed and the payment taken through Stripe.">
+    <FaqPicture label={label}>
       <div className="fp-card">
         <div className="fp-line fp-strong"><span>U14 registration</span><Badge tone="success">Paid</Badge></div>
         <div className="fp-line fp-faint"><span>Waiver</span><span>Signed</span></div>

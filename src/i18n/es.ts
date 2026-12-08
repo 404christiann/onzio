@@ -74,6 +74,16 @@ export const es: Dictionary = {
     copy: "Un plan mensual, sin contrato. Todo club empieza con el sitio web, el alojamiento, el panel de administración y las actualizaciones. Agrega las funciones que necesites, para un solo club o toda una liga. Te damos una cotización en una llamada corta, incluida la configuración única del sitio web.",
     close: "¿No sabes bien qué necesitas? Cuéntanos sobre tu club o liga y lo armamos juntos.",
     cta: "Agenda una llamada",
+    planFeaturesLabel: "Todos los planes incluyen sitio web, alojamiento, panel de administración y actualizaciones. Para clubes y academias: inscripciones a pruebas, registro y exenciones de responsabilidad, pagos en línea, plantillas, calendarios, resultados de la temporada. Para ligas y torneos: registro de equipos y exenciones de responsabilidad, calendarios y posiciones, cuadros de torneo, cuentas de club, cuentas del personal, pagos en línea.",
+  },
+  adminTour: {
+    stageLabel: "Ilustración: el panel de administración de Onzio de Rose City FC junto a su sitio web público. {chapter}. Los nombres y las cifras son inventados.",
+    chaptersLabel: "Capítulos del recorrido por el panel de administración",
+  },
+  notFound: {
+    title: "Página no encontrada",
+    text: "La página que buscas no existe o cambió de lugar.",
+    backHome: "Volver al inicio",
   },
   faq: {
     title: "Preguntas que hacen los clubes",
@@ -84,6 +94,11 @@ export const es: Dictionary = {
       costs: { label: "Costos", title: "Costos y compromiso" },
       website: { label: "Sitio web", title: "Cómo administrar tu sitio web" },
       registrations: { label: "Inscripciones", title: "Inscripción de jugadores" },
+    },
+    pictures: {
+      costs: "Todo plan incluye el sitio web, el alojamiento, el panel de administración y las actualizaciones, y se cotiza según lo que necesites. Trae tu propio dominio o te ayudamos con uno.",
+      website: "El personal puede actualizar la página de inicio, los programas, las pruebas, la plantilla, el calendario, los resultados y los patrocinadores.",
+      registrations: "Una inscripción de jugador con la renuncia de responsabilidad firmada y el pago realizado con Stripe.",
     },
     items: [
       {

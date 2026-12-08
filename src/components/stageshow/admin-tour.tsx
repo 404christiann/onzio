@@ -24,7 +24,13 @@ const REST: Record<Layout, { x: number; y: number }> = { wide: { x: 640, y: 560 
 
 type Cursor = { x: number; y: number; duration: number; presses: number };
 
-export function AdminTour() {
+const DEFAULT_TOUR_LABELS = {
+  stageLabel: "Illustration: Rose City FC's Onzio admin next to its public website. {chapter}. Names and numbers are made up.",
+  chaptersLabel: "Admin tour chapters",
+};
+
+/** `stageLabel` may contain `{chapter}`, replaced by the current chapter's label (mock UI, stays English). */
+export function AdminTour({ labels = DEFAULT_TOUR_LABELS }: { labels?: { stageLabel: string; chaptersLabel: string } }) {
   const fitRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useState<Layout>("wide");
@@ -219,18 +225,18 @@ export function AdminTour() {
           data-ready={ready || undefined}
           data-seeking={seeking || undefined}
           role="img"
-          aria-label={`Illustration: Rose City FC's Onzio admin next to its public website. ${chapter.label}. Names and numbers are made up.`}
+          aria-label={labels.stageLabel.replace("{chapter}", chapter.label)}
           style={{ width: size.w, height: size.h, transform: `scale(${scale || 1})`, visibility: scale ? "visible" : "hidden" }}
         >
-          <div className="at-admin"><AdminWindow s={s} layout={layout} still={still || seeking} /></div>
-          <div className="at-phone">
+          <div className="at-admin" lang="en"><AdminWindow s={s} layout={layout} still={still || seeking} /></div>
+          <div className="at-phone" lang="en">
             <Phone width={size.phone} frame="pro"><SiteScreen s={s} /></Phone>
           </div>
           <TourCursor cursor={cursor} shown={s.cursorShown && (!still || seeking)} />
         </div>
       </div>
 
-      <div className="at-tabs" role="group" aria-label="Admin tour chapters">
+      <div className="at-tabs" role="group" aria-label={labels.chaptersLabel}>
         {CHAPTERS.map((item, index) => (
           <button key={item.id} type="button" className="at-tab" aria-pressed={index === s.chapter} onClick={() => select(index)}>
             <AdminIcon name={item.icon} size={18} />

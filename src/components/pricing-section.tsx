@@ -16,8 +16,8 @@ export function PricingSection({ dict }: { dict: Dictionary["pricing"] }) {
           </p>
         </header>
         <div className={styles.picture}>
-          <div className={styles.wide}><PlanFeatures size="desktop" /></div>
-          <div className={styles.phone}><PlanFeatures size="phone" /></div>
+          <div className={styles.wide}><PlanFeatures size="desktop" ariaLabel={dict.planFeaturesLabel} /></div>
+          <div className={styles.phone}><PlanFeatures size="phone" ariaLabel={dict.planFeaturesLabel} /></div>
         </div>
         <div className={styles.close}>
           <p>{dict.close}</p>

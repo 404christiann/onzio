@@ -6,8 +6,6 @@ import { getDictionary } from "@/i18n";
 export const metadata: Metadata = {
   title: "Onzio · Pricing without a price",
   robots: { index: false, follow: false },
-  // The layout's canonical and hreflang links describe the homepage, not this page.
-  alternates: null,
 };
 
 const DIRECTIONS = [

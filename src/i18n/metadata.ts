@@ -1,21 +1,24 @@
 import type { Metadata, ResolvedMetadata, Viewport } from "next";
-import { defaultLocale, getDictionary, localePath, locales, type Locale } from "@/i18n";
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://onziofutbol.com";
+import { siteUrl } from "../lib/site-url.ts";
+import { alternateLanguages, localePath, type Locale } from "./locales.ts";
+import { getDictionary } from "./index.ts";
 
 export const viewport: Viewport = { themeColor: "#f5f7f4" };
 
 type Inherited = Pick<ResolvedMetadata, "openGraph" | "twitter">;
 type ImageUrl = string | URL;
 
+/** og:locale for each page language. The audience is US clubs, so Spanish is es_US. */
+const ogLocale: Record<Locale, string> = { en: "en_US", es: "es_US" };
+
 /*
  * There is no app/layout.tsx, so the file-based images in src/app
  * (opengraph-image.png, twitter-image.png) attach to the app root segment,
  * above the locale layouts. Next replaces openGraph/twitter wholesale when a
- * later layout defines them, so the layouts pass the inherited images back in.
- * Next resolved them before metadataBase existed; re-resolve them the way it
- * resolves file-based images: localhost in dev, the deployment URL on Vercel
- * previews, metadataBase otherwise.
+ * later segment defines them, so the layouts and homepages pass the inherited
+ * images back in. Next resolved them before metadataBase existed; re-resolve
+ * them the way it resolves file-based images: localhost in dev, the deployment
+ * URL on Vercel previews, metadataBase otherwise.
  */
 function keepsResolvedHost(): boolean {
   if (process.env.NODE_ENV === "development") return true;
@@ -33,35 +36,56 @@ function inheritImages<T extends { url: ImageUrl }>(images: ReadonlyArray<ImageU
   return images.map((image) => (typeof image === "string" || image instanceof URL ? rebase(image) : { ...image, url: rebase(image.url) }));
 }
 
-export function buildMetadata(locale: Locale, inherited?: Inherited): Metadata {
+function sharedOpenGraph(locale: Locale, inherited?: Inherited) {
   const { title, description } = getDictionary(locale).meta;
-  const ogImages = inheritImages(inherited?.openGraph?.images);
+  const images = inheritImages(inherited?.openGraph?.images);
+  return {
+    title,
+    description,
+    type: "website" as const,
+    siteName: "Onzio",
+    ...(images ? { images } : {}),
+  };
+}
+
+/** Metadata every page in a locale's route group shares. No canonical, hreflang or og:url: those are per page. */
+export function buildLayoutMetadata(locale: Locale, inherited?: Inherited): Metadata {
+  const { title, description } = getDictionary(locale).meta;
   const twitterImages = inheritImages(inherited?.twitter?.images);
-  const languages: Record<string, string> = {};
-  for (const language of locales) languages[language] = localePath(language);
-  languages["x-default"] = localePath(defaultLocale);
 
   return {
     metadataBase: new URL(siteUrl),
     title,
     description,
-    alternates: {
-      canonical: localePath(locale),
-      languages,
-    },
-    openGraph: {
-      title,
-      description,
-      type: "website",
-      url: localePath(locale),
-      siteName: "Onzio",
-      ...(ogImages ? { images: ogImages } : {}),
-    },
+    openGraph: sharedOpenGraph(locale, inherited),
     twitter: {
       card: "summary_large_image",
       title,
       description,
       ...(twitterImages ? { images: twitterImages } : {}),
+    },
+  };
+}
+
+/**
+ * Page-level metadata for a locale's homepage. Metadata merges shallowly, so
+ * this openGraph replaces the layout's whole object: it rebuilds the layout's
+ * fields (same dictionary text, images from `inherited`, the parent's resolved
+ * metadata) and adds url and the locales.
+ */
+export function buildHomeMetadata(locale: Locale, inherited?: Inherited): Metadata {
+  const other: Locale = locale === "en" ? "es" : "en";
+  const url = `${siteUrl}${localePath(locale)}`;
+  return {
+    alternates: {
+      canonical: url,
+      languages: alternateLanguages(siteUrl),
+    },
+    openGraph: {
+      ...sharedOpenGraph(locale, inherited),
+      url,
+      locale: ogLocale[locale],
+      alternateLocale: [ogLocale[other]],
     },
   };
 }

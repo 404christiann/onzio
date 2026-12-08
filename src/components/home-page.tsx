@@ -33,7 +33,7 @@ export function HomePage({ locale }: { locale: Locale }) {
               <a className="button button-secondary" href="#contact">{dict.hero.talkToUs}</a>
             </div>
             <figure className="hero-product" id="tour">
-              <AdminTour />
+              <AdminTour labels={dict.adminTour} />
             </figure>
           </div>
         </section>

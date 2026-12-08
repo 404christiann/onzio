@@ -45,7 +45,7 @@ export function Faq({ dict }: { dict: FaqDict }) {
               </button>
             ))}
           </div>
-          <Picture key={selectedTopic.id} />
+          <Picture key={selectedTopic.id} label={dict.pictures[selectedTopic.id]} />
         </div>
         <div className={styles.content} id="faq-topic-questions" key={selectedTopic.id}>
           <h3>{dict.topics[selectedTopic.id].title}</h3>

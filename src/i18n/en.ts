@@ -73,6 +73,16 @@ export const en: Dictionary = {
     copy: "One monthly plan, no contract. Every club starts with the website, hosting, admin, and updates. Add the features you need, for a single club or a whole league. We'll quote it on a short call, including the one-time website setup.",
     close: "Not sure what you need? Tell us about your club or league and we'll put it together.",
     cta: "Book a call",
+    planFeaturesLabel: "Every plan includes Website, Hosting, Admin, Updates. For clubs and academies: Tryout sign-ups, Registration & waivers, Online payments, Rosters, Schedules, Season results. For leagues and tournaments: Team registration & waivers, Schedules & standings, Tournament brackets, Club accounts, Staff accounts, Online payments.",
+  },
+  adminTour: {
+    stageLabel: "Illustration: Rose City FC's Onzio admin next to its public website. {chapter}. Names and numbers are made up.",
+    chaptersLabel: "Admin tour chapters",
+  },
+  notFound: {
+    title: "Page not found",
+    text: "The page you're looking for doesn't exist or has moved.",
+    backHome: "Back to home",
   },
   faq: {
     title: "Questions clubs ask",
@@ -83,6 +93,11 @@ export const en: Dictionary = {
       costs: { label: "Costs", title: "Costs & commitment" },
       website: { label: "Website", title: "Managing your website" },
       registrations: { label: "Registrations", title: "Player registrations" },
+    },
+    pictures: {
+      costs: "Every plan includes the website, hosting, admin portal, and updates, and is quoted to what you need. Bring your own domain, or get help with one.",
+      website: "Staff can update the homepage, programs, tryouts, roster, schedule, results, and sponsors.",
+      registrations: "A player registration with the waiver signed and the payment taken through Stripe.",
     },
     items: [
       {
