@@ -71,8 +71,10 @@ test("undefined fields are omitted", () => {
 });
 
 test("fbcFromFbclid uses the capture time, not now", () => {
-  assert.equal(fbcFromFbclid("abc", 1_700_000_000_000), "fb.1.1700000000000.abc");
-  assert.ok(!fbcFromFbclid("abc", 1_700_000_000_000).includes(String(Date.now()).slice(0, 6)));
+  const fbc = fbcFromFbclid("abc", 1_000_000_000_000);
+  assert.equal(fbc, "fb.1.1000000000000.abc");
+  assert.equal(fbc.split(".")[2], "1000000000000");
+  assert.notEqual(fbc.split(".")[2], String(Date.now()));
 });
 
 test("phone formats normalize to the same US hash", () => {
