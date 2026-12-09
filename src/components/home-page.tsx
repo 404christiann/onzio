@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ContactForm } from "@/components/contact-form";
 import { Faq } from "@/components/faq";
 import { PricingSection } from "@/components/pricing-section";
@@ -61,7 +62,11 @@ export function HomePage({ locale }: { locale: Locale }) {
             <Image src="/onzio-logo.png" alt="Onzio" width={500} height={500} unoptimized />
           </a>
           <p>{dict.footer.tagline}</p>
-          <p>© {new Date().getFullYear()} Onzio</p>
+          <p>
+            © {new Date().getFullYear()} Onzio
+            <br />
+            <Link className="footer-link" href="/privacy-choices">{dict.footer.privacyChoices}</Link>
+          </p>
         </div>
       </footer>
     </>

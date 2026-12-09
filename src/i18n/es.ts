@@ -153,5 +153,6 @@ export const es: Dictionary = {
   footer: {
     homeLabel: "Inicio de Onzio",
     tagline: "Hecho para el deporte rey.",
+    privacyChoices: "No vender ni compartir mi información personal",
   },
 };

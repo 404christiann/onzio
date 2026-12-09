@@ -109,5 +109,6 @@ export type Dictionary = {
   footer: {
     homeLabel: string;
     tagline: string;
+    privacyChoices: string;
   };
 };

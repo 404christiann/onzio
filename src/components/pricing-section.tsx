@@ -1,5 +1,6 @@
 import styles from "./pricing-section.module.css";
 import { PlanFeatures } from "@/components/stageshow/pricing-demos";
+import { BookCallButton } from "@/components/booking/book-call-button";
 import type { Dictionary } from "@/i18n";
 
 // No prices: one monthly plan, quoted on a call. The picture shows what every
@@ -21,7 +22,7 @@ export function PricingSection({ dict }: { dict: Dictionary["pricing"] }) {
         </div>
         <div className={styles.close}>
           <p>{dict.close}</p>
-          <a className={styles.cta} href="#contact">{dict.cta}</a>
+          <BookCallButton className={styles.cta} label={dict.cta} />
         </div>
       </div>
     </section>

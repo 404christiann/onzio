@@ -152,5 +152,6 @@ export const en: Dictionary = {
   footer: {
     homeLabel: "Onzio home",
     tagline: "Built for the world's game.",
+    privacyChoices: "Do not sell or share my personal information",
   },
 };
