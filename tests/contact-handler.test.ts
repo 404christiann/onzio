@@ -246,6 +246,19 @@ test("each shown interest is accepted and its label goes in the subject", async 
   }
 });
 
+test("the lead email subject, text and heading have no dashes and never say club", async () => {
+  for (const { value } of [...contactInterests, ...legacyContactInterests]) {
+    const h = harness();
+    await run(h, { ...validBody, interest: value });
+    const { subject, text, html } = h.emails[0];
+    assert.match(subject, /^New Onzio inquiry: /, value);
+    for (const part of [subject, text, html]) {
+      assert.doesNotMatch(part, /[\u2013\u2014]/, `${value} has an em or en dash`);
+      assert.doesNotMatch(part, /\bclubs?\b/i, `${value} says club`);
+    }
+  }
+});
+
 test("legacy interests from cached pages are still accepted", async () => {
   for (const { value, label } of legacyContactInterests) {
     const h = harness();
