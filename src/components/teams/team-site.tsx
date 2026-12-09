@@ -1,18 +1,12 @@
+import { CentralIcon } from "@/components/icons/central/icon";
 import type { TeamsDictionary } from "@/i18n";
 import styles from "../teams-page.module.css";
-import { TeamIcon, type TeamIconName } from "./team-icons";
 
-const icons: Record<TeamsDictionary["teamSite"]["items"][number]["key"], TeamIconName> = {
-  homepage: "house",
-  roster: "users",
-  schedule: "calendar",
-  tickets: "ticket",
-  shop: "bag",
-  news: "loudspeaker",
-  sponsors: "star",
-};
-
-/** The pages a team's site comes with, one card each, and a closing cell that says they are all live on Rose City. */
+/**
+ * The pages a team's site comes with, one card each, and a closing cell that
+ * says they are all live on Rose City. Every tile carries the same check: the
+ * site's icon set (CentralIcon) has no per-page shapes.
+ */
 export function TeamSite({ copy }: { copy: TeamsDictionary["teamSite"] }) {
   return (
     <section className={`${styles.section} ${styles.white}`} id="team-site" aria-labelledby="team-site-title">
@@ -22,7 +16,7 @@ export function TeamSite({ copy }: { copy: TeamsDictionary["teamSite"] }) {
         <ul className={styles.siteGrid}>
           {copy.items.map((item) => (
             <li className={styles.siteCard} key={item.key}>
-              <span className={styles.tile}><TeamIcon className={styles.icon} name={icons[item.key]} /></span>
+              <span className={styles.tile}><CentralIcon className={styles.icon} name="check" /></span>
               <div>
                 <h3 className={styles.cardTitle}>{item.title}</h3>
                 <p className={styles.cardText}>{item.text}</p>

@@ -1,16 +1,7 @@
 import Image from "next/image";
+import { CentralIcon } from "@/components/icons/central/icon";
 import type { TeamsDictionary } from "@/i18n";
 import styles from "../teams-page.module.css";
-import { TeamIcon, type TeamIconName } from "./team-icons";
-
-const icons: Record<TeamsDictionary["matchDay"]["items"][number]["key"], TeamIconName> = {
-  next: "calendar",
-  kickoff: "clock",
-  venue: "map-pin",
-  tickets: "ticket",
-  results: "calendar-check",
-  summary: "file-text",
-};
 
 /**
  * What a match-day page holds, as a list beside a crop of Rose City's homepage
@@ -27,7 +18,7 @@ export function MatchDay({ copy }: { copy: TeamsDictionary["matchDay"] }) {
           <ul className={styles.dayList}>
             {copy.items.map((item) => (
               <li className={styles.dayItem} key={item.key}>
-                <span className={styles.tile}><TeamIcon className={styles.icon} name={icons[item.key]} /></span>
+                <span className={styles.tile}><CentralIcon className={styles.icon} name="check" /></span>
                 <h3 className={styles.itemTitle}>{item.title}</h3>
                 <p className={styles.itemText}>{item.text}</p>
               </li>
