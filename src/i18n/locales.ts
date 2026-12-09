@@ -22,6 +22,7 @@ export type SitePath = "/" | "/teams" | "/leagues" | "/privacy-choices";
 export const sitemapRoutes: readonly SitePath[] = [
   "/",
   "/privacy-choices",
+  "/leagues",
 ];
 
 /** A path in a locale: en keeps it as is, es prefixes /es ("/" becomes "/es", "/teams" becomes "/es/teams"). */

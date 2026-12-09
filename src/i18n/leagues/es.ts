@@ -1,11 +1,56 @@
 // DRAFT: Spanish copy drafted from the English for Christian's review. Not reviewed by a fluent speaker. Do not publish as final.
+// The headlines for the hook, setup, announcements, assistant and close sections use the League Sites reel's own Spanish lines; they are still DRAFT until the native review.
 import type { LeaguesDictionary } from "./types.ts";
 
 export const leaguesEs: LeaguesDictionary = {
   // DRAFT
   meta: {
-    title: "Páginas web para ligas y un portal para el staff | Onzio",
+    title: "El sitio de tu liga, desde tu celular | Onzio",
     description:
-      "Onzio le da a tu liga una página web y un solo portal para inscripciones de equipos, responsivas, calendarios, tablas de posiciones y liguilla.",
+      "Onzio le da a tu liga una página web y un solo portal para todos los equipos, el calendario, las tablas, los resultados, las responsivas, las inscripciones, las credenciales de jugador y la liguilla.",
+  },
+  // DRAFT
+  hook: {
+    name: "Celular y computadora",
+    headline: "Todo el sitio de tu liga, desde tu celular o tu computadora.",
+    body: "Onzio le da a tu liga una página web y un solo portal para manejarla. Publica marcadores, cambia el calendario y mantén al día a todos los equipos desde donde estés.",
+    cta: "Agenda una llamada",
+  },
+  // DRAFT
+  hub: {
+    name: "Centro de la liga",
+    headline: "Todos los equipos, el calendario, las tablas y los resultados, en un solo lugar.",
+    body: "¿Hay que corregir un marcador? Abre el partido en tu celular, escríbelo y toca guardar. Se publica al instante.",
+  },
+  // DRAFT
+  setup: {
+    name: "Configuración",
+    headline: "Configura responsivas, inscripciones y credenciales de jugador en pocos toques.",
+    body: "Cada credencial muestra el escudo de la liga, la foto, el nombre y el número, el equipo y la temporada, además de un código QR y una insignia de Verificado.",
+  },
+  // DRAFT
+  announcements: {
+    name: "Anuncios",
+    headline: "Anuncia la liguilla en segundos.",
+    body: "Publica los anuncios de la liguilla y de la final junto con las llaves, y todos los equipos los ven.",
+  },
+  // DRAFT
+  assistant: {
+    name: "Asistente Onzio",
+    headline: "Solo díselo a Onzio.",
+    body: "Te muestra los cambios en el marcador, la tabla y el calendario, y tú tocas Aplicar. La tabla se actualiza en toda la liga.",
+    example: "Rangers le ganó 3-1 a United. Pasa el partido del domingo de 2pm a 4pm.",
+  },
+  // DRAFT
+  close: {
+    name: "Pantalla final",
+    headline: "Tu liga. Tu sitio. Actualizado en segundos.",
+    body: "Cuéntanos de tu liga en una llamada corta y te mostramos cómo Onzio maneja su sitio.",
+    cta: "Agenda una llamada",
+  },
+  // DRAFT
+  contact: {
+    title: "Cuéntanos de tu liga",
+    intro: "¿Prefieres escribir? Compártenos algunos datos y te respondemos sobre el sitio de tu liga.",
   },
 };
