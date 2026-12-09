@@ -1,76 +1,101 @@
 "use client";
 
 import Image from "next/image";
+import { BookCallButton } from "@/components/booking/book-call-button";
 import { CentralIcon } from "@/components/icons/central/icon";
-import type { Dictionary } from "@/i18n";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { homeHref, homeSectionHref, localePath, type Dictionary, type Locale, type SitePath } from "@/i18n";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 
+// Teams and Leagues are pages; Pricing and FAQ are sections of the homepage.
+// Every link to another page is a plain <a> (not next/link) so the destination
+// does a full load and fires its own PageView.
 const links = [
-  { href: "#top", key: "home" },
-  { href: "#tour", key: "admin" },
-  { href: "#staff-tools", key: "product" },
-  { href: "#pricing", key: "pricing" },
-  { href: "#faq", key: "faq" },
-  { href: "#contact", key: "contact" },
-] as const;
+  { key: "teams", page: "/teams" },
+  { key: "leagues", page: "/leagues" },
+  { key: "pricing", section: "pricing" },
+  { key: "faq", section: "faq" },
+] as const satisfies ReadonlyArray<{ key: keyof Dictionary["header"]["links"]; page?: SitePath; section?: string }>;
 
-export function SiteHeader({ dict, switchHref, switchLabel, switchLang }: {
+type NavLink = (typeof links)[number];
+
+const sectionIds: string[] = links.flatMap((link) => ("section" in link ? [link.section] : []));
+
+export function SiteHeader({ dict, locale, path, switchHref, switchLabel, switchLang, contactHref }: {
   dict: Dictionary["header"];
+  locale: Locale;
+  /** The page being rendered. It decides which link is current. */
+  path: SitePath;
   switchHref: string;
   switchLabel: string;
   switchLang: string;
+  /** Where "Book a call" goes when the cal.com modal is unavailable. */
+  contactHref: string;
 }) {
-  const [activeHref, setActiveHref] = useState<string | null>(links[0].href);
+  // Only the homepage has sections to follow; elsewhere the current page decides.
+  const [activeSection, setActiveSection] = useState<string | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
-  const pendingHref = useRef<string | null>(null);
+  const pendingSection = useRef<string | null>(null);
   const pendingTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const activeIndex = links.findIndex((link) => link.href === activeHref);
+  const isHome = path === "/";
 
-  const selectDestination = (href: string) => {
+  const isCurrentPage = (link: NavLink) => "page" in link && link.page === path;
+  const isCurrentSection = (link: NavLink) => isHome && "section" in link && link.section === activeSection;
+  const activeIndex = links.findIndex((link) => isCurrentPage(link) || isCurrentSection(link));
+  const currentOf = (link: NavLink): "page" | "location" | undefined =>
+    isCurrentPage(link) ? "page" : isCurrentSection(link) ? "location" : undefined;
+  const hrefOf = (link: NavLink) => ("page" in link ? localePath(locale, link.page) : homeSectionHref(locale, path, link.section));
+
+  const closeMenu = useCallback(() => {
     if (mobileMenuRef.current?.matches(":popover-open")) mobileMenuRef.current.hidePopover();
-    pendingHref.current = href;
-    setActiveHref(href);
+  }, []);
+
+  const selectSection = useCallback((id: string) => {
+    closeMenu();
+    pendingSection.current = id;
+    setActiveSection(id);
     if (pendingTimeout.current) clearTimeout(pendingTimeout.current);
     // Keep the clicked destination selected while native anchor scrolling runs.
     pendingTimeout.current = setTimeout(() => {
-      pendingHref.current = null;
+      pendingSection.current = null;
       pendingTimeout.current = null;
     }, 1500);
-  };
+  }, [closeMenu]);
 
   useEffect(() => {
-    const sections = links.map((link) => link.href)
-      .map((href) => ({ href, element: document.getElementById(href.slice(1)) }))
+    if (!isHome) return;
+    const sections = sectionIds
+      .map((id) => ({ id, element: document.getElementById(id) }))
       .filter((section) => section.element !== null);
     let frame = 0;
 
     const updateActive = () => {
       frame = 0;
-      if (pendingHref.current) return;
+      if (pendingSection.current) return;
       const readingLine = (headerRef.current?.getBoundingClientRect().bottom ?? 88) + 120;
-      let current: string = links[0].href;
+      // A section is current while the reading line is inside it, so the
+      // indicator hides above Pricing and below FAQ (the contact form).
+      let current: string | null = null;
       for (const section of sections) {
-        if (section.element!.getBoundingClientRect().top <= readingLine) current = section.href;
+        const rect = section.element!.getBoundingClientRect();
+        if (rect.top <= readingLine && rect.bottom > readingLine) current = section.id;
       }
-      setActiveHref(current);
+      setActiveSection(current);
     };
 
     const scheduleUpdate = () => {
       if (!frame) frame = requestAnimationFrame(updateActive);
     };
     const releasePending = () => {
-      pendingHref.current = null;
+      pendingSection.current = null;
       if (pendingTimeout.current) clearTimeout(pendingTimeout.current);
       pendingTimeout.current = null;
       scheduleUpdate();
     };
     const followHash = () => {
-      const href = window.location.hash;
-      if (links.some((link) => link.href === href)) {
-        selectDestination(href);
-      }
+      const id = window.location.hash.slice(1);
+      if (sectionIds.includes(id)) selectSection(id);
     };
 
     updateActive();
@@ -92,23 +117,27 @@ export function SiteHeader({ dict, switchHref, switchLabel, switchLang }: {
       window.removeEventListener("wheel", releasePending);
       window.removeEventListener("touchstart", releasePending);
     };
-  }, []);
+  }, [isHome, selectSection]);
 
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 821px)");
     const closeOnDesktop = () => {
-      if (desktop.matches && mobileMenuRef.current?.matches(":popover-open")) {
-        mobileMenuRef.current.hidePopover();
-      }
+      if (desktop.matches) closeMenu();
     };
     desktop.addEventListener("change", closeOnDesktop);
     return () => desktop.removeEventListener("change", closeOnDesktop);
-  }, []);
+  }, [closeMenu]);
+
+  const navLinkProps = (link: NavLink) => ({
+    href: hrefOf(link),
+    "aria-current": currentOf(link),
+    onClick: isHome && "section" in link ? () => selectSection(link.section) : undefined,
+  });
 
   return (
     <header className="site-header" ref={headerRef}>
       <nav className="shell nav" aria-label={dict.primaryNavLabel}>
-        <a className="wordmark" href="#top" aria-label={dict.homeLabel} onClick={() => selectDestination(links[0].href)}>
+        <a className="wordmark" href={homeHref(locale, path)} aria-label={dict.homeLabel}>
           <Image className="wordmark-image" src="/onzio-logo.png" alt="" width={500} height={500} loading="eager" unoptimized />
         </a>
 
@@ -118,20 +147,13 @@ export function SiteHeader({ dict, switchHref, switchLabel, switchLang }: {
         >
           <span className={`nav-pill-indicator${activeIndex < 0 ? " is-hidden" : ""}`} aria-hidden="true" />
           {links.map((link) => (
-            <a
-              href={link.href}
-              key={link.href}
-              aria-current={activeHref === link.href ? "location" : undefined}
-              onClick={() => selectDestination(link.href)}
-            >
-              {dict.links[link.key]}
-            </a>
+            <a key={link.key} {...navLinkProps(link)}>{dict.links[link.key]}</a>
           ))}
         </div>
 
         <div className="nav-actions">
           <a className="lang-switch" href={switchHref} hrefLang={switchLang} lang={switchLang}>{switchLabel}</a>
-          <a className="button button-primary button-small" href="#contact" onClick={() => selectDestination("#contact")}>{dict.getStarted}</a>
+          <BookCallButton className="button button-primary button-small" label={dict.bookCall} fallbackHref={contactHref} />
           <button
             className="nav-toggle"
             type="button"
@@ -153,16 +175,10 @@ export function SiteHeader({ dict, switchHref, switchLabel, switchLang }: {
       >
         <nav aria-label={dict.mobileNavLabel}>
           {links.map((link) => (
-            <a
-              href={link.href}
-              key={link.href}
-              aria-current={activeHref === link.href ? "location" : undefined}
-              onClick={() => selectDestination(link.href)}
-            >
-              {dict.links[link.key]}
-            </a>
+            <a key={link.key} {...navLinkProps(link)}>{dict.links[link.key]}</a>
           ))}
           <a href={switchHref} hrefLang={switchLang} lang={switchLang}>{switchLabel}</a>
+          <BookCallButton className="button button-primary" label={dict.bookCall} fallbackHref={contactHref} onClick={closeMenu} />
         </nav>
       </div>
     </header>

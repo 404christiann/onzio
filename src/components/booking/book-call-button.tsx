@@ -5,10 +5,12 @@ import { normalizeCalLink, buildBookingConfig } from "@/lib/booking/metadata";
 import { isConfirmedBookingStatus, scheduleEventId } from "@/lib/booking/event-id";
 import { fireClientSchedule, readBookingContext } from "@/lib/booking/client";
 import { createBookingOpener } from "@/lib/booking/fallback";
+import { contactFallbackAction } from "@/lib/booking/contact-fallback";
 import { createEmbedScriptTracker, isEmbedExecuted, resetStaleEmbed, waitForEmbedReady } from "@/lib/booking/embed-loader";
 
-// With NEXT_PUBLIC_CAL_LINK unset this is the plain "#contact" link. With it
-// set, nothing from cal.com loads until the visitor clicks.
+// With NEXT_PUBLIC_CAL_LINK unset this is a plain link to the contact form
+// ("#contact" by default). With it set, nothing from cal.com loads until the
+// visitor clicks.
 const calLink = normalizeCalLink(process.env.NEXT_PUBLIC_CAL_LINK);
 
 type CalApi = (method: string, arg: unknown) => void;
@@ -60,11 +62,24 @@ function openBooking(link: string): void {
   });
 }
 
+const DEFAULT_FALLBACK_HREF = "#contact";
+
+// The opener is shared by every button on the page, so the click handler records
+// which button asked and the fallback reads it.
+let fallbackHref = DEFAULT_FALLBACK_HREF;
+
 function jumpToContact() {
-  if (window.location.hash === "#contact") {
+  const action = contactFallbackAction({
+    hasContactSection: document.getElementById("contact") !== null,
+    currentHash: window.location.hash,
+    fallbackHref,
+  });
+  if (action.type === "scroll") {
     document.getElementById("contact")?.scrollIntoView();
+  } else if (action.type === "hash") {
+    window.location.hash = action.hash;
   } else {
-    window.location.hash = "#contact";
+    window.location.assign(action.href);
   }
 }
 
@@ -80,15 +95,30 @@ if (calLink) {
   });
 }
 
-export function BookCallButton({ className, label }: { className?: string; label: string }) {
+type BookCallButtonProps = {
+  className?: string;
+  label: string;
+  /**
+   * Where the link goes, and where a click goes when the modal is unavailable
+   * and this page has no #contact section. Use the homepage's contact form on
+   * pages that lack one ("/#contact", "/es#contact").
+   */
+  fallbackHref?: string;
+  /** Runs first on every click, e.g. to close a menu the button sits in. */
+  onClick?: () => void;
+};
+
+export function BookCallButton({ className, label, fallbackHref: href = DEFAULT_FALLBACK_HREF, onClick }: BookCallButtonProps) {
   if (!opener) {
-    return <a className={className} href="#contact">{label}</a>;
+    return <a className={className} href={href} onClick={onClick}>{label}</a>;
   }
 
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
+    onClick?.();
     event.preventDefault();
+    fallbackHref = href;
     opener?.click();
   }
 
-  return <a className={className} href="#contact" onClick={handleClick}>{label}</a>;
+  return <a className={className} href={href} onClick={handleClick}>{label}</a>;
 }

@@ -14,14 +14,14 @@ export const es: Dictionary = {
     homeLabel: "Inicio de Onzio",
     openNavLabel: "Abrir navegación",
     closeNavLabel: "Cerrar navegación",
-    getStarted: "Empieza ya",
+    // DRAFT
+    bookCall: "Agenda una llamada",
+    // DRAFT: "Preguntas" stays short so four links fit the nav pill.
     links: {
-      home: "Inicio",
-      admin: "Panel",
-      product: "Producto",
+      teams: "Equipos",
+      leagues: "Ligas",
       pricing: "Precios",
       faq: "Preguntas",
-      contact: "Contacto",
     },
   },
   hero: {
@@ -150,9 +150,40 @@ export const es: Dictionary = {
       errorGeneric: "No pudimos enviar tu consulta. Inténtalo de nuevo.",
     },
   },
+  // DRAFT: footer columns.
   footer: {
     homeLabel: "Inicio de Onzio",
     tagline: "Hecho para el deporte rey.",
+    exploreHeading: "Explorar",
+    contact: "Contacto",
+    seeItLiveHeading: "Míralo en vivo",
+    roseCityFc: "Sitio de Rose City FC",
+    reel: "Mira el reel",
+    opensInNewTab: "(se abre en una pestaña nueva)",
+    legalHeading: "Legal",
     privacyChoices: "No vender ni compartir mi información personal",
+    copyright: "© {year} Onzio",
+  },
+  // DRAFT: privacy choices page.
+  privacyChoices: {
+    metaTitle: "Opciones de privacidad · Onzio",
+    metaDescription: "Elige si Onzio comparte con Meta información sobre tus visitas y el formulario de contacto, y cómo contamos las visitas al sitio con PostHog.",
+    title: "Opciones de privacidad",
+    intro:
+      "Cuando estas herramientas están activas, Onzio puede compartir con Meta información sobre cómo navegas este sitio y cuándo envías el formulario de contacto, para medir nuestros anuncios, y con PostHog, para entender cómo se usa el sitio.",
+    optOut:
+      "Aquí puedes optar por no compartir esta información. Si lo haces, dejamos de compartir información con Meta desde este navegador. Seguimos contando las visitas básicas al sitio con PostHog, sin grabaciones de sesión y sin tu nombre, correo electrónico ni teléfono.",
+    gpc: "Si tu navegador envía una señal de Global Privacy Control, la tratamos automáticamente como una opción de no compartir.",
+    backHome: "Volver a Onzio",
+    toggle: {
+      checking: "Revisando tu elección actual…",
+      statusLine: "Estado actual: {status}",
+      optedOut: "Optaste por no compartir",
+      notOptedOut: "No has optado por no compartir",
+      gpcNotice:
+        "Tu navegador está enviando una señal de Global Privacy Control. La respetamos automáticamente, así que no compartimos tus datos con Meta mientras esté activa.",
+      optBackIn: "Volver a compartir",
+      optOutButton: "Dejar de compartir",
+    },
   },
 };

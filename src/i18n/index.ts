@@ -9,6 +9,18 @@ export function getDictionary(locale: Locale): Dictionary {
   return dictionaries[locale];
 }
 
-export { alternateLanguages, defaultLocale, isLocale, localePath, locales, sitemapEntries } from "./locales.ts";
-export type { Locale } from "./locales.ts";
+export {
+  alternateLanguages,
+  defaultLocale,
+  homeHref,
+  homeSectionHref,
+  isLocale,
+  localeHashPath,
+  localePath,
+  locales,
+  localeUrl,
+  sitemapEntries,
+  sitemapRoutes,
+} from "./locales.ts";
+export type { Locale, SitePath } from "./locales.ts";
 export type { Dictionary } from "./types.ts";

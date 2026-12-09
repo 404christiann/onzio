@@ -61,3 +61,60 @@ test("getDictionary returns each locale's dictionary", () => {
   assert.equal(getDictionary("en"), en);
   assert.equal(getDictionary("es"), es);
 });
+
+test("the chrome copy exists in both locales: header links, book call, footer columns and privacy page", () => {
+  for (const dict of [en, es]) {
+    assert.deepEqual(Object.keys(dict.header.links), ["teams", "leagues", "pricing", "faq"]);
+    for (const text of [
+      dict.header.bookCall,
+      dict.footer.exploreHeading,
+      dict.footer.contact,
+      dict.footer.seeItLiveHeading,
+      dict.footer.roseCityFc,
+      dict.footer.reel,
+      dict.footer.opensInNewTab,
+      dict.footer.legalHeading,
+      dict.footer.privacyChoices,
+      dict.privacyChoices.metaTitle,
+      dict.privacyChoices.title,
+    ]) {
+      assert.ok(text.trim().length > 0);
+    }
+  }
+  assert.equal(en.header.bookCall, "Book a call");
+});
+
+test("the footer copyright and the privacy status line keep their placeholders", () => {
+  for (const dict of [en, es]) {
+    assert.ok(dict.footer.copyright.includes("{year}"));
+    assert.ok(dict.privacyChoices.toggle.statusLine.includes("{status}"));
+  }
+});
+
+test("the chrome and privacy copy is translated", () => {
+  for (const [path, pick] of [
+    ["header.bookCall", (d: typeof en) => d.header.bookCall],
+    ["header.links.teams", (d: typeof en) => d.header.links.teams],
+    ["header.links.leagues", (d: typeof en) => d.header.links.leagues],
+    ["footer.exploreHeading", (d: typeof en) => d.footer.exploreHeading],
+    ["footer.seeItLiveHeading", (d: typeof en) => d.footer.seeItLiveHeading],
+    ["footer.reel", (d: typeof en) => d.footer.reel],
+    ["privacyChoices.title", (d: typeof en) => d.privacyChoices.title],
+    ["privacyChoices.intro", (d: typeof en) => d.privacyChoices.intro],
+    ["privacyChoices.toggle.optOutButton", (d: typeof en) => d.privacyChoices.toggle.optOutButton],
+  ] as const) {
+    assert.notEqual(pick(es), pick(en), path);
+  }
+});
+
+// Brand rules for the header, footer and privacy copy: no em or en dashes, and
+// "team", never "club".
+test("header, footer and privacy copy has no dashes and never says club", () => {
+  for (const [name, dict] of [["en", en], ["es", es]] as const) {
+    const parts = { header: dict.header, footer: dict.footer, privacyChoices: dict.privacyChoices };
+    for (const [path, text] of leaves(parts)) {
+      assert.doesNotMatch(text, /[\u2013\u2014]/, `${name}.${path} has an em or en dash`);
+      assert.doesNotMatch(text, /\bclub(s)?\b/i, `${name}.${path} says club`);
+    }
+  }
+});
