@@ -10,8 +10,8 @@ type FaqDict = Dictionary["faq"];
 // `indices` point into the dictionary's FAQ items.
 const topics = [
   { id: "costs", icon: "cash", indices: [0, 1, 3] },
-  { id: "website", icon: "desktop", indices: [2] },
-  { id: "registrations", icon: "clipboard-text", indices: [4] },
+  { id: "website", icon: "desktop", indices: [2, 5] },
+  { id: "registrations", icon: "clipboard-text", indices: [4, 6] },
 ] as const;
 
 const pictures = { costs: CostsPicture, website: WebsitePicture, registrations: RegistrationPicture };

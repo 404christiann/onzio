@@ -1,6 +1,41 @@
 import type { ContactInterest } from "../lib/contact.ts";
+import type { LeaguesDictionary } from "./leagues/types.ts";
+import type { TeamsDictionary } from "./teams/types.ts";
 
 type ToolCopy = { title: string; subtitle: string; copy: string };
+
+type ProblemTile = {
+  /** A small label in the tile's picture: a file name, or "Group chat". */
+  tag: string;
+  title: string;
+  copy: string;
+};
+
+type PathCard = {
+  title: string;
+  points: string[];
+  /** Text of the card's link to its page. */
+  link: string;
+};
+
+/**
+ * The Rose City FC proof section (RoseCityProof). The homepage and the Teams
+ * page each carry their own copy object, so the title and body can differ.
+ */
+export type RoseCityProofCopy = {
+  title: string;
+  /** One line of facts, e.g. the team, its league and its city. */
+  meta: string;
+  body: string;
+  /** Text of the link to the Rose City site. */
+  siteCta: string;
+  /** Text of the link to the reel. */
+  reelCta: string;
+  /** Alt text for the desktop screenshot. */
+  desktopAlt: string;
+  /** Alt text for the phone screenshot. */
+  phoneAlt: string;
+};
 
 export type Dictionary = {
   /** This language's own name, shown on the other locale's language switch. */
@@ -24,17 +59,47 @@ export type Dictionary = {
     };
   };
   hero: {
+    /** The headline's first line, e.g. "Your team. Your league." */
     titleLead: string;
+    /** The headline's second line, set in the accent color. */
     titleEmphasis: string;
     copy: string;
-    seeAdmin: string;
-    talkToUs: string;
+    /** The one ask: the "Book a 15-minute call" button. */
+    bookCall: string;
+    /** Names the two buyer cards for screen readers. */
+    buyersLabel: string;
+    buyers: { team: string; league: string };
   };
+  /** The problem section: three ways results get stuck outside the website. */
+  problem: {
+    title: string;
+    tiles: {
+      gif: ProblemTile;
+      pdf: ProblemTile;
+      chat: ProblemTile;
+    };
+  };
+  /** "Choose your path": one card for teams, one for leagues. */
+  choosePath: {
+    title: string;
+    team: PathCard & {
+      /** Alt text for the Rose City schedule capture. */
+      visualAlt: string;
+    };
+    league: PathCard & {
+      /** The label shown in the reel placeholder frame. */
+      visualLabel: string;
+    };
+  };
+  /** The Rose City FC proof section (RoseCityProof). */
+  proof: RoseCityProofCopy;
   staffTools: {
     titleLine1: string;
     titleLine2: string;
     introLine1: string;
     introLine2: string;
+    /** The section's ask: the "See the admin" link to the tour. */
+    cta: string;
     tools: {
       website: ToolCopy;
       competition: ToolCopy;
@@ -139,4 +204,11 @@ export type Dictionary = {
       optOutButton: string;
     };
   };
+  /** Placeholder frames for media that will be cut from the League Sites reel. */
+  reelSlot: {
+    /** The tag shown in every ReelSlot frame. */
+    placeholder: string;
+  };
+  teams: TeamsDictionary;
+  leagues: LeaguesDictionary;
 };

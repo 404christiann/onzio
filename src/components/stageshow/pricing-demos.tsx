@@ -5,7 +5,7 @@ import { CentralIcon } from "@/components/icons/central/icon";
 import "./onzio-look.css";
 import "./pricing-demos.css";
 
-// Three pricing pictures with no monthly figure, for clubs, leagues and
+// Three pricing pictures with no monthly figure, for teams, leagues and
 // tournaments. Module names are illustrative until Onzio's real add-on list
 // is settled.
 
@@ -13,8 +13,8 @@ const ESSENTIALS = ["Website", "Hosting", "Admin portal", "Updates"];
 
 /* ---- 1. Plan builder: pick what you run, then what it needs ---- */
 
-const KINDS = ["Club", "League", "Tournament"];
-const OWNER = ["club", "league", "tournament"];
+const KINDS = ["Team", "League", "Tournament"];
+const OWNER = ["team", "league", "tournament"];
 const BUILDER_ADDONS = ["Team registration & waivers", "Online payments", "Schedules & standings", "Tournament brackets", "Staff accounts"];
 
 type BuilderState = { kind: number; on: boolean[]; quote: "idle" | "busy" | "done" };
@@ -184,24 +184,24 @@ function ProposalScene({ accept }: { accept: ProposalState["accept"] }) {
   );
 }
 
-/* ---- Homepage: what every plan includes, then what clubs and leagues add ---- */
+/* ---- Homepage: what every plan includes, then what teams and leagues add ---- */
 
 // No cursor and no prices: the plan's parts tick on, the base first, then
 // both kinds of organization's features together, and the full plan holds.
 // Three designs so the text never shrinks far or grows: desktop, tablet, and
-// a phone stack with clubs first.
+// a phone stack with teams first.
 
 const PLAN_INCLUDES = ["Website", "Hosting", "Admin", "Updates"];
 const PLAN_GROUPS = [
   {
-    title: "For clubs and academies",
+    title: "For teams and academies",
     description: "Run your teams, players, and families.",
     features: ["Tryout sign-ups", "Registration & waivers", "Online payments", "Rosters", "Schedules", "Season results"],
   },
   {
     title: "For leagues and tournaments",
-    description: "Run many clubs on one schedule.",
-    features: ["Team registration & waivers", "Schedules & standings", "Tournament brackets", "Club accounts", "Staff accounts", "Online payments"],
+    description: "Run many teams on one schedule.",
+    features: ["Team registration & waivers", "Schedules & standings", "Tournament brackets", "Player ID cards", "Announcements", "Onzio Assistant", "Team accounts", "Staff accounts", "Online payments"],
   },
 ];
 
@@ -250,9 +250,10 @@ function PlanParts({ step }: PlanState) {
 
 /** "desktop" is 1180 wide, with a 720 tablet design below 1000px of column; "phone" is the 358 stack. */
 export function PlanFeatures({ size, ariaLabel }: { size: "desktop" | "phone"; ariaLabel: string }) {
+  // Heights follow the longest column: 9 rows, 41px each, in the leagues column.
   const dims = size === "desktop"
-    ? { width: 1180, height: 392, compact: { below: 1000, width: 720, height: 412 } }
-    : { width: 358, height: 788 };
+    ? { width: 1180, height: 526, compact: { below: 1000, width: 720, height: 535 } }
+    : { width: 358, height: 914 };
   return (
     <div role="img" aria-label={ariaLabel}>
       <Stage<PlanState> {...dims} initial={{ step: 0 }} poster={{ step: LAST_STEP }} script={planScript} play="once" className={`onzio-look pl pl-${size}`}>

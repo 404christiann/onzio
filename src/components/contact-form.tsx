@@ -1,14 +1,19 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { contactInterests } from "@/lib/contact";
+import { contactInterests, type ContactInterest } from "@/lib/contact";
 import type { Dictionary, Locale } from "@/i18n";
 import { getPostHogDistinctId, getStoredAttribution, track } from "@/lib/tracking/browser";
 import { createEventId } from "@/lib/tracking/event-id";
 import { shouldFireBrowserLead } from "@/lib/tracking/plan";
 
 type FormStatus = "idle" | "sending" | "success" | "error";
-export function ContactForm({ dict, lang }: { dict: Dictionary["contact"]["form"]; lang: Locale }) {
+export function ContactForm({ dict, lang, defaultInterest }: {
+  dict: Dictionary["contact"]["form"];
+  lang: Locale;
+  /** The interest that starts checked. None is checked when it is left out. */
+  defaultInterest?: ContactInterest;
+}) {
   const [status, setStatus] = useState<FormStatus>("idle");
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -100,7 +105,7 @@ export function ContactForm({ dict, lang }: { dict: Dictionary["contact"]["form"
         <div className="form-topic-grid">
           {contactInterests.map((interest) => (
             <label className="form-topic" key={interest.value}>
-              <input type="radio" name="interest" value={interest.value} required />
+              <input type="radio" name="interest" value={interest.value} defaultChecked={interest.value === defaultInterest} required />
               <span className="form-topic-content">
                 <span>{dict.interests[interest.value]}</span>
               </span>

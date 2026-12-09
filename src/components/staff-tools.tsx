@@ -104,7 +104,10 @@ export function StaffTools({ dict }: { dict: StaffToolsDict }) {
     <div className="shell">
     <header className={styles["section-head"]}>
       <h2 id={`${id}-title`}>{dict.titleLine1}<br />{dict.titleLine2}</h2>
-      <p>{dict.introLine1}<br />{dict.introLine2}</p>
+      <div className={styles["head-side"]}>
+        <p>{dict.introLine1}<br />{dict.introLine2}</p>
+        <a className={`button button-secondary ${styles["head-cta"]}`} href="#tour">{dict.cta}</a>
+      </div>
     </header>
     <div className={styles["tool-layout"]} ref={layout}>
       <div className={styles["tool-index"]}>{tools.map(tool => {

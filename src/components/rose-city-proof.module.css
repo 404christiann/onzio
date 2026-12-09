@@ -1,0 +1,43 @@
+/* Rose City proof: the copy on the left, the real site on the right (a browser
+   frame with a phone laid over its lower right corner). Type and spacing follow
+   the pricing and FAQ sections; stacks under 820px. */
+
+.section { padding-block: 88px; background: hsl(var(--background)); scroll-margin-top: 16px; }
+.inner { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: center; gap: 64px; }
+
+.copy { min-width: 0; }
+.title { margin: 0; font-size: var(--text-section); font-weight: 600; line-height: 1.15; letter-spacing: var(--tracking-title); text-wrap: balance; }
+.meta { margin: 14px 0 0; color: hsl(var(--muted-foreground)); font-size: var(--text-sm); font-weight: 500; line-height: 20px; }
+.body { max-width: 48ch; margin: 16px 0 0; color: hsl(var(--muted-foreground)); font-size: var(--text-description); line-height: 1.6; text-wrap: pretty; }
+.links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+/* The phone hangs below the browser's lower right corner. --phone-w is its
+   width as a share of the visual; the padding under the browser is sized from
+   it (the phone is 2.82 times as tall as wide, the browser 55.86% as tall as
+   wide plus its 36px bar), so the phone's top always lands about 60px below the
+   browser's top and never rises out of the column. */
+.visual { --phone-w: 24%; position: relative; min-width: 0; padding-bottom: calc(var(--phone-w) * 2.82 - 55.86% + 8px); }
+
+.browser { overflow: hidden; border: 1px solid hsl(var(--border)); border-radius: var(--radius-2xl); background: #fff; box-shadow: var(--shadow-soft); }
+.chrome { display: flex; align-items: center; gap: 14px; height: 36px; padding-inline: 14px; border-bottom: 1px solid hsl(var(--border)); background: hsl(var(--secondary)); }
+.dots { display: inline-flex; gap: 6px; }
+.dots i { display: block; width: 9px; height: 9px; border-radius: 50%; background: hsl(var(--muted-foreground) / 0.3); }
+.address { flex: 1; max-width: 220px; height: 18px; border-radius: 9px; background: hsl(var(--background)); }
+.desktop { display: block; width: 100%; height: auto; }
+
+.phone { position: absolute; right: 16px; bottom: 0; width: var(--phone-w); overflow: hidden; border: 5px solid hsl(var(--foreground)); border-radius: 28px; background: hsl(var(--foreground)); box-shadow: 0 24px 60px hsl(var(--foreground) / 0.22); }
+.phoneImage { display: block; width: 100%; height: auto; border-radius: 22px; }
+
+@media (max-width: 820px) {
+  .section { padding-block: 72px; }
+  .inner { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .visual { --phone-w: 28%; }
+}
+
+@media (max-width: 560px) {
+  .section { padding-block: 64px; }
+  .visual { --phone-w: 30%; }
+  .phone { right: 10px; border-width: 4px; border-radius: 22px; }
+  .phoneImage { border-radius: 18px; }
+  .links .button { flex: 1 1 auto; }
+}

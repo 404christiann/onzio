@@ -220,7 +220,7 @@
 .pl .pl-group > span { margin: 2px 0 12px; color: var(--ss-text); font-size: 13px; line-height: 18px; }
 .pl .pl-group li { padding: 10px 0; border-top: 1px solid hsl(var(--border) / .7); }
 
-/* Phone: the base stacks over its items, the columns stack, clubs first. */
+/* Phone: the base stacks over its items, the columns stack, teams first. */
 .pl-phone .pl-plan { gap: 12px; }
 .pl-phone .pl-includes { flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px; }
 .pl-phone .pl-includes ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; width: 100%; }

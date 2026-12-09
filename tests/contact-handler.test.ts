@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { handleContactRequest } from "../src/lib/tracking/contact-handler.ts";
 import type { ContactEmailMessage, ContactHandlerDeps } from "../src/lib/tracking/contact-handler.ts";
 import type { CapiPayload, PostHogCaptureBody } from "../src/lib/tracking/capi.ts";
+import { contactInterests, legacyContactInterests } from "../src/lib/contact.ts";
 
 const EVENT_ID = "123e4567-e89b-12d3-a456-426614174000";
 
@@ -19,7 +20,7 @@ const validBody = {
   name: "Coach Carter",
   email: "coach@example.com",
   phone: "(555) 123-4567",
-  interest: "new-club-website",
+  interest: "team-portal",
   eventId: EVENT_ID,
 };
 
@@ -232,4 +233,48 @@ test("missing email config returns 503 and sends nothing", async () => {
   const response = await run(h, validBody);
   assert.equal(response.status, 503);
   assert.equal(h.emails.length, 0);
+});
+
+test("each shown interest is accepted and its label goes in the subject", async () => {
+  for (const { value, label } of contactInterests) {
+    const h = harness();
+    const response = await run(h, { ...validBody, interest: value });
+    assert.equal(response.status, 200, value);
+    assert.equal(h.emails.length, 1, value);
+    assert.ok(h.emails[0].subject.includes(label), value);
+    assert.ok(h.emails[0].text.includes(`Interest: ${label}`), value);
+  }
+});
+
+test("the lead email subject, text and heading have no dashes and never say club", async () => {
+  for (const { value } of [...contactInterests, ...legacyContactInterests]) {
+    const h = harness();
+    await run(h, { ...validBody, interest: value });
+    const { subject, text, html } = h.emails[0];
+    assert.match(subject, /^New Onzio inquiry: /, value);
+    for (const part of [subject, text, html]) {
+      assert.doesNotMatch(part, /[\u2013\u2014]/, `${value} has an em or en dash`);
+      assert.doesNotMatch(part, /\bclubs?\b/i, `${value} says club`);
+    }
+  }
+});
+
+test("legacy interests from cached pages are still accepted", async () => {
+  for (const { value, label } of legacyContactInterests) {
+    const h = harness();
+    const response = await run(h, { ...validBody, interest: value });
+    assert.equal(response.status, 200, value);
+    assert.deepEqual(await response.json(), { ok: true, sent: true });
+    assert.equal(h.emails.length, 1, value);
+    assert.ok(h.emails[0].text.includes(`Interest: ${label}`), value);
+  }
+});
+
+test("an unknown interest, or one that names an Object.prototype key, is rejected with 400", async () => {
+  for (const interest of ["nope", "", "constructor", "toString", "__proto__"]) {
+    const h = harness();
+    const response = await run(h, { ...validBody, interest });
+    assert.equal(response.status, 400, JSON.stringify(interest));
+    assert.equal(h.emails.length, 0);
+  }
 });

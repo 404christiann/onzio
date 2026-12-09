@@ -18,7 +18,7 @@
 .cta { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 24px; border-radius: var(--radius-md); background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; transition: background-color 150ms var(--ease-standard), transform 160ms var(--ease-out); }
 .cta:active { transform: scale(.97); }
 
-/* A phone gets its own stacked design, clubs first. */
+/* A phone gets its own stacked design, teams first. */
 @media (max-width: 600px) {
   .wide { display: none; }
   .phone { display: block; }

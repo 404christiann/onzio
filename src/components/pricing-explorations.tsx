@@ -8,7 +8,7 @@ import { PlanBuilder, ProposalDemo } from "@/components/stageshow/pricing-demos"
 // quoted separately and domain not included.
 
 const ESSENTIALS = "Website, hosting, admin portal and updates";
-const AUDIENCES = ["Clubs", "Academies", "Leagues", "Tournaments"];
+const AUDIENCES = ["Teams", "Academies", "Leagues", "Tournaments"];
 
 function Cta({ children }: { children: React.ReactNode }) {
   return (
@@ -42,7 +42,7 @@ export function PricingBuilder() {
           <p className={styles.kicker}>Pricing</p>
           <h2 className={styles.title} id="pricing-builder-title">Priced around what you run.</h2>
           <p className={styles.copy}>
-            A club, a league or a tournament: no tier chart to squeeze into. Tell us what you need and we&rsquo;ll quote one monthly plan for exactly that.
+            A team, a league or a tournament: no tier chart to squeeze into. Tell us what you need and we&rsquo;ll quote one monthly plan for exactly that.
           </p>
           <ul className={styles.promises}>
             {promises.map(item => (
@@ -62,7 +62,7 @@ export function PricingBuilder() {
 
 export function PricingProposal() {
   const steps = [
-    { title: "Tell us what you run", body: "A club, a league or a tournament: teams, programs and what your staff do every week." },
+    { title: "Tell us what you run", body: "A team, a league or a tournament: players, programs and what your staff do every week." },
     { title: "We scope your plan together", body: `${ESSENTIALS} are always in. Add only what you’ll use.` },
     { title: "Get one monthly price", body: "Month-to-month, no annual commitment. Setup quoted alongside it." },
   ];

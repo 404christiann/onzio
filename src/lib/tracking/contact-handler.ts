@@ -1,5 +1,5 @@
 import { contactInterestLabels } from "../contact.ts";
-import type { ContactInterest } from "../contact.ts";
+import type { AcceptedContactInterest } from "../contact.ts";
 import { formatAttributionText, sanitizeAttribution } from "./attribution.ts";
 import type { Attribution } from "./attribution.ts";
 import { buildCapiPayload, buildPostHogCapture, fbcFromFbclid } from "./capi.ts";
@@ -166,14 +166,15 @@ export async function handleContactRequest(request: Request, deps: ContactHandle
   const name = readString(payload.name);
   const email = readString(payload.email).toLowerCase();
   const phone = readString(payload.phone);
-  const interest = readString(payload.interest) as ContactInterest;
+  const interest = readString(payload.interest);
   const companyWebsite = readString(payload.companyWebsite);
 
   if (companyWebsite) return json(leadResponseBody(false));
 
   const emailIsValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const phoneIsValid = /^[+()\d.\-\s]{7,30}$/.test(phone) && phone.replace(/\D/g, "").length >= 7;
-  const interestLabel = contactInterestLabels[interest];
+  // hasOwn: a value like "constructor" must not resolve to something on Object.prototype.
+  const interestLabel = Object.hasOwn(contactInterestLabels, interest) ? contactInterestLabels[interest as AcceptedContactInterest] : undefined;
 
   if (name.length < 2 || name.length > 80 || !emailIsValid || email.length > 254 || !phoneIsValid || !interestLabel) {
     return json({ ok: false, message: "Please complete every field with valid information." }, 400);
@@ -207,14 +208,14 @@ export async function handleContactRequest(request: Request, deps: ContactHandle
       from,
       to,
       replyTo: email,
-      subject: `New Onzio inquiry — ${interestLabel}`,
+      subject: `New Onzio inquiry: ${interestLabel}`,
       text: `New Onzio website inquiry\n\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\nInterest: ${interestLabel}${lang ? `\nLanguage: ${lang}` : ""}${attributionText}`,
       html: `
         <div style="font-family:Arial,sans-serif;background:#f4f7f4;padding:32px;color:#122018">
           <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #dce5de;border-radius:16px;overflow:hidden">
             <div style="padding:24px 28px;background:#1d4ed8;color:#ffffff">
               <p style="margin:0 0 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#9fe7b7">Onzio website</p>
-              <h1 style="margin:0;font-size:24px;line-height:1.25">New club inquiry</h1>
+              <h1 style="margin:0;font-size:24px;line-height:1.25">New team or league inquiry</h1>
             </div>
             <div style="padding:28px">
               <table style="width:100%;border-collapse:collapse;font-size:15px;line-height:1.5">

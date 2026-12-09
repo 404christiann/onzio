@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 const DIRECTIONS = [
   { id: "chosen", label: "Chosen: A plan for each", note: "Now the homepage pricing section." },
-  { id: "builder", label: "1. Plan builder", note: "Pick club, league or tournament, then the tools you need; the plan follows." },
+  { id: "builder", label: "1. Plan builder", note: "Pick team, league or tournament, then the tools you need; the plan follows." },
   { id: "proposal", label: "2. Quote in one call", note: "Three steps beside a league's scoped plan being accepted." },
 ];
 
