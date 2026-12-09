@@ -4,7 +4,7 @@ import { BookCallButton } from "@/components/booking/book-call-button";
 import type { Dictionary } from "@/i18n";
 
 // No prices: one monthly plan, quoted on a call. The picture shows what every
-// plan includes, then what clubs and leagues usually add.
+// plan includes, then what teams and leagues usually add.
 
 export function PricingSection({ dict }: { dict: Dictionary["pricing"] }) {
   return (

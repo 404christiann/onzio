@@ -1,7 +1,9 @@
 .section { padding-block: 128px 142px; background: var(--white); }
 .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 60px; margin-bottom: 58px; }
 .section-head h2 { margin: 0; font-family: var(--font-barlow-condensed), Impact, sans-serif; text-transform: uppercase; font-size: 76px; letter-spacing: -.027em; line-height: .94; font-weight: 650; text-wrap: balance; }
-.section-head > p { margin: 0; max-width: 300px; padding-bottom: 5px; color: var(--muted); font-size: 15px; line-height: 1.65; text-wrap: pretty; }
+.head-side { display: grid; justify-items: start; gap: 20px; flex: none; max-width: 300px; padding-bottom: 5px; }
+.head-side p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.65; text-wrap: pretty; }
+.head-cta { min-height: 44px; }
 .tool-layout { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap: 56px; align-items: start; }
 
 /* The tools: every title and its one-line promise visible at once, so the list
@@ -57,7 +59,8 @@
 @media (max-width: 1100px) {
   .section-head { gap: 35px; }
   .section-head h2 { font-size: 63px; }
-  .section-head > p { max-width: 240px; font-size: 13px; }
+  .head-side { max-width: 240px; }
+  .head-side p { font-size: 13px; }
   .tool-layout { gap: 32px; }
   .tool-trigger { gap: 14px; padding-inline: 14px; }
   .trigger-title { font-size: 18px; }
@@ -72,7 +75,8 @@
   .section { padding-block: 86px 96px; }
   .section-head { display: block; margin-bottom: 35px; }
   .section-head h2 { max-width: 440px; font-size: 56px; }
-  .section-head > p { max-width: 320px; margin-top: 22px; font-size: 13px; }
+  .head-side { max-width: 320px; margin-top: 22px; gap: 16px; }
+  .head-side p { font-size: 13px; }
   .tool-layout { grid-template-columns: 1fr; gap: 0; }
   .tool-index { gap: 0; }
   .tool-entry, .tool-entry[data-open] { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }

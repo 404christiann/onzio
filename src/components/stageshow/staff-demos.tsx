@@ -10,7 +10,7 @@ import "./staff-demos.css";
 // One demo per staff tool, in Rose City FC's classic admin. Each plays once when
 // it is opened and holds its result: a page published, a result that moves the
 // table, a coach invited, a player's season read back match by match. Screens,
-// labels and pills follow onzio-platform's classic admin; people, clubs and
+// labels and pills follow onzio-platform's classic admin; people, teams and
 // numbers are made up.
 
 const STAGE = { width: 640, height: 520, compact: { below: 460, width: 358, height: 490 } };
@@ -215,17 +215,17 @@ export function StaffDemo() {
   return (
     <Stage<StaffState> {...STAGE} initial={{ email: "", typing: false, chip: false, added: false }} poster={{ email: "", typing: false, chip: false, added: true }} script={staffScript} play="once" cursor={{ at: { x: 580, y: 480 } }} className="onzio-look onzio-panel sd">
       {s => (
-        <Workspace route="Club Settings" crumb="Club Settings" title="Team Access" description="The people who can sign in to this admin.">
+        <Workspace route="Team Settings" crumb="Team Settings" title="Team Access" description="The people who can sign in to this admin.">
           <div className="sd-invite">
             <Field value={s.email} chip={s.chip} focused={s.typing || s.chip} placeholder="Invite by email" box={{ "data-target": "invite-field" }} />
             <span className="sd-invite-go" data-target="invite" data-ready={s.chip || undefined}>Invite</span>
           </div>
           <div className="sd-list">
             <Collapse open={s.added} reveal="drop"><Person name={EMAIL} role="Coach" invited /></Collapse>
-            <Person name="Riley Demo" role="Club administrator" />
+            <Person name="Riley Demo" role="Team administrator" />
             <Person name="Jordan Sample" role="Coach" />
             <Person name="Casey Placeholder" role="Team manager" />
-            <Person name="Taylor Test" role="Club staff" />
+            <Person name="Taylor Test" role="Team staff" />
             <Person name="Morgan Example" role="Coach" />
           </div>
         </Workspace>
@@ -288,7 +288,7 @@ export function AnalyticsDemo() {
         const hy = hx === null ? null : (yOn(plot.current?.querySelector<SVGPathElement>(".ss-chart__line"), hx) ?? pts[s.match ?? 0]!.y);
         const on = s.match !== null && hx !== null && hy !== null;
         return (
-          <Workspace route="Analytics" crumb="Performance" title="Analytics" description="2025–26 season · Sam Example · #9 · FW">
+          <Workspace route="Analytics" crumb="Performance" title="Analytics" description="2025-26 season · Sam Example · #9 · FW">
             <div className="sd-kpis">
               <div><span>Goals</span><strong>11</strong><em>+2 vs avg</em></div>
               <div><span>Assists</span><strong>5</strong><em>Team high</em></div>

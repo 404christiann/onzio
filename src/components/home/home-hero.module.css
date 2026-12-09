@@ -1,0 +1,36 @@
+/* The homepage hero. The section, its centered column and the tour's frame
+   (.hero, .hero-inner, .hero-product) stay in globals.css; the headline, the
+   call button and the two buyer cards live here. */
+
+.title { position: relative; max-width: 100%; margin: 0; font-family: var(--font-barlow-condensed), Impact, sans-serif; font-size: clamp(44px, 7.6vw, 98px); font-weight: 700; line-height: 0.9; letter-spacing: -0.015em; text-transform: uppercase; text-wrap: balance; animation: rise 660ms 140ms both; }
+.title span, .title em { display: block; }
+.title em { color: hsl(var(--primary)); font-style: normal; }
+
+.copy { position: relative; max-width: 600px; margin: 24px 0 0; color: #59665e; font-size: clamp(16px, 1.7vw, 19px); line-height: 1.55; text-wrap: pretty; animation: rise 660ms 210ms both; }
+
+.actions { position: relative; display: flex; flex-direction: column; align-items: center; gap: 16px; margin-top: 28px; animation: rise 660ms 280ms both; }
+.cta { min-height: 44px; padding-inline: 28px; }
+.cta:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+/* Two compact cards: the buyer picks a path. Always side by side, each at least 44px tall. */
+.buyers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: min(460px, 100%); }
+.buyer { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 0 16px; border: 1px solid hsl(var(--border)); border-radius: var(--radius-xl); background: #fff; font-size: var(--text-base); font-weight: var(--font-ui-weight); letter-spacing: var(--font-control-tracking); text-align: left; box-shadow: var(--shadow-card); transition: border-color 150ms var(--ease-standard), background-color 150ms var(--ease-standard), transform var(--motion-press) var(--ease-out); }
+.buyer:active { transform: scale(0.98); }
+.buyer:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.arrow { color: hsl(var(--muted-foreground)); transition: translate 180ms var(--ease-out), color 150ms var(--ease-standard); }
+
+@media (hover: hover) and (pointer: fine) {
+  .buyer:hover { border-color: hsl(var(--primary) / 0.4); background: hsl(var(--primary) / 0.04); }
+  .buyer:hover .arrow { translate: 3px 0; color: hsl(var(--primary)); }
+}
+
+@media (max-width: 640px) {
+  .title { line-height: 0.94; }
+  .copy { max-width: 350px; margin-top: 16px; font-size: 14px; }
+  .actions { width: min(360px, 100%); gap: 12px; margin-top: 20px; }
+  .cta { width: 100%; }
+  .buyers { width: 100%; gap: 8px; }
+  .buyer { padding-inline: 14px; font-size: var(--text-sm); }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }

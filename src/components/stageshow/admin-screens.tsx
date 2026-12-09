@@ -66,7 +66,7 @@ function Count({ value, on, still, format = (n: number) => n.toLocaleString("en-
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [on, still, value]);
-  return <>{on ? format(shown) : "—"}</>;
+  return <>{on ? format(shown) : "-"}</>;
 }
 
 /* ---------- AdminShell ---------- */
@@ -89,7 +89,7 @@ function Sidebar({ chapter }: { chapter: number }) {
     <aside className="sb">
       <div className="sb-header">
         <img src={CREST} width={40} height={40} alt="" className="sb-crest" />
-        <div className="sb-name"><p>Rose City FC</p><p>Club administration</p></div>
+        <div className="sb-name"><p>Rose City FC</p><p>Team administration</p></div>
       </div>
       <nav className="sb-content" aria-hidden="true">
         <ul className="sb-menu">
@@ -216,7 +216,7 @@ function PlayerDialog({ s, layout }: Props) {
       sections={["Photo and basics", "Player details", "Background", "Season stats", "Visibility"]} current={0}
       footer={<div className="ed-footer-bar"><p className="ed-status">{s.save === "dirty" ? "Unsaved changes" : "Saves this player only."}</p><div className="ed-actions">{phone ? null : <span className="ed-cancel">Cancel</span>}<SaveButton state={s.save} label="Save player" target="player-save" /></div></div>}>
       <div className="ck-stack">
-        <div className="pl-photo"><span className="rr-avatar pl-avatar">SE</span><span><b>Player photo</b><small>Without one, the roster shows the club crest.</small></span></div>
+        <div className="pl-photo"><span className="rr-avatar pl-avatar">SE</span><span><b>Player photo</b><small>Without one, the roster shows the team crest.</small></span></div>
         <div className="ck-row2">
           <Field label="Name" value="Sam Example" focus={false} target="field-name" required />
           <Field label="Jersey number" value={s.jersey} focus={s.focus === "jersey"} selected={s.selected} target="field-jersey" help="0 to 99" required />
@@ -234,8 +234,8 @@ function PlayerDialog({ s, layout }: Props) {
 
 const MATCHES = [
   { month: "March 2027", count: "1 match", date: "Sat, Mar 13", time: "5:30 PM", opponent: "vs TFT FC", home: true, competition: "UPSL Premier SoCal North", result: <span className="sm-upcoming">Upcoming</span> },
-  { month: "June 2026", count: "1 match", date: "Sat, Jun 6", time: "8:00 PM", opponent: "vs Montclair FC", home: true, competition: "UPSL Premier SoCal North", result: <span className="sm-score"><b>D</b>2 – 2</span> },
-  { month: "May 2026", count: "2 matches", date: "Sun, May 31", time: "8:00 PM", opponent: "@ AYSD D1", home: false, competition: "UPSL Premier SoCal North", result: <span className="sm-score" data-outcome="W"><b>W</b>5 – 3</span> },
+  { month: "June 2026", count: "1 match", date: "Sat, Jun 6", time: "8:00 PM", opponent: "vs Montclair FC", home: true, competition: "UPSL Premier SoCal North", result: <span className="sm-score"><b>D</b>2-2</span> },
+  { month: "May 2026", count: "2 matches", date: "Sun, May 31", time: "8:00 PM", opponent: "@ AYSD D1", home: false, competition: "UPSL Premier SoCal North", result: <span className="sm-score" data-outcome="W"><b>W</b>5-3</span> },
 ];
 
 function MatchGroup({ month, count, date, time, opponent, home, competition, result }: (typeof MATCHES)[number]) {
@@ -257,7 +257,7 @@ function MatchGroup({ month, count, date, time, opponent, home, competition, res
 function ScheduleScreen({ s }: Props) {
   return (
     <div className="ap-page">
-      <AdminPageHeader title="Schedule" description="Add, edit, or remove matches." action={<><span className="ns-select">2026–27<AdminIcon name="CaretDown" size={16} /></span><span className="btn btn-add" data-target="add-match"><AdminIcon name="Add" size={14} />Add match</span></>} />
+      <AdminPageHeader title="Schedule" description="Add, edit, or remove matches." action={<><span className="ns-select">2026-27<AdminIcon name="CaretDown" size={16} /></span><span className="btn btn-add" data-target="add-match"><AdminIcon name="Add" size={14} />Add match</span></>} />
       <div className="sm-list" data-added={s.live || undefined}>
         <div className="sm-new" data-flash={s.live || undefined}>
           <MatchGroup month="April 2027" count="1 match" date="Sat, Apr 10" time="7:00 PM" opponent="vs Example United" home competition="UPSL Premier SoCal North" result={<span className="sm-upcoming">Upcoming</span>} />
@@ -324,7 +324,7 @@ function InsightsScreen({ s, layout, still }: Props) {
           <dl className="in-numbers">
             <div><dt>Page views</dt><dd><Count value={12480} on={november} still={still} /></dd></div>
             <div><dt>Visitor-days</dt><dd><Count value={3906} on={november} still={still} /></dd></div>
-            {layout === "wide" ? <div><dt>Avg. time on a page</dt><dd>{november ? "1m 12s" : "—"}</dd></div> : null}
+            {layout === "wide" ? <div><dt>Avg. time on a page</dt><dd>{november ? "1m 12s" : "-"}</dd></div> : null}
           </dl>
           <figure className="in-figure">
             <div className="in-bars" data-on={november || undefined}>
@@ -348,7 +348,7 @@ function AdminPageHeader({ title, description, action }: { title: string; descri
   return (
     <header className="ap-header">
       <div className="ap-heading">
-        <div className="ap-breadcrumb">Club admin</div>
+        <div className="ap-breadcrumb">Team admin</div>
         <h1 className="ap-title">{title}</h1>
         <p className="ap-description">{description}</p>
       </div>
