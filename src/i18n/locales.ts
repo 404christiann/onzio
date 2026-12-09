@@ -21,6 +21,7 @@ export type SitePath = "/" | "/teams" | "/leagues" | "/privacy-choices";
  */
 export const sitemapRoutes: readonly SitePath[] = [
   "/",
+  "/teams",
   "/privacy-choices",
   "/leagues",
 ];
