@@ -33,6 +33,8 @@ export type CapiUserData = {
   client_user_agent?: string;
 };
 
+export type CapiCustomData = Record<string, string>;
+
 export type CapiEvent = {
   event_name: string;
   event_time: number;
@@ -40,12 +42,19 @@ export type CapiEvent = {
   event_source_url?: string;
   action_source: "website";
   user_data: CapiUserData;
+  custom_data?: CapiCustomData;
 };
 
 export type CapiPayload = {
   data: CapiEvent[];
   test_event_code?: string;
 };
+
+/** Keeps non-empty string values; undefined when nothing is left, so the event has no custom_data key. */
+function compactCustomData(data: Record<string, string | undefined> | undefined): CapiCustomData | undefined {
+  const entries = Object.entries(data ?? {}).filter((entry): entry is [string, string] => typeof entry[1] === "string" && entry[1] !== "");
+  return entries.length > 0 ? Object.fromEntries(entries) : undefined;
+}
 
 export function buildCapiPayload(input: {
   eventName: string;
@@ -56,6 +65,8 @@ export function buildCapiPayload(input: {
   fbp?: string;
   fbc?: string;
   userAgent?: string;
+  /** Custom data Meta can report on, e.g. audience and page_type. Empty values are dropped. */
+  customData?: Record<string, string | undefined>;
   testEventCode?: string;
 }): CapiPayload {
   const userData: CapiUserData = {};
@@ -72,6 +83,8 @@ export function buildCapiPayload(input: {
     user_data: userData,
   };
   if (input.eventSourceUrl) event.event_source_url = input.eventSourceUrl;
+  const customData = compactCustomData(input.customData);
+  if (customData) event.custom_data = customData;
 
   const payload: CapiPayload = { data: [event] };
   if (input.testEventCode) payload.test_event_code = input.testEventCode;

@@ -267,3 +267,92 @@ test("attribution helpers sanitize, parse cookies and keep first touch", () => {
   });
   assert.deepEqual(mergeFirstTouch({}, { utm_source: "second" }), { utm_source: "second" });
 });
+
+// audience and page_type in the booking metadata
+
+test("buildBookingConfig adds audience and page_type next to utm and lang", () => {
+  const config = buildBookingConfig({
+    attribution: { utm_source: "facebook", ref: "partner" },
+    lang: "es",
+    blocked: false,
+    fbp: undefined,
+    fbc: undefined,
+    audience: "league",
+    pageType: "leagues",
+  });
+  assert.deepEqual(config, {
+    "metadata[onzio_src]": "site_button",
+    "metadata[utm_source]": "facebook",
+    "metadata[ref]": "partner",
+    "metadata[lang]": "es",
+    "metadata[audience]": "league",
+    "metadata[page_type]": "leagues",
+  });
+});
+
+test("buildBookingConfig sends audience and page_type even when tracking is blocked (page context, not personal data)", () => {
+  const config = buildBookingConfig({
+    attribution: {},
+    lang: "en",
+    blocked: true,
+    fbp: "fb.1.1.1",
+    fbc: "fb.1.1.2",
+    audience: "team",
+    pageType: "teams",
+  });
+  assert.equal(config["metadata[audience]"], "team");
+  assert.equal(config["metadata[page_type]"], "teams");
+  assert.equal(config["metadata[tracking_blocked]"], "1");
+  assert.equal("metadata[fbp]" in config, false);
+  assert.equal("metadata[fbc]" in config, false);
+});
+
+test("buildBookingConfig leaves out audience and page_type when they are missing or not allowed values", () => {
+  const base = { attribution: {}, lang: "en", blocked: false, fbp: undefined, fbc: undefined };
+  const bad = buildBookingConfig({
+    ...base,
+    audience: "<b>team</b>" as never,
+    pageType: "book" as never,
+  });
+  assert.equal("metadata[audience]" in bad, false);
+  assert.equal("metadata[page_type]" in bad, false);
+  const none = buildBookingConfig(base);
+  assert.equal("metadata[audience]" in none, false);
+  assert.equal("metadata[page_type]" in none, false);
+});
+
+test("audience and page_type round trip through the metadata", () => {
+  for (const [audience, pageType] of [["team", "teams"], ["league", "leagues"], ["other", "home"], ["other", "privacy"]] as const) {
+    const config = buildBookingConfig({ attribution: { utm_source: "x" }, lang: "en", blocked: false, fbp: undefined, fbc: undefined, audience, pageType });
+    // Cal.com hands the prefill params back as a plain metadata object.
+    const metadata = Object.fromEntries(Object.entries(config).map(([key, value]) => [key.replace(/^metadata\[(.*)\]$/, "$1"), value]));
+    const read = attributionFromMetadata(metadata);
+    assert.equal(read.audience, audience);
+    assert.equal(read.pageType, pageType);
+    assert.equal(read.lang, "en");
+    assert.deepEqual(read.attribution, { utm_source: "x" });
+  }
+});
+
+test("attributionFromMetadata rejects junk audience and page_type values", () => {
+  const notAValue: unknown[] = ["", "Team", "league ", "<script>", "constructor", "__proto__", 1, null, true, ["team"], ["teams"], { a: 1 }, "x".repeat(500)];
+  for (const value of notAValue) {
+    const read = attributionFromMetadata({ audience: value, page_type: value });
+    assert.equal("audience" in read, false, JSON.stringify(value));
+    assert.equal("pageType" in read, false, JSON.stringify(value));
+  }
+  // Each field accepts only its own values: "teams" is a page type, not an audience; "team" is an audience, not a page type.
+  const swapped = attributionFromMetadata({ audience: "teams", page_type: "team" });
+  assert.equal("audience" in swapped, false);
+  assert.equal("pageType" in swapped, false);
+  assert.equal(attributionFromMetadata({ audience: "team", page_type: "book" }).pageType, undefined);
+  assert.equal(attributionFromMetadata({ audience: "bogus", page_type: "teams" }).audience, undefined);
+  assert.equal(attributionFromMetadata({ audience: "bogus", page_type: "teams" }).pageType, "teams");
+});
+
+test("attributionFromMetadata ignores inherited audience and page_type", () => {
+  const proto = Object.create({ audience: "team", page_type: "teams" }) as Record<string, unknown>;
+  const read = attributionFromMetadata(proto);
+  assert.equal(read.audience, undefined);
+  assert.equal(read.pageType, undefined);
+});

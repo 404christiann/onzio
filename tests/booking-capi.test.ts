@@ -124,3 +124,16 @@ test("PostHog uuid is stable per booking, differs per uid and is a v5 uuid", () 
   assert.match(b, UUID_V5_PATTERN);
   assert.match(POSTHOG_UUID_NAMESPACE, /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
 });
+
+test("custom_data is added only when there is something to send", () => {
+  const base = { eventName: "Schedule", eventId: "schedule_abcdef", eventTimeSeconds: 1, email: "a@b.co" };
+  const [withData] = buildCapiPayload({ ...base, customData: { audience: "league", page_type: "leagues", lang: "es" } }).data;
+  assert.deepEqual(withData.custom_data, { audience: "league", page_type: "leagues", lang: "es" });
+
+  const [dropsEmpty] = buildCapiPayload({ ...base, customData: { audience: "team", page_type: undefined, lang: "" } }).data;
+  assert.deepEqual(dropsEmpty.custom_data, { audience: "team" });
+
+  for (const customData of [undefined, {}, { audience: undefined }]) {
+    assert.equal("custom_data" in buildCapiPayload({ ...base, customData }).data[0], false);
+  }
+});

@@ -39,6 +39,8 @@ function buildSends(event: ScheduleEvent, deps: CalWebhookDeps): Array<() => Pro
     posthogKey,
   });
 
+  // The same three props the browser Schedule carries. Undefined ones are dropped by the builders.
+  const props = { audience: event.audience, page_type: event.pageType, lang: event.lang };
   const sends: Array<() => Promise<void>> = [];
 
   if (plan.capi && pixelId && capiToken) {
@@ -52,6 +54,7 @@ function buildSends(event: ScheduleEvent, deps: CalWebhookDeps): Array<() => Pro
       fbp: event.fbp,
       fbc: event.fbc,
       userAgent: event.userAgent,
+      customData: props,
       testEventCode: env.META_CAPI_TEST_EVENT_CODE || undefined,
     });
     sends.push(() => deps.sendCapi(payload, { pixelId, token: capiToken }));
@@ -59,13 +62,13 @@ function buildSends(event: ScheduleEvent, deps: CalWebhookDeps): Array<() => Pro
 
   if (plan.posthog && posthogKey) {
     const host = env.NEXT_PUBLIC_POSTHOG_HOST || DEFAULT_POSTHOG_HOST;
-    // No email, phone, name or user agent: PostHog only gets attribution and language.
+    // No email, phone, name or user agent: PostHog only gets attribution, language, audience and page.
     const capture = buildPostHogCapture({
       apiKey: posthogKey,
       distinctId: event.eventId,
       eventName: "Schedule",
       eventId: event.eventId,
-      properties: { lang: event.lang, ...event.attribution, source: "cal_webhook" },
+      properties: { ...props, ...event.attribution, source: "cal_webhook" },
     });
     sends.push(() => deps.sendPostHog(capture, host));
   }

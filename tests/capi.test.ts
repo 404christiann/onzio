@@ -116,3 +116,16 @@ test("buildPostHogCapture adds event_id and disables person processing", () => {
     properties: { lang: "en", utm_source: "meta", event_id: "event-0001", $process_person_profile: false },
   });
 });
+
+test("custom_data is added only when there is something to send", () => {
+  const withData = buildCapiPayload({ ...baseInput, customData: { audience: "team", page_type: "teams", lang: "en" } });
+  assert.deepEqual(withData.data[0].custom_data, { audience: "team", page_type: "teams", lang: "en" });
+
+  const dropsEmpty = buildCapiPayload({ ...baseInput, customData: { audience: "league", page_type: undefined, lang: "" } });
+  assert.deepEqual(dropsEmpty.data[0].custom_data, { audience: "league" });
+
+  for (const customData of [undefined, {}, { page_type: undefined }]) {
+    assert.equal("custom_data" in buildCapiPayload({ ...baseInput, customData }).data[0], false);
+  }
+  assert.equal("custom_data" in buildCapiPayload(baseInput).data[0], false);
+});
