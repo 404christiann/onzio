@@ -1,0 +1,235 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { handleContactRequest } from "../src/lib/tracking/contact-handler.ts";
+import type { ContactEmailMessage, ContactHandlerDeps } from "../src/lib/tracking/contact-handler.ts";
+import type { CapiPayload, PostHogCaptureBody } from "../src/lib/tracking/capi.ts";
+
+const EVENT_ID = "123e4567-e89b-12d3-a456-426614174000";
+
+const FULL_ENV = {
+  RESEND_API_KEY: "re_key",
+  CONTACT_TO_EMAIL: "to@example.com",
+  CONTACT_FROM_EMAIL: "from@example.com",
+  NEXT_PUBLIC_META_PIXEL_ID: "999",
+  META_CAPI_ACCESS_TOKEN: "token",
+  NEXT_PUBLIC_POSTHOG_KEY: "phc_key",
+};
+
+const validBody = {
+  name: "Coach Carter",
+  email: "coach@example.com",
+  phone: "(555) 123-4567",
+  interest: "new-club-website",
+  eventId: EVENT_ID,
+};
+
+type Harness = {
+  deps: ContactHandlerDeps;
+  emails: ContactEmailMessage[];
+  capi: Array<{ payload: CapiPayload; config: { pixelId: string; token: string } }>;
+  posthog: Array<{ body: PostHogCaptureBody; host: string }>;
+  scheduled: number;
+  pending: Promise<void>[];
+};
+
+function harness(overrides: Partial<ContactHandlerDeps> = {}): Harness {
+  const h: Harness = { emails: [], capi: [], posthog: [], scheduled: 0, pending: [], deps: undefined as never };
+  h.deps = {
+    env: FULL_ENV,
+    sendEmail: async (message) => {
+      h.emails.push(message);
+      return { error: null };
+    },
+    scheduleAfter: (fn) => {
+      h.scheduled += 1;
+      h.pending.push(fn());
+    },
+    sendCapi: async (payload, config) => {
+      h.capi.push({ payload, config });
+    },
+    sendPostHog: async (body, host) => {
+      h.posthog.push({ body, host });
+    },
+    ...overrides,
+  };
+  return h;
+}
+
+function post(body: unknown, headers: Record<string, string> = {}) {
+  return new Request("https://onziofutbol.com/api/contact", {
+    method: "POST",
+    headers: { "content-type": "application/json", ...headers },
+    body: JSON.stringify(body),
+  });
+}
+
+async function run(h: Harness, body: unknown, headers: Record<string, string> = {}) {
+  const response = await handleContactRequest(post(body, headers), h.deps);
+  await Promise.all(h.pending);
+  return response;
+}
+
+test("fbc uses the stored fbclid capture time, not now", async () => {
+  const h = harness();
+  const response = await run(h, { ...validBody, attribution: { fbclid: "abc123", fbclidAt: 1_700_000_000_000 } });
+  assert.equal(response.status, 200);
+  assert.equal(h.capi.length, 1);
+  assert.equal(h.capi[0].payload.data[0].user_data.fbc, "fb.1.1700000000000.abc123");
+});
+
+test("_fbc cookie wins over attribution fbclid", async () => {
+  const h = harness();
+  await run(h, { ...validBody, attribution: { fbclid: "abc123", fbclidAt: 1_700_000_000_000 } }, { cookie: "_fbc=fb.1.1600000000000.cookieid" });
+  assert.equal(h.capi[0].payload.data[0].user_data.fbc, "fb.1.1600000000000.cookieid");
+});
+
+test("fbclid without fbclidAt falls back to the current time", async () => {
+  const h = harness();
+  const before = Date.now();
+  await run(h, { ...validBody, attribution: { fbclid: "abc123" } });
+  const after = Date.now();
+  const fbc = h.capi[0].payload.data[0].user_data.fbc as string;
+  assert.match(fbc, /^fb\.1\.\d{13}\.abc123$/);
+  const stamp = Number(fbc.split(".")[2]);
+  assert.ok(stamp >= before && stamp <= after);
+});
+
+test("no fbclid and no cookie means no fbc", async () => {
+  const h = harness();
+  await run(h, validBody);
+  assert.equal("fbc" in h.capi[0].payload.data[0].user_data, false);
+});
+
+test("successful send responds {ok:true, sent:true}", async () => {
+  const h = harness();
+  const response = await run(h, validBody);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ok: true, sent: true });
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(h.emails.length, 1);
+  assert.equal(h.emails[0].replyTo, "coach@example.com");
+});
+
+test("sent is true when Resend returns error undefined", async () => {
+  const h = harness({ sendEmail: async () => ({ error: undefined }) });
+  const response = await run(h, validBody);
+  assert.deepEqual(await response.json(), { ok: true, sent: true });
+});
+
+test("honeypot returns plain {ok:true} and sends nothing", async () => {
+  const h = harness();
+  const response = await run(h, { ...validBody, companyWebsite: "http://spam.example" });
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.deepEqual(body, { ok: true });
+  assert.equal("sent" in body, false);
+  assert.equal(h.emails.length, 0);
+  assert.equal(h.capi.length, 0);
+  assert.equal(h.posthog.length, 0);
+  assert.equal(h.scheduled, 0);
+});
+
+test("Resend error returns 502 without sent or tracking", async () => {
+  const h = harness({ sendEmail: async () => ({ error: { message: "nope" } }) });
+  const response = await run(h, validBody);
+  assert.equal(response.status, 502);
+  const body = await response.json();
+  assert.equal(body.ok, false);
+  assert.equal("sent" in body, false);
+  assert.equal(h.scheduled, 0);
+  assert.equal(h.capi.length + h.posthog.length, 0);
+});
+
+test("sendEmail throwing returns 502 without tracking", async () => {
+  const h = harness({
+    sendEmail: async () => {
+      throw new Error("network");
+    },
+  });
+  const response = await run(h, validBody);
+  assert.equal(response.status, 502);
+  assert.equal("sent" in (await response.json()), false);
+  assert.equal(h.scheduled, 0);
+  assert.equal(h.capi.length + h.posthog.length, 0);
+});
+
+test("tracking is scheduled only after the email send resolves", async () => {
+  const order: string[] = [];
+  const h = harness({
+    sendEmail: async () => {
+      order.push("email");
+      return { error: null };
+    },
+    scheduleAfter: (fn) => {
+      order.push("schedule");
+      h.pending.push(fn());
+    },
+  });
+  await run(h, validBody);
+  assert.deepEqual(order, ["email", "schedule"]);
+});
+
+test("PostHog Lead is sent from the server with the event id", async () => {
+  const h = harness();
+  await run(h, { ...validBody, lang: "es", posthogId: "anon-1", attribution: { utm_source: "meta", fbclid: "abc", fbclidAt: 1_700_000_000_000 } });
+  assert.equal(h.posthog.length, 1);
+  const { body, host } = h.posthog[0];
+  assert.equal(host, "https://us.i.posthog.com");
+  assert.equal(body.event, "Lead");
+  assert.equal(body.distinct_id, "anon-1");
+  assert.equal(body.properties.event_id, EVENT_ID);
+  assert.equal(body.properties.lang, "es");
+  assert.equal(body.properties.utm_source, "meta");
+  assert.equal("fbclidAt" in body.properties, false);
+});
+
+test("no eventId means the email is sent but nothing is tracked", async () => {
+  const h = harness();
+  const withoutEventId: Record<string, unknown> = { ...validBody };
+  delete withoutEventId.eventId;
+  const response = await run(h, withoutEventId);
+  assert.deepEqual(await response.json(), { ok: true, sent: true });
+  assert.equal(h.scheduled, 0);
+});
+
+test("unset tracking env sends no tracking", async () => {
+  const h = harness({
+    env: { RESEND_API_KEY: "re_key", CONTACT_TO_EMAIL: "to@example.com", CONTACT_FROM_EMAIL: "from@example.com" },
+  });
+  const response = await run(h, validBody);
+  assert.deepEqual(await response.json(), { ok: true, sent: true });
+  assert.equal(h.scheduled, 0);
+  assert.equal(h.capi.length + h.posthog.length, 0);
+});
+
+test("opt-out cookie alone blocks CAPI but PostHog Lead still sends", async () => {
+  const h = harness();
+  await run(h, validBody, { cookie: "onzio_privacy_optout=1" });
+  assert.equal(h.capi.length, 0);
+  assert.equal(h.posthog.length, 1);
+});
+
+test("Sec-GPC header alone blocks CAPI but PostHog Lead still sends", async () => {
+  const h = harness();
+  await run(h, validBody, { "sec-gpc": "1" });
+  assert.equal(h.capi.length, 0);
+  assert.equal(h.posthog.length, 1);
+});
+
+test("a throwing tracking sender never changes the response", async () => {
+  const h = harness({
+    sendCapi: async () => {
+      throw new Error("meta down");
+    },
+  });
+  const response = await run(h, validBody);
+  assert.deepEqual(await response.json(), { ok: true, sent: true });
+  assert.equal(h.posthog.length, 1);
+});
+
+test("missing email config returns 503 and sends nothing", async () => {
+  const h = harness({ env: {} });
+  const response = await run(h, validBody);
+  assert.equal(response.status, 503);
+  assert.equal(h.emails.length, 0);
+});

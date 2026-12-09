@@ -2,6 +2,9 @@
 
 import { useState, type FormEvent } from "react";
 import { contactInterests } from "@/lib/contact";
+import { getPostHogDistinctId, getStoredAttribution, track } from "@/lib/tracking/browser";
+import { createEventId } from "@/lib/tracking/event-id";
+import { shouldFireBrowserLead } from "@/lib/tracking/plan";
 
 type FormStatus = "idle" | "sending" | "success" | "error";
 export function ContactForm() {
@@ -17,6 +20,9 @@ export function ContactForm() {
     setStatus("sending");
     setErrorMessage("");
 
+    const eventId = createEventId();
+    const posthogId = getPostHogDistinctId();
+
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
@@ -28,14 +34,19 @@ export function ContactForm() {
           phone: formData.get("phone"),
           interest: formData.get("interest"),
           companyWebsite: formData.get("companyWebsite"),
+          eventId,
+          attribution: getStoredAttribution(),
+          lang: "en",
+          ...(posthogId === undefined ? {} : { posthogId }),
         }),
       });
 
-      const result = await response.json() as { ok?: boolean; message?: string };
+      const result = await response.json() as { ok?: boolean; sent?: boolean; message?: string };
       if (!response.ok || !result.ok) {
         throw new Error(result.message ?? "Your inquiry could not be sent. Please try again.");
       }
 
+      if (shouldFireBrowserLead(result)) track("Lead", {}, { eventId });
       form.reset();
       setStatus("success");
     } catch (error) {
