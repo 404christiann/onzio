@@ -20,7 +20,6 @@ export const en: Dictionary = {
       teams: "Teams",
       leagues: "Leagues",
       pricing: "Pricing",
-      faq: "FAQ",
     },
   },
   hero: {
@@ -214,14 +213,11 @@ export const en: Dictionary = {
   },
   footer: {
     homeLabel: "Onzio home",
-    tagline: "Built for the world's game.",
-    exploreHeading: "Explore",
+    faq: "FAQ",
     contact: "Contact",
-    seeItLiveHeading: "See it live",
     roseCityFc: "Rose City FC site",
     reel: "Watch the reel",
     opensInNewTab: "(opens in a new tab)",
-    legalHeading: "Legal",
     privacyChoices: "Do not sell or share my personal information",
     copyright: "© {year} Onzio",
   },

@@ -104,17 +104,14 @@ type BookCallButtonProps = {
    * pages that lack one ("/#contact", "/es#contact").
    */
   fallbackHref?: string;
-  /** Runs first on every click, e.g. to close a menu the button sits in. */
-  onClick?: () => void;
 };
 
-export function BookCallButton({ className, label, fallbackHref: href = DEFAULT_FALLBACK_HREF, onClick }: BookCallButtonProps) {
+export function BookCallButton({ className, label, fallbackHref: href = DEFAULT_FALLBACK_HREF }: BookCallButtonProps) {
   if (!opener) {
-    return <a className={className} href={href} onClick={onClick}>{label}</a>;
+    return <a className={className} href={href}>{label}</a>;
   }
 
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
-    onClick?.();
     event.preventDefault();
     fallbackHref = href;
     opener?.click();

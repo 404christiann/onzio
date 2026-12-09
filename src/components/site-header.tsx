@@ -8,14 +8,13 @@ import { homeHref, homeSectionHref, localePath, type Dictionary, type Locale, ty
 import { languageSwitch } from "@/lib/tracking/posthog-only";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 
-// Teams and Leagues are pages; Pricing and FAQ are sections of the homepage.
+// Teams and Leagues are pages; Pricing is a section of the homepage.
 // Every link to another page is a plain <a> (not next/link) so the destination
 // does a full load and fires its own PageView.
 const links = [
   { key: "teams", page: "/teams" },
   { key: "leagues", page: "/leagues" },
   { key: "pricing", section: "pricing" },
-  { key: "faq", section: "faq" },
 ] as const satisfies ReadonlyArray<{ key: keyof Dictionary["header"]["links"]; page?: SitePath; section?: string }>;
 
 type NavLink = (typeof links)[number];
@@ -77,7 +76,7 @@ export function SiteHeader({ dict, locale, path, switchHref, switchLabel, switch
       if (pendingSection.current) return;
       const readingLine = (headerRef.current?.getBoundingClientRect().bottom ?? 88) + 120;
       // A section is current while the reading line is inside it, so the
-      // indicator hides above Pricing and below FAQ (the contact form).
+      // indicator hides above and below Pricing.
       let current: string | null = null;
       for (const section of sections) {
         const rect = section.element!.getBoundingClientRect();
@@ -180,7 +179,6 @@ export function SiteHeader({ dict, locale, path, switchHref, switchLabel, switch
             <a key={link.key} {...navLinkProps(link)}>{dict.links[link.key]}</a>
           ))}
           <TrackedLink href={switchHref} hrefLang={switchLang} lang={switchLang} event={languageSwitch(locale, switchLang)}>{switchLabel}</TrackedLink>
-          <BookCallButton className="button button-primary" label={dict.bookCall} fallbackHref={contactHref} onClick={closeMenu} />
         </nav>
       </div>
     </header>

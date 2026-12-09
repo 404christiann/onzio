@@ -19,12 +19,11 @@ export const es: Dictionary = {
     closeNavLabel: "Cerrar navegación",
     // DRAFT
     bookCall: "Agenda una llamada",
-    // DRAFT: "Preguntas" stays short so four links fit the nav pill.
+    // DRAFT
     links: {
       teams: "Equipos",
       leagues: "Ligas",
       pricing: "Precios",
-      faq: "Preguntas",
     },
   },
   // DRAFT
@@ -228,14 +227,11 @@ export const es: Dictionary = {
   // DRAFT: footer columns.
   footer: {
     homeLabel: "Inicio de Onzio",
-    tagline: "Hecho para el deporte rey.",
-    exploreHeading: "Explorar",
+    faq: "Preguntas",
     contact: "Contacto",
-    seeItLiveHeading: "Míralo en vivo",
     roseCityFc: "Sitio de Rose City FC",
     reel: "Mira el reel",
     opensInNewTab: "(se abre en una pestaña nueva)",
-    legalHeading: "Legal",
     privacyChoices: "No vender ni compartir mi información personal",
     copyright: "© {year} Onzio",
   },

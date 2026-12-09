@@ -56,6 +56,10 @@
   /* The marketing page's two larger steps, set in the title's weight and tracking. */
   --text-section: clamp(28px, 3.4vw, 36px);
   --text-display: clamp(36px, 5.2vw, 56px);
+  /* The marketing page's body: 16px on a phone, at most 60 characters wide. */
+  --text-body: 17px;
+  --leading-body: 1.55;
+  --measure: 60ch;
 
   /* Shape */
   --radius-md: 6px;    /* rounded-md: buttons */
@@ -69,6 +73,7 @@
   --shadow-sheet: -16px 0 60px hsl(var(--foreground) / 0.09);
 
   /* Space */
+  --section-pad: 80px; /* a marketing section's block padding; 56px on a phone */
   --page-max: 80rem;   /* max-w-7xl */
   --sidebar-width: 16rem;
   --header-height: 72px;
@@ -95,4 +100,12 @@
   --motion-saving-minimum: 400ms;
   --motion-saved-shown: 1900ms;
   --motion-reduced-fade: 120ms;
+  /* The marketing page's own motion; the --motion-* values above are the admin's. */
+  --site-press: 160ms; /* a press to scale(0.97), with --ease-out */
+  --site-hover: 150ms; /* link and button hover color, with ease */
+  --site-open: 200ms;  /* FAQ open and close, the nav indicator, with --ease-out */
+}
+
+@media (max-width: 640px) {
+  :root { --text-body: 16px; --section-pad: 56px; }
 }

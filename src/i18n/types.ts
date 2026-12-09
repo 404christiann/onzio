@@ -55,7 +55,6 @@ export type Dictionary = {
       teams: string;
       leagues: string;
       pricing: string;
-      faq: string;
     };
   };
   hero: {
@@ -171,15 +170,12 @@ export type Dictionary = {
   };
   footer: {
     homeLabel: string;
-    tagline: string;
-    exploreHeading: string;
+    faq: string;
     contact: string;
-    seeItLiveHeading: string;
     roseCityFc: string;
     reel: string;
     /** Read by screen readers after an external link's text. */
     opensInNewTab: string;
-    legalHeading: string;
     privacyChoices: string;
     /** Contains `{year}`, replaced by the current year. */
     copyright: string;
