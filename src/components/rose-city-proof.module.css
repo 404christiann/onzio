@@ -19,7 +19,7 @@
 .visual { --phone-w: 24%; position: relative; min-width: 0; padding-bottom: calc(var(--phone-w) * 2.82 - 55.86% + 8px); }
 
 .browser { overflow: hidden; border: 1px solid hsl(var(--border)); border-radius: var(--radius-2xl); background: #fff; box-shadow: var(--shadow-soft); }
-.chrome { display: flex; align-items: center; gap: 14px; height: 36px; padding-inline: 14px; border-bottom: 1px solid hsl(var(--border)); background: hsl(var(--muted)); }
+.chrome { display: flex; align-items: center; gap: 14px; height: 36px; padding-inline: 14px; border-bottom: 1px solid hsl(var(--border)); background: hsl(var(--secondary)); }
 .dots { display: inline-flex; gap: 6px; }
 .dots i { display: block; width: 9px; height: 9px; border-radius: 50%; background: hsl(var(--muted-foreground) / 0.3); }
 .address { flex: 1; max-width: 220px; height: 18px; border-radius: 9px; background: hsl(var(--background)); }

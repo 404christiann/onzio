@@ -12,7 +12,7 @@
   padding: 16px;
   border: 1px dashed hsl(var(--muted-foreground) / 0.4);
   border-radius: var(--radius-panel);
-  background: hsl(var(--muted));
+  background: hsl(var(--secondary));
   text-align: center;
 }
 

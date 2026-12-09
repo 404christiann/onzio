@@ -43,7 +43,7 @@ export function ChoosePath({ locale, dict, reelPlaceholder }: {
           </article>
 
           <article className={styles.card} aria-labelledby="path-league-title">
-            <ReelSlot className={styles.reel} slot="league-hub" label={dict.league.visualLabel} placeholder={reelPlaceholder} />
+            <ReelSlot slot="league-hub" label={dict.league.visualLabel} placeholder={reelPlaceholder} />
             <h3 className={styles.cardTitle} id="path-league-title">{dict.league.title}</h3>
             <PathPoints points={dict.league.points} />
             <a className={styles.link} href={localePath(locale, "/leagues")}>

@@ -15,8 +15,6 @@
 .teamVisual { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius-panel); background: hsl(var(--secondary)); }
 .phone { position: absolute; top: 16px; left: 50%; width: 34%; height: auto; max-width: none; transform: translateX(-50%); border: 5px solid hsl(var(--foreground)); border-radius: 28px 28px 0 0; background: hsl(var(--foreground)); box-shadow: 0 24px 60px hsl(var(--foreground) / 0.22); }
 
-/* The reel placeholder's own fill is hsl(var(--muted)), which renders as no fill (see above); give it the gray here. */
-.card .reel { background: hsl(var(--secondary)); }
 
 .points { display: grid; flex: 1; align-content: start; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
 .points li { display: grid; grid-template-columns: 16px minmax(0, 1fr); align-items: start; gap: 10px; color: hsl(var(--muted-foreground)); font-size: var(--text-description); line-height: 1.5; }
