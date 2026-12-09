@@ -3,27 +3,23 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { CentralIcon } from "@/components/icons/central/icon";
 import { AnalyticsDemo, SeasonDemo, StaffDemo, WebsiteDemo } from "@/components/stageshow/staff-demos";
+import type { Dictionary } from "@/i18n";
 import styles from "./staff-tools.module.css";
+
+type StaffToolsDict = Dictionary["staffTools"];
 
 // `ms` is how long the tour stays on a tool: the demo plays, then its result
 // holds long enough to read before the next tool opens.
 const tools = [
-  { id: "website", title: "Update your website", subtitle: "Publish without a developer.", copy: "Keep your homepage, programs, tryouts, sponsors, and club details current.", ms: 8000 },
-  { id: "competition", title: "Run the season", subtitle: "Keep every match in order.", copy: "Manage rosters, schedules, results, standings, and season stats together.", ms: 10000 },
-  { id: "staff", title: "Bring your staff together", subtitle: "Give the right people access.", copy: "Invite approved club staff to a workspace separate from the public site.", ms: 10000 },
-  { id: "analytics", title: "Understand the season", subtitle: "See how your club is progressing.", copy: "Review match and player performance in one clear view.", ms: 9500 },
+  { id: "website", ms: 8000 },
+  { id: "competition", ms: 10000 },
+  { id: "staff", ms: 10000 },
+  { id: "analytics", ms: 9500 },
 ] as const;
 
 type ToolId = (typeof tools)[number]["id"];
 
 const demos = { website: WebsiteDemo, competition: SeasonDemo, staff: StaffDemo, analytics: AnalyticsDemo };
-
-const descriptions: Record<ToolId, string> = {
-  website: "Illustration: in Rose City FC's admin, a staff member publishes the Tryouts page, and it goes live on the club website.",
-  competition: "Illustration: a staff member enters a 3-1 result, and Rose City FC moves to the top of the standings.",
-  staff: "Illustration: in Team Access, a club administrator invites a coach by email, and they join the list as invited.",
-  analytics: "Illustration: a player's goal contributions per match, read back match by match. Names and numbers are made up.",
-};
 
 /** The tour only runs where it can't move the page: a wide layout, motion allowed. */
 function useTourAllowed() {
@@ -38,7 +34,8 @@ function useTourAllowed() {
   return allowed;
 }
 
-function Preview({ active, labelId, run, onReplay, tour }: {
+function Preview({ dict, active, labelId, run, onReplay, tour }: {
+  dict: StaffToolsDict;
   active: ToolId;
   labelId: string;
   run: number;
@@ -48,21 +45,21 @@ function Preview({ active, labelId, run, onReplay, tour }: {
   const Demo = demos[active];
   return <div className={styles.preview}>
     <div className={styles.stage} role="region" aria-labelledby={labelId}>
-      <div className={styles.demo} key={`${active}-${run}`} role="img" aria-label={descriptions[active]}><Demo /></div>
+      <div className={styles.demo} key={`${active}-${run}`} role="img" aria-label={dict.descriptions[active]}><Demo /></div>
     </div>
     <div className={styles.controls}>
       <div className={styles["control-buttons"]}>
-        <button type="button" className={styles.control} data-replay onClick={onReplay}>Replay</button>
+        <button type="button" className={styles.control} data-replay onClick={onReplay}>{dict.replay}</button>
         {tour ? <button type="button" className={styles.control} onClick={tour.toggle} aria-pressed={!tour.playing}>
           <CentralIcon name={tour.playing ? "pause" : "play"} width={14} height={14} aria-hidden="true" />
-          {tour.playing ? "Pause tour" : "Play tour"}
+          {tour.playing ? dict.pauseTour : dict.playTour}
         </button> : null}
       </div>
     </div>
   </div>;
 }
 
-export function StaffTools() {
+export function StaffTools({ dict }: { dict: StaffToolsDict }) {
   const [active, setActive] = useState<ToolId>("website");
   // Bumped to replay the open demo from the start (and restart its progress).
   const [run, setRun] = useState(0);
@@ -106,8 +103,8 @@ export function StaffTools() {
   return <section className={styles.section} id="staff-tools" aria-labelledby={`${id}-title`}>
     <div className="shell">
     <header className={styles["section-head"]}>
-      <h2 id={`${id}-title`}>The tools your staff<br />will actually use.</h2>
-      <p>The everyday work behind a great club.<br />All in one place. Easy to keep moving.</p>
+      <h2 id={`${id}-title`}>{dict.titleLine1}<br />{dict.titleLine2}</h2>
+      <p>{dict.introLine1}<br />{dict.introLine2}</p>
     </header>
     <div className={styles["tool-layout"]} ref={layout}>
       <div className={styles["tool-index"]}>{tools.map(tool => {
@@ -117,14 +114,14 @@ export function StaffTools() {
           <h3><button className={styles["tool-trigger"]} type="button" id={labelId} aria-expanded={expanded} aria-controls={`${id}-${tool.id}-detail`} onClick={() => choose(tool.id)}>
             <span className={styles.tile}><CentralIcon name={tool.id} className={styles.icon} /></span>
             <span className={styles["trigger-text"]}>
-              <span className={styles["trigger-title"]}>{tool.title}</span>
-              <span className={styles["trigger-sub"]}>{tool.subtitle}</span>
+              <span className={styles["trigger-title"]}>{dict.tools[tool.id].title}</span>
+              <span className={styles["trigger-sub"]}>{dict.tools[tool.id].subtitle}</span>
             </span>
             <CentralIcon className={styles.toggle} name={expanded ? "minus" : "plus"} width={20} height={20} aria-hidden="true" />
           </button></h3>
           <div id={`${id}-${tool.id}-detail`} className={styles["tool-detail"]} hidden={!expanded}>
-            <p className={styles["tool-copy"]}>{tool.copy}</p>
-            {expanded ? <div className={styles["mobile-preview"]}><Preview active={active} labelId={labelId} run={run} onReplay={replay} /></div> : null}
+            <p className={styles["tool-copy"]}>{dict.tools[tool.id].copy}</p>
+            {expanded ? <div className={styles["mobile-preview"]}><Preview dict={dict} active={active} labelId={labelId} run={run} onReplay={replay} /></div> : null}
           </div>
           {expanded && touring ? <span
             className={styles.progress}
@@ -136,10 +133,10 @@ export function StaffTools() {
         </article>;
       })}</div>
       <div className={styles["desktop-preview"]}>
-        <Preview active={active} labelId={`${id}-${active}-button`} run={run} onReplay={replay} tour={allowed ? { playing, toggle: toggleTour } : undefined} />
+        <Preview dict={dict} active={active} labelId={`${id}-${active}-button`} run={run} onReplay={replay} tour={allowed ? { playing, toggle: toggleTour } : undefined} />
       </div>
     </div>
-    <footer className={styles["section-foot"]}><span>Built for the work behind the club.</span></footer>
+    <footer className={styles["section-foot"]}><span>{dict.footer}</span></footer>
     </div>
   </section>;
 }

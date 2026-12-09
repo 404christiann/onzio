@@ -55,6 +55,8 @@ svg { flex: none; }
 .nav-pill-indicator.is-hidden { opacity: 0; }
 .nav-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-shrink: 0; }
 .nav-actions .button { min-height: 36px; padding-inline: 16px; white-space: nowrap; flex-shrink: 0; }
+.nav-actions .lang-switch { font-size: var(--text-sm); font-weight: var(--font-ui-weight); color: inherit; opacity: .72; white-space: nowrap; text-decoration: none; }
+.nav-actions .lang-switch:hover { opacity: 1; }
 
 .nav-toggle { position: relative; width: 44px; height: 44px; display: none; place-items: center; padding: 0; flex: none; border: 0; background: transparent; transition: transform 160ms ease; }
 .nav-toggle:active { transform: scale(.96); }
@@ -357,6 +359,7 @@ svg { flex: none; }
   .nav { min-height: 72px; display: flex; justify-content: space-between; gap: 12px; }
   .nav-pill-links { display: none; }
   .nav-toggle { display: grid; }
+  .nav-actions .lang-switch { display: none; }
   .section-intro-grid, .pricing-shell { grid-template-columns: 1fr; }
   .section-intro-grid { align-items: start; gap: 24px; }
   .section-intro-grid > p { max-width: 620px; }

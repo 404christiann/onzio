@@ -80,9 +80,9 @@ if (calLink) {
   });
 }
 
-export function BookCallButton({ className }: { className?: string }) {
+export function BookCallButton({ className, label }: { className?: string; label: string }) {
   if (!opener) {
-    return <a className={className} href="#contact">Book a call</a>;
+    return <a className={className} href="#contact">{label}</a>;
   }
 
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
@@ -90,5 +90,5 @@ export function BookCallButton({ className }: { className?: string }) {
     opener?.click();
   }
 
-  return <a className={className} href="#contact" onClick={handleClick}>Book a call</a>;
+  return <a className={className} href="#contact" onClick={handleClick}>{label}</a>;
 }

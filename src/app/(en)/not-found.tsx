@@ -1,0 +1,16 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getDictionary } from "@/i18n";
+
+export const metadata: Metadata = { title: getDictionary("en").notFound.title, robots: { index: false } };
+
+export default function NotFound() {
+  const dict = getDictionary("en").notFound;
+  return (
+    <main className="shell">
+      <h1>{dict.title}</h1>
+      <p>{dict.text}</p>
+      <Link href="/">{dict.backHome}</Link>
+    </main>
+  );
+}

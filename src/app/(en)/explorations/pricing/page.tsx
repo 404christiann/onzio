@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PricingBuilder, PricingProposal } from "@/components/pricing-explorations";
 import { PricingSection } from "@/components/pricing-section";
+import { getDictionary } from "@/i18n";
 
 export const metadata: Metadata = {
   title: "Onzio · Pricing without a price",
@@ -36,7 +37,7 @@ export default function PricingExplorations() {
       {DIRECTIONS.map(d => (
         <div key={d.id} id={d.id} style={{ scrollMarginTop: 48 }}>
           <div style={label}><strong style={{ fontWeight: 600 }}>{d.label}</strong><span style={{ color: "#566259" }}>{d.note}</span></div>
-          {d.id === "chosen" && <PricingSection />}
+          {d.id === "chosen" && <PricingSection dict={getDictionary("en").pricing} />}
           {d.id === "builder" && <PricingBuilder />}
           {d.id === "proposal" && <PricingProposal />}
         </div>
