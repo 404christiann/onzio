@@ -24,15 +24,18 @@ const REST: Record<Layout, { x: number; y: number }> = { wide: { x: 640, y: 560 
 
 type Cursor = { x: number; y: number; duration: number; presses: number };
 
-/** `stageLabel` may contain `{chapter}`, replaced by the current chapter's label (mock UI, stays English). */
-export function AdminTour({ labels }: { labels: { stageLabel: string; chaptersLabel: string } }) {
+/**
+ * `stageLabel` may contain `{chapter}`, replaced by the current chapter's label (mock UI, stays English).
+ * `onlyChapter` (an index into CHAPTERS) locks the tour to that chapter: it loops on it and shows no chapter tabs.
+ */
+export function AdminTour({ labels, onlyChapter }: { labels: { stageLabel: string; chaptersLabel: string }; onlyChapter?: number }) {
   const fitRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useState<Layout>("wide");
   const [scale, setScale] = useState(0);
   const [ready, setReady] = useState(false);
   const [still, setStill] = useState(false);
-  const [s, setS] = useState<TourState>(() => initialState(0));
+  const [s, setS] = useState<TourState>(() => initialState(onlyChapter ?? 0));
   const [cursor, setCursor] = useState<Cursor>({ ...REST.wide, duration: 0, presses: 0 });
   const [running, setRunning] = useState(false);
   const [cycle, setCycle] = useState(0);
@@ -40,7 +43,7 @@ export function AdminTour({ labels }: { labels: { stageLabel: string; chaptersLa
 
   // Playback lives in refs so timers never read a stale render.
   const flags = useRef({ started: false, inView: false, hover: false, focus: false, hidden: false, manual: false, still: false });
-  const clock = useRef({ chapter: 0, elapsed: 0, startedAt: 0, timers: [] as number[] });
+  const clock = useRef({ chapter: onlyChapter ?? 0, elapsed: 0, startedAt: 0, timers: [] as number[] });
   const layoutRef = useRef<Layout>("wide");
   const scaleRef = useRef(1);
 
@@ -100,13 +103,13 @@ export function AdminTour({ labels }: { labels: { stageLabel: string; chaptersLa
           const f = flags.current;
           if (f.manual && (f.hover || f.focus)) { f.manual = false; setRunning(false); return; }
           f.manual = false;
-          goChapter((c.chapter + 1) % CHAPTERS.length);
+          goChapter(onlyChapter ?? (c.chapter + 1) % CHAPTERS.length);
           reconcileRef.current();
         }
       }, beat.at - from));
     }
     setRunning(true);
-  }, [goChapter, place]);
+  }, [goChapter, onlyChapter, place]);
 
   const reconcile = useCallback(() => {
     const busy = clock.current.timers.length > 0;
@@ -231,7 +234,7 @@ export function AdminTour({ labels }: { labels: { stageLabel: string; chaptersLa
         </div>
       </div>
 
-      <div className="at-tabs" role="group" aria-label={labels.chaptersLabel}>
+      {onlyChapter === undefined ? <div className="at-tabs" role="group" aria-label={labels.chaptersLabel}>
         {CHAPTERS.map((item, index) => (
           <button key={item.id} type="button" lang="en" className="at-tab" aria-pressed={index === s.chapter} onClick={() => select(index)}>
             <AdminIcon name={item.icon} size={18} />
@@ -241,7 +244,7 @@ export function AdminTour({ labels }: { labels: { stageLabel: string; chaptersLa
             ) : null}
           </button>
         ))}
-      </div>
+      </div> : null}
     </div>
   );
 }

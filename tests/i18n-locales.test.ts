@@ -45,8 +45,8 @@ test("alternateLanguages works for any path and keeps x-default on the English p
   assert.deepEqual(alternateLanguages(siteUrl, "/"), alternateLanguages(siteUrl));
 });
 
-test("sitemapRoutes lists the indexable routes: the homepage and the privacy choices page", () => {
-  assert.deepEqual([...sitemapRoutes], ["/", "/privacy-choices"]);
+test("sitemapRoutes lists the indexable routes: the homepage, the teams page and the privacy choices page", () => {
+  assert.deepEqual([...sitemapRoutes], ["/", "/teams", "/privacy-choices"]);
 });
 
 test("sitemapEntries lists each route in en then es, each pair with the same alternates and no lastModified", () => {
@@ -54,6 +54,8 @@ test("sitemapEntries lists each route in en then es, each pair with the same alt
   assert.deepEqual(entries.map((entry) => entry.url), [
     "https://example.com/",
     "https://example.com/es",
+    "https://example.com/teams",
+    "https://example.com/es/teams",
     "https://example.com/privacy-choices",
     "https://example.com/es/privacy-choices",
   ]);
