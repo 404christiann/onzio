@@ -8,6 +8,11 @@ import {
 import type { Attribution } from "./attribution.ts";
 import { createClientDeduper } from "./event-id.ts";
 import { resolveFbc, sanitizeUserAgent } from "./metadata.ts";
+import { audienceForPageType, scheduleProps } from "../tracking/audience.ts";
+import type { Audience, AudienceProps } from "../tracking/audience.ts";
+import { readPageContext } from "../tracking/page-context.ts";
+import type { Locale } from "../../i18n/locales.ts";
+import type { PageType } from "../tracking/page-context.ts";
 
 // Browser-only helpers for the booking embed. No PostHog here: the cal.com
 // webhook is the source of truth for the PostHog Schedule event.
@@ -43,12 +48,27 @@ export function isTrackingBlockedInBrowser(): boolean {
 
 export type BookingContext = {
   attribution: Attribution;
-  lang: "en";
+  /** The page's language (<html lang>); undefined if the page does not say. */
+  lang: Locale | undefined;
   blocked: boolean;
   fbp: string | undefined;
   fbc: string | undefined;
   userAgent: string | undefined;
+  /** The page the booking starts from, and the audience that follows from it. */
+  pageType: PageType | undefined;
+  audience: Audience;
 };
+
+/** page_type and lang come from the server-rendered page, see readPageContext. */
+function readPage() {
+  return readPageContext(typeof document === "undefined" ? undefined : document);
+}
+
+/** audience, page_type and lang for the Schedule event; the same values go into the booking metadata. */
+export function readScheduleProps(): AudienceProps {
+  const page = readPage();
+  return scheduleProps({ pageType: page.page_type, lang: page.lang });
+}
 
 function readUserAgent(): string | undefined {
   try {
@@ -69,9 +89,12 @@ export function readBookingContext(): BookingContext {
     search = "";
   }
   const attribution = mergeFirstTouch(fromCookie, attributionFromSearch(search));
+  const page = readPage();
   return {
     attribution,
-    lang: "en",
+    lang: page.lang,
+    pageType: page.page_type,
+    audience: audienceForPageType(page.page_type),
     blocked,
     fbp: blocked ? undefined : readCookie("_fbp"),
     fbc: resolveFbc({
@@ -87,14 +110,14 @@ export function readBookingContext(): BookingContext {
 
 const deduper = createClientDeduper();
 
-export function fireClientSchedule(eventId: string): void {
+export function fireClientSchedule(eventId: string, props: AudienceProps = readScheduleProps()): void {
   try {
     if (isTrackingBlockedInBrowser()) return;
     if (typeof window === "undefined") return;
     const fbq = (window as unknown as { fbq?: unknown }).fbq;
     if (typeof fbq !== "function") return;
     if (!deduper.shouldFire(eventId)) return;
-    (fbq as (...args: unknown[]) => void)("track", "Schedule", {}, { eventID: eventId });
+    (fbq as (...args: unknown[]) => void)("track", "Schedule", { ...props }, { eventID: eventId });
   } catch {
     // Tracking must never break the booking flow.
   }

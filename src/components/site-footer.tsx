@@ -1,5 +1,7 @@
 import Image from "next/image";
+import { TrackedLink } from "@/components/tracking/tracked-link";
 import { homeHref, homeSectionHref, localePath, type Dictionary, type Locale, type SitePath } from "@/i18n";
+import { languageSwitch } from "@/lib/tracking/posthog-only";
 
 const ROSE_CITY_SITE_URL = "https://rosecityfutbolclub.com";
 const REEL_URL = "https://www.instagram.com/reel/DgdZgUTSpMu/";
@@ -14,7 +16,7 @@ export function SiteFooter({ dict, navLabels, locale, path, switchHref, switchLa
   path: SitePath;
   switchHref: string;
   switchLabel: string;
-  switchLang: string;
+  switchLang: Locale;
 }) {
   const external = { target: "_blank", rel: "noopener noreferrer" } as const;
   const newTabHint = <span className="sr-only"> {dict.opensInNewTab}</span>;
@@ -52,7 +54,7 @@ export function SiteFooter({ dict, navLabels, locale, path, switchHref, switchLa
           <h2 className="footer-heading" id="footer-legal-heading">{dict.legalHeading}</h2>
           <ul>
             <li><a href={localePath(locale, "/privacy-choices")}>{dict.privacyChoices}</a></li>
-            <li><a href={switchHref} hrefLang={switchLang} lang={switchLang}>{switchLabel}</a></li>
+            <li><TrackedLink href={switchHref} hrefLang={switchLang} lang={switchLang} event={languageSwitch(locale, switchLang)}>{switchLabel}</TrackedLink></li>
           </ul>
         </nav>
 

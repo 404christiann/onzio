@@ -3,7 +3,8 @@
 import { useState, type FormEvent } from "react";
 import { contactInterests, type ContactInterest } from "@/lib/contact";
 import type { Dictionary, Locale } from "@/i18n";
-import { getPostHogDistinctId, getStoredAttribution, track } from "@/lib/tracking/browser";
+import { leadProps } from "@/lib/tracking/audience";
+import { currentPageContext, getPostHogDistinctId, getStoredAttribution, track } from "@/lib/tracking/browser";
 import { createEventId } from "@/lib/tracking/event-id";
 import { shouldFireBrowserLead } from "@/lib/tracking/plan";
 
@@ -28,6 +29,8 @@ export function ContactForm({ dict, lang, defaultInterest }: {
 
     const eventId = createEventId();
     const posthogId = getPostHogDistinctId();
+    // The page the form is on, as the server rendered it. The server re-checks it and works out the audience itself.
+    const pageType = currentPageContext().page_type;
 
     try {
       const response = await fetch("/api/contact", {
@@ -43,6 +46,7 @@ export function ContactForm({ dict, lang, defaultInterest }: {
           eventId,
           attribution: getStoredAttribution(),
           lang,
+          ...(pageType === undefined ? {} : { pageType }),
           ...(posthogId === undefined ? {} : { posthogId }),
         }),
       });
@@ -58,7 +62,10 @@ export function ContactForm({ dict, lang, defaultInterest }: {
         throw new Error(result.message ?? "Your inquiry could not be sent. Please try again.");
       }
 
-      if (shouldFireBrowserLead(result)) track("Lead", {}, { eventId });
+      if (shouldFireBrowserLead(result)) {
+        // Same builder as the server's CAPI event, so the two copies Meta dedupes by event_id agree.
+        track("Lead", { ...leadProps({ interest: formData.get("interest"), pageType, lang }) }, { eventId });
+      }
       form.reset();
       setStatus("success");
     } catch (error) {

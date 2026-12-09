@@ -1,7 +1,9 @@
 import { BookCallButton } from "@/components/booking/book-call-button";
 import { CentralIcon } from "@/components/icons/central/icon";
 import { AdminTour } from "@/components/stageshow/admin-tour";
+import { TrackedLink } from "@/components/tracking/tracked-link";
 import { localePath, type Dictionary, type Locale } from "@/i18n";
+import { buyerCardClick, type BuyerAudience } from "@/lib/tracking/posthog-only";
 import styles from "./home-hero.module.css";
 
 /**
@@ -16,7 +18,7 @@ export function HomeHero({ locale, dict, tourLabels }: {
   dict: Dictionary["hero"];
   tourLabels: Dictionary["adminTour"];
 }) {
-  const buyers = [
+  const buyers: Array<{ id: BuyerAudience; href: string; label: string }> = [
     { id: "team", href: localePath(locale, "/teams"), label: dict.buyers.team },
     { id: "league", href: localePath(locale, "/leagues"), label: dict.buyers.league },
   ];
@@ -30,10 +32,10 @@ export function HomeHero({ locale, dict, tourLabels }: {
           <BookCallButton className={`button button-primary ${styles.cta}`} label={dict.bookCall} />
           <div className={styles.buyers} role="group" aria-label={dict.buyersLabel}>
             {buyers.map(buyer => (
-              <a key={buyer.id} className={styles.buyer} href={buyer.href}>
+              <TrackedLink key={buyer.id} className={styles.buyer} href={buyer.href} event={buyerCardClick(buyer.id)}>
                 <span>{buyer.label}</span>
                 <CentralIcon className={styles.arrow} name="arrow" width={16} height={16} />
-              </a>
+              </TrackedLink>
             ))}
           </div>
         </div>

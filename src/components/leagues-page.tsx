@@ -11,6 +11,8 @@ import styles from "./leagues-page.module.css";
  * exported), then the contact form for visitors who would rather write. Every
  * call to action is "Book a call"; the page has its own form, so the call falls
  * back to #contact here.
+ * The league hub is the first feature section: its first 40% in view is the
+ * page's ViewContent ("leagues_features").
  */
 export function LeaguesPage({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
@@ -43,6 +45,7 @@ export function LeaguesPage({ locale }: { locale: Locale }) {
         slotLabel={copy.hub.name}
         slotPlaceholder={placeholder}
         orientation="landscape"
+        viewContent="leagues_features"
       />
       <LeagueSection
         id="setup"
