@@ -14,8 +14,9 @@ export const es: Dictionary = {
     homeLabel: "Inicio de Onzio",
     openNavLabel: "Abrir navegación",
     closeNavLabel: "Cerrar navegación",
-    // DRAFT: "Preguntas" stays short so four links fit the nav pill.
+    // DRAFT
     bookCall: "Agenda una llamada",
+    // DRAFT: "Preguntas" stays short so four links fit the nav pill.
     links: {
       teams: "Equipos",
       leagues: "Ligas",
