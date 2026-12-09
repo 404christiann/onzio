@@ -2,13 +2,13 @@
    (.hero, .hero-inner, .hero-product) stay in globals.css; the headline, the
    call button and the two buyer cards live here. */
 
-.title { position: relative; max-width: 100%; margin: 0; font-family: var(--font-barlow-condensed), Impact, sans-serif; font-size: clamp(44px, 7.6vw, 98px); font-weight: 700; line-height: 0.9; letter-spacing: -0.015em; text-transform: uppercase; text-wrap: balance; animation: rise 660ms 140ms both; }
+.title { position: relative; max-width: 100%; margin: 0; font-size: var(--text-display); font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
 .title span, .title em { display: block; }
 .title em { color: hsl(var(--primary)); font-style: normal; }
 
-.copy { position: relative; max-width: 600px; margin: 24px 0 0; color: #59665e; font-size: clamp(16px, 1.7vw, 19px); line-height: 1.55; text-wrap: pretty; animation: rise 660ms 210ms both; }
+.copy { position: relative; max-width: 600px; margin: 24px 0 0; color: #59665e; font-size: clamp(16px, 1.7vw, 19px); line-height: 1.55; text-wrap: pretty; }
 
-.actions { position: relative; display: flex; flex-direction: column; align-items: center; gap: 16px; margin-top: 28px; animation: rise 660ms 280ms both; }
+.actions { position: relative; display: flex; flex-direction: column; align-items: center; gap: 16px; margin-top: 28px; }
 .cta { min-height: 44px; padding-inline: 28px; }
 .cta:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 
@@ -25,12 +25,9 @@
 }
 
 @media (max-width: 640px) {
-  .title { line-height: 0.94; }
   .copy { max-width: 350px; margin-top: 16px; font-size: 14px; }
   .actions { width: min(360px, 100%); gap: 12px; margin-top: 20px; }
   .cta { width: 100%; }
   .buyers { width: 100%; gap: 8px; }
   .buyer { padding-inline: 14px; font-size: var(--text-sm); }
 }
-
-@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }

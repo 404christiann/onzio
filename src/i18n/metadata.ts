@@ -8,7 +8,7 @@ export const viewport: Viewport = { themeColor: "#f5f7f4" };
 type Inherited = Pick<ResolvedMetadata, "openGraph" | "twitter">;
 type ImageUrl = string | URL;
 
-/** og:locale for each page language. The audience is US clubs, so Spanish is es_US. */
+/** og:locale for each page language. The audience is US teams and leagues, so Spanish is es_US. */
 const ogLocale: Record<Locale, string> = { en: "en_US", es: "es_US" };
 
 /*
