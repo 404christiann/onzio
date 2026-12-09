@@ -1,7 +1,9 @@
 import Image from "next/image";
 import { CentralIcon } from "@/components/icons/central/icon";
 import { ReelSlot } from "@/components/reel-slot";
+import { TrackedLink } from "@/components/tracking/tracked-link";
 import { localePath, type Dictionary, type Locale } from "@/i18n";
+import { buyerCardClick } from "@/lib/tracking/posthog-only";
 import styles from "./choose-path.module.css";
 
 /**
@@ -36,20 +38,20 @@ export function ChoosePath({ locale, dict, reelPlaceholder }: {
             </div>
             <h3 className={styles.cardTitle} id="path-team-title">{dict.team.title}</h3>
             <PathPoints points={dict.team.points} />
-            <a className={styles.link} href={localePath(locale, "/teams")}>
+            <TrackedLink className={styles.link} href={localePath(locale, "/teams")} event={buyerCardClick("team")}>
               <span>{dict.team.link}</span>
               <CentralIcon className={styles.arrow} name="arrow" width={16} height={16} />
-            </a>
+            </TrackedLink>
           </article>
 
           <article className={styles.card} aria-labelledby="path-league-title">
             <ReelSlot slot="league-hub" label={dict.league.visualLabel} placeholder={reelPlaceholder} />
             <h3 className={styles.cardTitle} id="path-league-title">{dict.league.title}</h3>
             <PathPoints points={dict.league.points} />
-            <a className={styles.link} href={localePath(locale, "/leagues")}>
+            <TrackedLink className={styles.link} href={localePath(locale, "/leagues")} event={buyerCardClick("league")}>
               <span>{dict.league.link}</span>
               <CentralIcon className={styles.arrow} name="arrow" width={16} height={16} />
-            </a>
+            </TrackedLink>
           </article>
         </div>
       </div>

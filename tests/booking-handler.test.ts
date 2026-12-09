@@ -249,3 +249,50 @@ test("only PostHog is scheduled when the CAPI env is unset", async () => {
   assert.equal(calls.posthog.length, 1);
   assert.equal(calls.posthog[0].host, "https://us.i.posthog.com");
 });
+
+// audience and page_type on the server Schedule
+
+function metadataBody(metadata: Record<string, unknown>): string {
+  return bookingBody({ metadata: { onzio_src: "site_button", client_ua: UA, ...metadata } });
+}
+
+test("the server Schedule carries audience, page_type and lang to CAPI custom_data and PostHog", async () => {
+  const { deps, calls } = makeDeps();
+  const raw = metadataBody({ lang: "es", audience: "league", page_type: "leagues", utm_source: "facebook" });
+  await handleCalWebhookRequest(signedRequest(raw), deps);
+  await calls.scheduled[0]();
+
+  assert.equal(calls.capi.length, 1);
+  assert.deepEqual(calls.capi[0].payload.data[0].custom_data, { audience: "league", page_type: "leagues", lang: "es" });
+
+  const { properties } = calls.posthog[0].body;
+  assert.equal(properties.audience, "league");
+  assert.equal(properties.page_type, "leagues");
+  assert.equal(properties.lang, "es");
+  assert.equal(properties.utm_source, "facebook");
+  assert.equal(properties.source, "cal_webhook");
+});
+
+test("the server Schedule drops junk audience and page_type instead of forwarding them", async () => {
+  const { deps, calls } = makeDeps();
+  const raw = metadataBody({ lang: "en", audience: "everyone", page_type: "<script>alert(1)</script>" });
+  await handleCalWebhookRequest(signedRequest(raw), deps);
+  await calls.scheduled[0]();
+
+  assert.deepEqual(calls.capi[0].payload.data[0].custom_data, { lang: "en" });
+  assert.equal("audience" in calls.posthog[0].body.properties, false);
+  assert.equal("page_type" in calls.posthog[0].body.properties, false);
+  assert.equal(JSON.stringify(calls.capi[0].payload).includes("script"), false);
+});
+
+test("a blocked booking still sends no CAPI with the new props, and PostHog keeps them", async () => {
+  const { deps, calls } = makeDeps();
+  const raw = metadataBody({ tracking_blocked: "1", lang: "en", audience: "team", page_type: "teams" });
+  await handleCalWebhookRequest(signedRequest(raw), deps);
+  await calls.scheduled[0]();
+
+  assert.equal(calls.capi.length, 0);
+  assert.equal(calls.posthog.length, 1);
+  assert.equal(calls.posthog[0].body.properties.audience, "team");
+  assert.equal(calls.posthog[0].body.properties.page_type, "teams");
+});

@@ -3,7 +3,11 @@ import { ATTRIBUTION_COOKIE, parseAttributionCookie } from "./attribution.ts";
 import type { Attribution } from "./attribution.ts";
 import { isTrackingBlocked, parseCookieHeader } from "./consent.ts";
 import { createDeduper, createEventId } from "./event-id.ts";
+import { readPageContext } from "./page-context.ts";
+import type { PageContext } from "./page-context.ts";
 import { planBrowserFanout, shouldCaptureInPostHogFromBrowser } from "./plan.ts";
+import { sendPostHogOnly } from "./posthog-only.ts";
+import type { PostHogOnlyEvent } from "./posthog-only.ts";
 
 export type TrackEventName = "PageView" | "ViewContent" | "Lead";
 
@@ -100,6 +104,26 @@ export function track(name: TrackEventName, props?: Record<string, unknown>, opt
   } catch {
     // Tracking must never break the page.
   }
+}
+
+/**
+ * An event that goes to PostHog only, never Meta (e.g. buyer_card_click). It
+ * follows the same plan as every other PostHog event: on whenever a PostHog key
+ * is set (PostHog capture is anonymous, so GPC and the opt-out cookie do not
+ * switch it off), and never touches fbq or CAPI.
+ */
+export function trackPostHogOnly(event: PostHogOnlyEvent): void {
+  try {
+    if (!isBrowser()) return;
+    sendPostHogOnly(event, { enabled: currentBrowserPlan().posthog, posthog: posthogInstance, context: currentPageContext() });
+  } catch {
+    // Tracking must never break the page.
+  }
+}
+
+/** page_type and lang of the page being viewed, from the server-rendered markup. */
+export function currentPageContext(): PageContext {
+  return isBrowser() ? readPageContext(document) : {};
 }
 
 export function getPostHogDistinctId(): string | undefined {

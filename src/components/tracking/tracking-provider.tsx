@@ -8,13 +8,21 @@ import {
   mergeFirstTouch,
   serializeAttributionCookie,
 } from "@/lib/tracking/attribution";
-import { currentBrowserPlan, getStoredAttribution, loadMetaPixel, registerPostHog, track } from "@/lib/tracking/browser";
+import { currentBrowserPlan, currentPageContext, getStoredAttribution, loadMetaPixel, registerPostHog, track } from "@/lib/tracking/browser";
+import {
+  VIEW_CONTENT_ATTRIBUTE,
+  VIEW_CONTENT_THRESHOLDS,
+  isEnoughInView,
+  isViewContentName,
+} from "@/lib/tracking/view-content";
+import type { ViewContentName } from "@/lib/tracking/view-content";
 
 const DEFAULT_POSTHOG_HOST = "https://us.i.posthog.com";
 
 // Module-level so React Strict Mode's double effect run never initializes twice.
 let startPromise: Promise<boolean> | undefined;
-let pricingViewed = false;
+// Each ViewContent fires at most once per page load, even if the effect re-runs.
+const viewedContent = new Set<ViewContentName>();
 
 function captureAttribution() {
   try {
@@ -55,27 +63,50 @@ async function startTracking(): Promise<boolean> {
     }
   }
 
-  track("PageView");
+  track("PageView", { ...currentPageContext() });
   return true;
 }
 
-function observePricing(): IntersectionObserver | undefined {
-  if (pricingViewed) return undefined;
-  const pricing = document.getElementById("pricing");
-  if (!pricing || typeof IntersectionObserver === "undefined") return undefined;
+function contentNameOf(element: Element): ViewContentName | undefined {
+  const name = element.getAttribute(VIEW_CONTENT_ATTRIBUTE);
+  return isViewContentName(name) ? name : undefined;
+}
 
+/**
+ * Fires a ViewContent for each [data-view-content] section the first time 40% of
+ * it (or of the viewport, for a taller section) is in view.
+ */
+function observeViewContent(): IntersectionObserver | undefined {
+  if (typeof IntersectionObserver === "undefined") return undefined;
+
+  let pending = 0;
   const observer = new IntersectionObserver(
     (entries) => {
-      if (pricingViewed) return;
-      if (entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.4)) {
-        pricingViewed = true;
-        observer.disconnect();
-        track("ViewContent", { content_name: "pricing" });
+      for (const entry of entries) {
+        const name = contentNameOf(entry.target);
+        if (!name || viewedContent.has(name) || !entry.isIntersecting) continue;
+        const viewport = entry.rootBounds ?? { width: window.innerWidth, height: window.innerHeight };
+        if (!isEnoughInView({ intersection: entry.intersectionRect, target: entry.boundingClientRect, viewport })) continue;
+        viewedContent.add(name);
+        observer.unobserve(entry.target);
+        pending -= 1;
+        track("ViewContent", { content_name: name, ...currentPageContext() });
       }
+      if (pending <= 0) observer.disconnect();
     },
-    { threshold: 0.4 },
+    { threshold: [...VIEW_CONTENT_THRESHOLDS] },
   );
-  observer.observe(pricing);
+
+  for (const element of document.querySelectorAll(`[${VIEW_CONTENT_ATTRIBUTE}]`)) {
+    const name = contentNameOf(element);
+    if (!name || viewedContent.has(name)) continue;
+    observer.observe(element);
+    pending += 1;
+  }
+  if (pending === 0) {
+    observer.disconnect();
+    return undefined;
+  }
   return observer;
 }
 
@@ -93,7 +124,7 @@ export function TrackingProvider() {
     let cancelled = false;
 
     void ensureStarted().then((active) => {
-      if (active && !cancelled) observer = observePricing();
+      if (active && !cancelled) observer = observeViewContent();
     });
 
     return () => {

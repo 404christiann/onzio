@@ -3,7 +3,9 @@
 import Image from "next/image";
 import { BookCallButton } from "@/components/booking/book-call-button";
 import { CentralIcon } from "@/components/icons/central/icon";
+import { TrackedLink } from "@/components/tracking/tracked-link";
 import { homeHref, homeSectionHref, localePath, type Dictionary, type Locale, type SitePath } from "@/i18n";
+import { languageSwitch } from "@/lib/tracking/posthog-only";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 
 // Teams and Leagues are pages; Pricing and FAQ are sections of the homepage.
@@ -27,7 +29,7 @@ export function SiteHeader({ dict, locale, path, switchHref, switchLabel, switch
   path: SitePath;
   switchHref: string;
   switchLabel: string;
-  switchLang: string;
+  switchLang: Locale;
   /** Where "Book a call" goes when the cal.com modal is unavailable. */
   contactHref: string;
 }) {
@@ -152,7 +154,7 @@ export function SiteHeader({ dict, locale, path, switchHref, switchLabel, switch
         </div>
 
         <div className="nav-actions">
-          <a className="lang-switch" href={switchHref} hrefLang={switchLang} lang={switchLang}>{switchLabel}</a>
+          <TrackedLink className="lang-switch" href={switchHref} hrefLang={switchLang} lang={switchLang} event={languageSwitch(locale, switchLang)}>{switchLabel}</TrackedLink>
           <BookCallButton className="button button-primary button-small" label={dict.bookCall} fallbackHref={contactHref} />
           <button
             className="nav-toggle"
@@ -177,7 +179,7 @@ export function SiteHeader({ dict, locale, path, switchHref, switchLabel, switch
           {links.map((link) => (
             <a key={link.key} {...navLinkProps(link)}>{dict.links[link.key]}</a>
           ))}
-          <a href={switchHref} hrefLang={switchLang} lang={switchLang}>{switchLabel}</a>
+          <TrackedLink href={switchHref} hrefLang={switchLang} lang={switchLang} event={languageSwitch(locale, switchLang)}>{switchLabel}</TrackedLink>
           <BookCallButton className="button button-primary" label={dict.bookCall} fallbackHref={contactHref} onClick={closeMenu} />
         </nav>
       </div>

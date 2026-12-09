@@ -1,5 +1,7 @@
 import { contactInterestLabels } from "../contact.ts";
 import type { AcceptedContactInterest } from "../contact.ts";
+import { leadProps } from "./audience.ts";
+import type { AudienceProps } from "./audience.ts";
 import { formatAttributionText, sanitizeAttribution } from "./attribution.ts";
 import type { Attribution } from "./attribution.ts";
 import { buildCapiPayload, buildPostHogCapture, fbcFromFbclid } from "./capi.ts";
@@ -41,6 +43,8 @@ type ContactPayload = {
   eventId?: unknown;
   attribution?: unknown;
   lang?: unknown;
+  /** The page the form was submitted from. Checked against PAGE_TYPES, never trusted as text. */
+  pageType?: unknown;
   posthogId?: unknown;
 };
 
@@ -49,7 +53,8 @@ type LeadContext = {
   email: string;
   phone: string;
   attribution: Attribution;
-  lang: string | undefined;
+  /** audience, page_type and lang, as sent to Meta (custom_data) and PostHog. */
+  props: AudienceProps;
   posthogId: string | undefined;
 };
 
@@ -86,6 +91,7 @@ async function scheduleLeadEvents(request: Request, lead: LeadContext, deps: Con
       userAgent: request.headers.get("user-agent") ?? undefined,
       fbp: cookies._fbp || undefined,
       fbc,
+      customData: lead.props,
       testEventCode: env.META_CAPI_TEST_EVENT_CODE || undefined,
     });
     sends.push(() => deps.sendCapi(payload, { pixelId, token: capiToken }));
@@ -99,7 +105,7 @@ async function scheduleLeadEvents(request: Request, lead: LeadContext, deps: Con
       eventName: "Lead",
       eventId: lead.eventId,
       properties: {
-        ...(lead.lang ? { lang: lead.lang } : {}),
+        ...lead.props,
         ...Object.fromEntries(Object.entries(lead.attribution).filter(([key]) => key !== "fbclidAt")),
       },
     });
@@ -196,6 +202,10 @@ export async function handleContactRequest(request: Request, deps: ContactHandle
   const attribution = sanitizeAttribution(payload.attribution);
   const lang = sanitizeAttribution({ lang: payload.lang }).lang;
   const eventId = isValidEventId(payload.eventId) ? payload.eventId : undefined;
+  // The audience comes from the interest checked above, not from the client; an unknown pageType is dropped.
+  const props = leadProps({ interest, pageType: payload.pageType, lang });
+  const safeAudience = escapeHtml(props.audience);
+  const safePage = props.page_type ? escapeHtml(props.page_type) : undefined;
   const posthogId = typeof payload.posthogId === "string" && POSTHOG_ID_PATTERN.test(payload.posthogId) ? payload.posthogId : undefined;
   const attributionLines = formatAttributionText(attribution);
   const attributionText = attributionLines.length > 0 ? `\n\nAttribution:\n${attributionLines.join("\n")}` : "";
@@ -209,7 +219,7 @@ export async function handleContactRequest(request: Request, deps: ContactHandle
       to,
       replyTo: email,
       subject: `New Onzio inquiry: ${interestLabel}`,
-      text: `New Onzio website inquiry\n\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\nInterest: ${interestLabel}${lang ? `\nLanguage: ${lang}` : ""}${attributionText}`,
+      text: `New Onzio website inquiry\n\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\nInterest: ${interestLabel}\nAudience: ${props.audience}${props.page_type ? `\nPage: ${props.page_type}` : ""}${lang ? `\nLanguage: ${lang}` : ""}${attributionText}`,
       html: `
         <div style="font-family:Arial,sans-serif;background:#f4f7f4;padding:32px;color:#122018">
           <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #dce5de;border-radius:16px;overflow:hidden">
@@ -222,7 +232,9 @@ export async function handleContactRequest(request: Request, deps: ContactHandle
                 <tr><td style="padding:10px 0;color:#68746c;width:120px">Name</td><td style="padding:10px 0;font-weight:600">${safeName}</td></tr>
                 <tr><td style="padding:10px 0;color:#68746c">Email</td><td style="padding:10px 0"><a href="mailto:${safeEmail}" style="color:#0b7a36">${safeEmail}</a></td></tr>
                 <tr><td style="padding:10px 0;color:#68746c">Phone</td><td style="padding:10px 0"><a href="tel:${safePhone}" style="color:#0b7a36">${safePhone}</a></td></tr>
-                <tr><td style="padding:10px 0;color:#68746c">Interest</td><td style="padding:10px 0">${safeInterest}</td></tr>${lang ? `
+                <tr><td style="padding:10px 0;color:#68746c">Interest</td><td style="padding:10px 0">${safeInterest}</td></tr>
+                <tr><td style="padding:10px 0;color:#68746c">Audience</td><td style="padding:10px 0">${safeAudience}</td></tr>${safePage ? `
+                <tr><td style="padding:10px 0;color:#68746c">Page</td><td style="padding:10px 0">${safePage}</td></tr>` : ""}${lang ? `
                 <tr><td style="padding:10px 0;color:#68746c">Language</td><td style="padding:10px 0">${escapeHtml(lang)}</td></tr>` : ""}${attributionRow}
               </table>
               <p style="margin:24px 0 0;padding-top:20px;border-top:1px solid #e6ebe7;color:#68746c;font-size:13px">Reply to this email to contact the lead directly.</p>
@@ -237,7 +249,7 @@ export async function handleContactRequest(request: Request, deps: ContactHandle
       return json({ ok: false, message: "Your inquiry could not be sent. Please try again." }, 502);
     }
 
-    if (eventId) await fireLeadEvents(request, { eventId, email, phone, attribution, lang, posthogId }, deps);
+    if (eventId) await fireLeadEvents(request, { eventId, email, phone, attribution, props, posthogId }, deps);
 
     return json(leadResponseBody(true));
   } catch {

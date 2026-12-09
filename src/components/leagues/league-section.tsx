@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { ReelSlot } from "@/components/reel-slot";
+import { viewContentAttributes, type ViewContentName } from "@/lib/tracking/view-content";
 import styles from "../leagues-page.module.css";
 
 /**
@@ -23,6 +24,7 @@ export function LeagueSection({
   slotLabel,
   slotPlaceholder,
   orientation,
+  viewContent,
 }: {
   /** The section's id, also the prefix of its heading's id. */
   id: string;
@@ -46,13 +48,15 @@ export function LeagueSection({
   slotLabel: string;
   slotPlaceholder: string;
   orientation: "portrait" | "landscape";
+  /** Fire a ViewContent with this content_name when the section is first in view. */
+  viewContent?: ViewContentName;
 }) {
   const titleId = `${id}-title`;
   const Heading = level === 1 ? "h1" : "h2";
   const toneClass = tone === "muted" ? styles.muted : styles.white;
 
   return (
-    <section className={`${styles.section} ${toneClass}`} id={id} aria-labelledby={titleId}>
+    <section className={`${styles.section} ${toneClass}`} id={id} aria-labelledby={titleId} {...(viewContent ? viewContentAttributes(viewContent) : {})}>
       <div className={`shell ${styles.inner} ${flip ? styles.flip : ""}`}>
         <div className={styles.copy}>
           {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}

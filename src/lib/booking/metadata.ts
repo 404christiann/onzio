@@ -1,5 +1,9 @@
 import { ATTRIBUTION_KEYS, sanitizeAttribution, stripControlChars } from "./attribution.ts";
 import type { Attribution } from "./attribution.ts";
+import { isAudience } from "../tracking/audience.ts";
+import type { Audience } from "../tracking/audience.ts";
+import { isPageType } from "../tracking/page-context.ts";
+import type { PageType } from "../tracking/page-context.ts";
 
 // Booking metadata travels through Cal.com as `metadata[key]` prefill params
 // and comes back on the webhook `payload.metadata`. Never put PII here.
@@ -42,6 +46,9 @@ export type BookingConfigInput = {
   fbp: string | undefined;
   fbc: string | undefined;
   userAgent?: string | undefined;
+  /** Where the booking started. Page context, not personal data: sent even when blocked. */
+  audience?: Audience | undefined;
+  pageType?: PageType | undefined;
 };
 
 function validFbCookie(value: unknown): string | undefined {
@@ -87,6 +94,8 @@ export function buildBookingConfig(input: BookingConfigInput): Record<string, st
   }
   const lang = typeof input.lang === "string" && LANG_PATTERN.test(input.lang) ? input.lang : attribution.lang;
   if (lang !== undefined) config["metadata[lang]"] = lang;
+  if (isAudience(input.audience)) config["metadata[audience]"] = input.audience;
+  if (isPageType(input.pageType)) config["metadata[page_type]"] = input.pageType;
   if (input.blocked) {
     config["metadata[tracking_blocked]"] = "1";
   } else {
@@ -107,6 +116,9 @@ export type MetadataAttribution = {
   fbp: string | undefined;
   fbc: string | undefined;
   userAgent: string | undefined;
+  /** Present only when the metadata carried a value this site can produce. */
+  audience?: Audience;
+  pageType?: PageType;
 };
 
 export function readOwn(record: Record<string, unknown>, key: string): unknown {
@@ -137,6 +149,8 @@ export function attributionFromMetadata(metadata: unknown): MetadataAttribution 
   const langValue = readOwn(record, "lang");
   const lang = typeof langValue === "string" && LANG_PATTERN.test(langValue) ? langValue : undefined;
   const blocked = readOwn(record, "tracking_blocked") === "1";
+  const audience = readOwn(record, "audience");
+  const pageType = readOwn(record, "page_type");
   return {
     attribution,
     lang,
@@ -144,5 +158,7 @@ export function attributionFromMetadata(metadata: unknown): MetadataAttribution 
     fbp: blocked ? undefined : validFbCookie(readOwn(record, "fbp")),
     fbc: blocked ? undefined : validFbCookie(readOwn(record, "fbc")),
     userAgent: blocked ? undefined : sanitizeUserAgent(readOwn(record, "client_ua")),
+    ...(isAudience(audience) ? { audience } : {}),
+    ...(isPageType(pageType) ? { pageType } : {}),
   };
 }

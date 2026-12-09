@@ -278,3 +278,115 @@ test("an unknown interest, or one that names an Object.prototype key, is rejecte
     assert.equal(h.emails.length, 0);
   }
 });
+
+// audience and page_type
+
+const SHOWN_AUDIENCES = [
+  ["team-portal", "team"],
+  ["league-portal", "league"],
+  ["registration-forms", "other"],
+  ["something-else", "other"],
+  ["new-club-website", "team"],
+  ["replace-club-website", "team"],
+  ["learn-about-onzio", "other"],
+] as const;
+
+test("Lead CAPI custom_data has the audience from the interest, the validated page_type and lang", async () => {
+  for (const [interest, audience] of SHOWN_AUDIENCES) {
+    const h = harness();
+    await run(h, { ...validBody, interest, pageType: "leagues", lang: "es" });
+    assert.equal(h.capi.length, 1, interest);
+    assert.deepEqual(h.capi[0].payload.data[0].custom_data, { audience, page_type: "leagues", lang: "es" }, interest);
+    assert.equal(h.capi[0].payload.data[0].event_id, EVENT_ID);
+  }
+});
+
+test("the audience is derived from the interest, never taken from the client", async () => {
+  const h = harness();
+  await run(h, { ...validBody, interest: "team-portal", audience: "league", pageType: "leagues" });
+  assert.equal(h.capi[0].payload.data[0].custom_data?.audience, "team");
+  assert.equal(h.posthog[0].body.properties.audience, "team");
+});
+
+test("an unknown, wrong-typed or hostile page_type is dropped from CAPI, PostHog and the email", async () => {
+  for (const pageType of ["book", "<script>alert(1)</script>", "Teams", "", "constructor", "__proto__", 7, null, { toString: "x" }, ["teams"]]) {
+    const h = harness();
+    const response = await run(h, { ...validBody, pageType, lang: "en" });
+    assert.equal(response.status, 200, JSON.stringify(pageType));
+    assert.deepEqual(h.capi[0].payload.data[0].custom_data, { audience: "team", lang: "en" }, JSON.stringify(pageType));
+    assert.equal("page_type" in h.posthog[0].body.properties, false, JSON.stringify(pageType));
+    const { text, html } = h.emails[0];
+    assert.doesNotMatch(text, /^Page:/m, JSON.stringify(pageType));
+    assert.doesNotMatch(html, />Page</, JSON.stringify(pageType));
+    assert.equal(text.includes("script"), false);
+    assert.equal(html.includes("<script"), false);
+  }
+});
+
+test("a missing page_type (a page cached before this change) still sends the Lead with an audience", async () => {
+  const h = harness();
+  await run(h, validBody);
+  assert.deepEqual(h.capi[0].payload.data[0].custom_data, { audience: "team" });
+  assert.equal(h.posthog[0].body.properties.audience, "team");
+});
+
+test("PostHog Lead carries audience, page_type and lang", async () => {
+  const h = harness();
+  await run(h, { ...validBody, interest: "league-portal", pageType: "home", lang: "es" });
+  const { properties } = h.posthog[0].body;
+  assert.equal(properties.audience, "league");
+  assert.equal(properties.page_type, "home");
+  assert.equal(properties.lang, "es");
+});
+
+test("the lead email text and HTML have Audience and Page lines", async () => {
+  const h = harness();
+  await run(h, { ...validBody, interest: "league-portal", pageType: "leagues", lang: "es" });
+  const { text, html } = h.emails[0];
+  assert.match(text, /\nInterest: League website and portal\nAudience: league\nPage: leagues\nLanguage: es/);
+  assert.match(html, /<td[^>]*>Audience<\/td><td[^>]*>league<\/td>/);
+  assert.match(html, /<td[^>]*>Page<\/td><td[^>]*>leagues<\/td>/);
+});
+
+test("the email has an Audience line but no Page line when the page type is unknown", async () => {
+  const h = harness();
+  await run(h, { ...validBody, interest: "something-else", pageType: "nope" });
+  const { text, html } = h.emails[0];
+  assert.match(text, /\nAudience: other(\n|$)/);
+  assert.doesNotMatch(text, /Page:/);
+  assert.match(html, />Audience<\/td><td[^>]*>other</);
+  assert.doesNotMatch(html, />Page</);
+});
+
+test("the new lead email lines keep the no-dash, no-club rule", async () => {
+  for (const [interest] of SHOWN_AUDIENCES) {
+    const h = harness();
+    await run(h, { ...validBody, interest, pageType: "teams", lang: "en" });
+    const { text, html } = h.emails[0];
+    for (const part of [text, html]) {
+      assert.doesNotMatch(part, /[–—]/, interest);
+      assert.doesNotMatch(part, /\bclubs?\b/i, interest);
+    }
+  }
+});
+
+test("GPC header and opt-out cookie still block CAPI for a Lead with the new props", async () => {
+  const blockers: Array<Record<string, string>> = [{ "sec-gpc": "1" }, { cookie: "onzio_privacy_optout=1" }];
+  for (const headers of blockers) {
+    const h = harness();
+    const response = await run(h, { ...validBody, pageType: "teams", lang: "en" }, headers);
+    assert.equal(response.status, 200);
+    assert.equal(h.capi.length, 0, JSON.stringify(headers));
+    assert.equal(h.posthog.length, 1, JSON.stringify(headers));
+    assert.equal(h.posthog[0].body.properties.audience, "team");
+    assert.equal(h.posthog[0].body.properties.page_type, "teams");
+  }
+});
+
+test("the new fields do not make the contact endpoint accept what it rejected before", async () => {
+  const h = harness();
+  const response = await run(h, { ...validBody, interest: "nope", pageType: "teams" });
+  assert.equal(response.status, 400);
+  assert.equal(h.emails.length, 0);
+  assert.equal(h.capi.length, 0);
+});

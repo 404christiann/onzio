@@ -2,6 +2,8 @@ import { verifyCalSignature } from "./signature.ts";
 import { isConfirmedBookingStatus, scheduleEventId } from "./event-id.ts";
 import { BOOKING_SOURCE_KEY, BOOKING_SOURCE_VALUE, attributionFromMetadata, readOwn } from "./metadata.ts";
 import type { Attribution } from "./attribution.ts";
+import type { Audience } from "../tracking/audience.ts";
+import type { PageType } from "../tracking/page-context.ts";
 
 export type ScheduleEvent = {
   eventId: string;
@@ -12,6 +14,9 @@ export type ScheduleEvent = {
   fbp: string | undefined;
   fbc: string | undefined;
   userAgent: string | undefined;
+  /** From the booking metadata, validated; undefined for a booking started before these were sent. */
+  audience: Audience | undefined;
+  pageType: PageType | undefined;
 };
 
 export type CalWebhookResult =
@@ -88,6 +93,8 @@ export function evaluateCalWebhook(input: {
       fbp: meta.fbp,
       fbc: meta.fbc,
       userAgent: meta.userAgent,
+      audience: meta.audience,
+      pageType: meta.pageType,
     },
   };
 }

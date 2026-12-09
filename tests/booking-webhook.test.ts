@@ -243,3 +243,28 @@ test("planScheduleEvents: pixel without token means no CAPI", () => {
     { capi: false, posthog: false },
   );
 });
+
+test("a booking's audience and page_type come back validated on the schedule event", () => {
+  const rawBody = bookingBody({
+    metadata: { onzio_src: "site_button", lang: "es", audience: "league", page_type: "leagues", utm_source: "facebook" },
+  });
+  const event = expectSchedule(evaluateCalWebhook({ secret, signatureHeader: sign(rawBody), rawBody }));
+  assert.equal(event.audience, "league");
+  assert.equal(event.pageType, "leagues");
+  assert.equal(event.lang, "es");
+  assert.deepEqual(event.attribution, { utm_source: "facebook" });
+});
+
+test("a booking from before audience and page_type existed has neither", () => {
+  const rawBody = bookingBody();
+  const event = expectSchedule(evaluateCalWebhook({ secret, signatureHeader: sign(rawBody), rawBody }));
+  assert.equal(event.audience, undefined);
+  assert.equal(event.pageType, undefined);
+});
+
+test("junk audience and page_type in a signed booking are dropped, the booking still schedules", () => {
+  const rawBody = bookingBody({ metadata: { onzio_src: "site_button", audience: "everyone", page_type: "<script>" } });
+  const event = expectSchedule(evaluateCalWebhook({ secret, signatureHeader: sign(rawBody), rawBody }));
+  assert.equal(event.audience, undefined);
+  assert.equal(event.pageType, undefined);
+});
