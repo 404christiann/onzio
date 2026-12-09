@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Geist, Geist_Mono } from "next/font/google";
+import { TrackingProvider } from "@/components/tracking/tracking-provider";
 import "./globals.css";
 
 const title = "Onzio — A better digital home for your soccer club";
@@ -39,7 +40,10 @@ export const viewport: Viewport = { themeColor: "#f5f7f4" };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${barlowCondensed.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <TrackingProvider />
+      </body>
     </html>
   );
 }
