@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import type { Dictionary } from "@/i18n";
 import { OPT_OUT_COOKIE, hasOptOutCookie } from "@/lib/tracking/consent";
 
 const ONE_YEAR_SECONDS = 365 * 24 * 60 * 60;
@@ -33,11 +34,11 @@ function writeOptOutCookie(optOut: boolean) {
   listeners.forEach((listener) => listener());
 }
 
-export function PrivacyChoicesToggle() {
+export function PrivacyChoicesToggle({ dict }: { dict: Dictionary["privacyChoices"]["toggle"] }) {
   const snapshot = useSyncExternalStore<string | null>(subscribe, getSnapshot, getServerSnapshot);
 
   if (snapshot === null) {
-    return <p aria-live="polite">Checking your current choice…</p>;
+    return <p aria-live="polite">{dict.checking}</p>;
   }
 
   const optedOut = snapshot.startsWith("1");
@@ -58,17 +59,12 @@ export function PrivacyChoicesToggle() {
   return (
     <div aria-live="polite">
       <p>
-        <strong>Current status: {optedOut ? "Opted out" : "Not opted out"}</strong>
+        <strong>{dict.statusLine.replace("{status}", optedOut ? dict.optedOut : dict.notOptedOut)}</strong>
       </p>
-      {gpc && (
-        <p>
-          Your browser is sending a Global Privacy Control signal. We honor it automatically, so we do not share your
-          data with Meta while it is on.
-        </p>
-      )}
+      {gpc && <p>{dict.gpcNotice}</p>}
       <p>
         <button className={optedOut ? "button button-secondary" : "button button-primary"} type="button" onClick={toggle}>
-          {optedOut ? "Opt back in" : "Opt out of sharing"}
+          {optedOut ? dict.optBackIn : dict.optOutButton}
         </button>
       </p>
     </div>

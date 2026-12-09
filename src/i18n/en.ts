@@ -13,14 +13,12 @@ export const en: Dictionary = {
     homeLabel: "Onzio home",
     openNavLabel: "Open navigation",
     closeNavLabel: "Close navigation",
-    getStarted: "Get started",
+    bookCall: "Book a call",
     links: {
-      home: "Home",
-      admin: "Admin",
-      product: "Product",
+      teams: "Teams",
+      leagues: "Leagues",
       pricing: "Pricing",
       faq: "FAQ",
-      contact: "Contact",
     },
   },
   hero: {
@@ -152,6 +150,35 @@ export const en: Dictionary = {
   footer: {
     homeLabel: "Onzio home",
     tagline: "Built for the world's game.",
+    exploreHeading: "Explore",
+    contact: "Contact",
+    seeItLiveHeading: "See it live",
+    roseCityFc: "Rose City FC site",
+    reel: "Watch the reel",
+    opensInNewTab: "(opens in a new tab)",
+    legalHeading: "Legal",
     privacyChoices: "Do not sell or share my personal information",
+    copyright: "© {year} Onzio",
+  },
+  privacyChoices: {
+    metaTitle: "Privacy choices · Onzio",
+    metaDescription: "Choose whether Onzio shares information about your visits and contact form with Meta, and how we count site visits with PostHog.",
+    title: "Privacy choices",
+    intro:
+      "When these tools are turned on, Onzio may share information about how you browse this site and when you send the contact form with Meta, to measure our ads, and with PostHog, to understand how the site is used.",
+    optOut:
+      "You can opt out of this sharing here. Opting out stops sharing with Meta from this browser. We still count basic site visits with PostHog, without session recordings and without your name, email, or phone number.",
+    gpc: "If your browser sends a Global Privacy Control signal, we treat it as an opt-out automatically.",
+    backHome: "Back to Onzio",
+    toggle: {
+      checking: "Checking your current choice…",
+      statusLine: "Current status: {status}",
+      optedOut: "Opted out",
+      notOptedOut: "Not opted out",
+      gpcNotice:
+        "Your browser is sending a Global Privacy Control signal. We honor it automatically, so we do not share your data with Meta while it is on.",
+      optBackIn: "Opt back in",
+      optOutButton: "Opt out of sharing",
+    },
   },
 };

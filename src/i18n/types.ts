@@ -15,14 +15,12 @@ export type Dictionary = {
     homeLabel: string;
     openNavLabel: string;
     closeNavLabel: string;
-    getStarted: string;
+    bookCall: string;
     links: {
-      home: string;
-      admin: string;
-      product: string;
+      teams: string;
+      leagues: string;
       pricing: string;
       faq: string;
-      contact: string;
     };
   };
   hero: {
@@ -109,6 +107,36 @@ export type Dictionary = {
   footer: {
     homeLabel: string;
     tagline: string;
+    exploreHeading: string;
+    contact: string;
+    seeItLiveHeading: string;
+    roseCityFc: string;
+    reel: string;
+    /** Read by screen readers after an external link's text. */
+    opensInNewTab: string;
+    legalHeading: string;
     privacyChoices: string;
+    /** Contains `{year}`, replaced by the current year. */
+    copyright: string;
+  };
+  privacyChoices: {
+    /** The browser tab title. */
+    metaTitle: string;
+    metaDescription: string;
+    title: string;
+    intro: string;
+    optOut: string;
+    gpc: string;
+    backHome: string;
+    toggle: {
+      checking: string;
+      /** Contains `{status}`, replaced by optedOut or notOptedOut. */
+      statusLine: string;
+      optedOut: string;
+      notOptedOut: string;
+      gpcNotice: string;
+      optBackIn: string;
+      optOutButton: string;
+    };
   };
 };

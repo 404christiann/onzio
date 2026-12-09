@@ -1,6 +1,6 @@
 import type { Metadata, ResolvedMetadata, Viewport } from "next";
 import { siteUrl } from "../lib/site-url.ts";
-import { alternateLanguages, localePath, type Locale } from "./locales.ts";
+import { alternateLanguages, localeUrl, type Locale } from "./locales.ts";
 import { getDictionary } from "./index.ts";
 
 export const viewport: Viewport = { themeColor: "#f5f7f4" };
@@ -36,8 +36,16 @@ function inheritImages<T extends { url: ImageUrl }>(images: ReadonlyArray<ImageU
   return images.map((image) => (typeof image === "string" || image instanceof URL ? rebase(image) : { ...image, url: rebase(image.url) }));
 }
 
-function sharedOpenGraph(locale: Locale, inherited?: Inherited) {
+type PageCopy = { title?: string; description?: string };
+
+/** The locale's default title and description, with a page's own copy laid over them. */
+function pageCopy(locale: Locale, overrides: PageCopy = {}): { title: string; description: string } {
   const { title, description } = getDictionary(locale).meta;
+  return { title: overrides.title ?? title, description: overrides.description ?? description };
+}
+
+function sharedOpenGraph(locale: Locale, inherited?: Inherited, overrides?: PageCopy) {
+  const { title, description } = pageCopy(locale, overrides);
   const images = inheritImages(inherited?.openGraph?.images);
   return {
     title,
@@ -68,24 +76,48 @@ export function buildLayoutMetadata(locale: Locale, inherited?: Inherited): Meta
 }
 
 /**
- * Page-level metadata for a locale's homepage. Metadata merges shallowly, so
- * this openGraph replaces the layout's whole object: it rebuilds the layout's
- * fields (same dictionary text, images from `inherited`, the parent's resolved
- * metadata) and adds url and the locales.
+ * Page-level metadata for any locale-neutral route (`path` is the English path,
+ * "/" or "/privacy-choices"): canonical, reciprocal hreflang, og:url and
+ * og:locale. Metadata merges shallowly, so this openGraph replaces the layout's
+ * whole object: it rebuilds the layout's fields (the dictionary text unless
+ * `copy` overrides it, images from `inherited`, the parent's resolved
+ * metadata) and adds url and the locales. A page with its own title or
+ * description also gets title, description and a twitter object that match,
+ * since the layout's twitter card would otherwise carry the homepage copy.
  */
-export function buildHomeMetadata(locale: Locale, inherited?: Inherited): Metadata {
+export function buildPageMetadata(locale: Locale, path: string, inherited?: Inherited, copy: PageCopy = {}): Metadata {
   const other: Locale = locale === "en" ? "es" : "en";
-  const url = `${siteUrl}${localePath(locale)}`;
+  const url = localeUrl(siteUrl, locale, path);
+  const hasOwnCopy = copy.title !== undefined || copy.description !== undefined;
+  const { title, description } = pageCopy(locale, copy);
+  const twitterImages = inheritImages(inherited?.twitter?.images);
   return {
+    ...(hasOwnCopy
+      ? {
+          title,
+          description,
+          twitter: {
+            card: "summary_large_image" as const,
+            title,
+            description,
+            ...(twitterImages ? { images: twitterImages } : {}),
+          },
+        }
+      : {}),
     alternates: {
       canonical: url,
-      languages: alternateLanguages(siteUrl),
+      languages: alternateLanguages(siteUrl, path),
     },
     openGraph: {
-      ...sharedOpenGraph(locale, inherited),
+      ...sharedOpenGraph(locale, inherited, copy),
       url,
       locale: ogLocale[locale],
       alternateLocale: [ogLocale[other]],
     },
   };
+}
+
+/** Page-level metadata for a locale's homepage. */
+export function buildHomeMetadata(locale: Locale, inherited?: Inherited): Metadata {
+  return buildPageMetadata(locale, "/", inherited);
 }
