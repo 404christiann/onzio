@@ -1,5 +1,6 @@
 import styles from "./pricing-section.module.css";
 import { PlanFeatures } from "@/components/stageshow/pricing-demos";
+import { BookCallButton } from "@/components/booking/book-call-button";
 
 // No prices: one monthly plan, quoted on a call. The picture shows what every
 // plan includes, then what clubs and leagues usually add.
@@ -20,7 +21,7 @@ export function PricingSection() {
         </div>
         <div className={styles.close}>
           <p>Not sure what you need? Tell us about your club or league and we&apos;ll put it together.</p>
-          <a className={styles.cta} href="#contact">Book a call</a>
+          <BookCallButton className={styles.cta} />
         </div>
       </div>
     </section>
