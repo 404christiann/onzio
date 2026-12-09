@@ -4,7 +4,6 @@
 :root {
   --font-ui: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-ui-weight: 500;
-  --font-ui-tracking: -.04em;
   --font-control-tracking: -.02em;
   --ink: #101712;
   --ink-soft: #35443a;
@@ -31,7 +30,7 @@
 html { scroll-behavior: smooth; scroll-padding-top: 104px; }
 body { margin: 0; color: var(--ink); background: var(--paper); font-family: var(--font-ui); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
 body::selection { color: var(--green-deep); background: hsl(var(--primary) / 0.18); }
-/* Off-screen reveal states (FAQ items, the tour cursor) must not widen the page on phones. */
+/* The tour cursor moves off-screen and must not widen the page on phones. */
 main { overflow-x: clip; }
 a { color: inherit; text-decoration: none; }
 button, input, select { color: inherit; font: inherit; }
@@ -68,20 +67,21 @@ svg { flex: none; }
 .button-secondary { border-color: hsl(var(--border)); color: var(--ink); background: #fff; }
 .button:active { transform: scale(0.97); }
 .button-small { min-height: 36px; padding-inline: 16px; border-radius: var(--radius-md); font-size: var(--text-sm); }
+.button-large { min-height: 44px; padding-inline: 32px; }
 .text-link { display: inline-flex; align-items: center; gap: 8px; color: var(--green-hover); font-size: 14px; font-weight: var(--font-ui-weight); white-space: nowrap; letter-spacing: var(--font-control-tracking); }
 .text-link svg { transition: transform 180ms ease; }
 .text-link:hover svg { transform: translate(2px, -2px); }
 
-.hero { position: relative; padding-block: 74px 47px; overflow: hidden; background: var(--white); text-align: center; }
-.hero-inner { display: flex; flex-direction: column; align-items: center; }
-.hero-product { width: min(1180px, 100%); margin: 32px auto 0; scroll-margin-top: 88px; }
+/* Marketing sections share one padding, one heading size and one body size (tokens.css). */
+.section { padding-block: var(--section-pad); background: var(--white); scroll-margin-top: 16px; }
+.section + .section { border-top: 1px solid var(--line); }
+.section-narrow { max-width: 680px; }
+.section-center { text-align: center; }
+.section-title { margin: 0; font-size: var(--text-section); font-weight: 600; line-height: 1.15; letter-spacing: var(--tracking-title); text-wrap: balance; }
+.section-copy { max-width: var(--measure); margin: 16px 0 0; color: var(--ink-soft); font-size: var(--text-body); line-height: var(--leading-body); text-wrap: pretty; }
+.section-center .section-copy { margin-inline: auto; }
+.section-copy + .button { margin-top: 32px; }
 
-/* Quiet Invitation B1: one centered section with soft inputs and topic choices. */
-.contact-section { padding-block: 65px; color: var(--ink); background: var(--white); scroll-margin-top: 16px; }
-.contact-grid { display: block; max-width: 680px; }
-.contact-copy { text-align: center; }
-.contact-copy h2 { margin: 0; font-size: 51px; font-weight: 500; line-height: 1.07; letter-spacing: -2.2px; text-wrap: balance; }
-.contact-copy > p { max-width: 440px; margin: 18px auto 0; color: var(--muted); font-size: 15px; line-height: 1.65; text-wrap: pretty; }
 .contact-form { position: relative; min-width: 0; margin-top: 30px; padding: 0; color: var(--ink); text-align: left; }
 /* Fields: the admin's input (form-styles.ts): 44px, rounded-xl, a quiet border
    that turns to the ring on focus. Color changes ease; nothing moves. */
@@ -98,8 +98,8 @@ svg { flex: none; }
 /* Topics: radio cards. The selected card takes a tint and a ring; a press scales it a touch. */
 .form-topics { min-width: 0; margin: 24px 0 0; padding: 0; border: 0; }
 .form-topics legend { margin-bottom: 8px; padding: 0; font-size: var(--text-sm); font-weight: 500; }
-.form-topic-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.form-topic { position: relative; min-width: 0; cursor: pointer; }
+.form-topic-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.form-topic { position: relative; display: grid; min-width: 0; cursor: pointer; }
 .form-topic > input { position: absolute; z-index: 1; top: 50%; right: 14px; width: 16px; height: 16px; margin: 0; transform: translateY(-50%); accent-color: hsl(var(--primary)); cursor: pointer; }
 .form-topic-content { display: flex; align-items: center; min-height: 56px; padding: 12px 40px 12px 14px; border: 1px solid hsl(var(--border)); border-radius: var(--radius-xl); background: #fff; font-size: var(--text-sm); font-weight: 500; line-height: 1.4; transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease, transform 160ms var(--ease-out); }
 .form-topic:active .form-topic-content { transform: scale(0.98); }
@@ -119,7 +119,9 @@ svg { flex: none; }
 .form-submit:disabled { cursor: progress; }
 .form-submit-label { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 8px; transition: opacity 140ms ease, transform 140ms var(--ease-out); }
 .form-submit-label[aria-hidden="true"] { opacity: 0; transform: translateY(4px); }
-.form-submit-ring { width: 14px; height: 14px; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; animation: form-spin 700ms linear infinite; }
+.form-submit-ring { width: 14px; height: 14px; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; }
+/* The ring only spins while the form is sending, so nothing animates on an idle page. */
+.form-submit[data-state="sending"] .form-submit-ring { animation: form-spin 700ms linear infinite; }
 @keyframes form-spin { to { transform: rotate(360deg); } }
 .form-consent { margin: 12px 0 0; color: var(--muted); font-size: var(--text-xs); line-height: 16px; text-align: center; }
 
@@ -130,9 +132,6 @@ svg { flex: none; }
 .contact-success > p { max-width: 390px; margin: 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.6; }
 
 @media (max-width: 700px) {
-  .contact-section { padding-block: 42px 48px; }
-  .contact-copy h2 { max-width: 350px; margin-inline: auto; font-size: 38px; line-height: 1.08; letter-spacing: -1.7px; }
-  .contact-copy > p { font-size: 14px; margin-top: 15px; }
   .form-grid { grid-template-columns: 1fr; gap: 18px; }
   .form-topic-grid { grid-template-columns: 1fr; gap: 9px; }
   .contact-success h3 { font-size: 24px; }
@@ -180,8 +179,6 @@ svg { flex: none; }
   .wordmark { width: 91px; }
   .wordmark-image { width: 128px; height: 128px; }
   .nav-actions .button { min-height: 44px; padding-inline: 15px; }
-  .hero { padding-block: 43px 42px; }
-  .hero-product { width: 100%; margin-top: 16px; }
 }
 
 @media (max-width: 360px) {

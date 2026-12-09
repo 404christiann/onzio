@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// Steps through every beat of the homepage admin tour at five widths and fails
+// Steps through every beat of the admin tour on /teams at five widths and fails
 // on overlapping parts, text that overflows its box, a cursor that presses off
 // its target, popups that escape their window, actions hidden under the
 // stage's edge fade, and anything that moves the page around the stage.
@@ -99,16 +99,16 @@ async function audit(page: Page, pressTarget: string | null): Promise<Problem[]>
 
 const anchors = (page: Page) => page.evaluate(() => {
   const r = (sel: string) => { const b = document.querySelector(sel)?.getBoundingClientRect(); return b ? [Math.round(b.top + scrollY), Math.round(b.height)] : null; };
-  return JSON.stringify({ fit: r(".at-fit"), tabs: r(".at-tabs"), clubs: r("#club-sites"), pricing: r("#pricing") });
+  return JSON.stringify({ fit: r(".at-fit"), scorePosting: r("#score-posting"), contact: r("#contact") });
 });
 
 for (const width of WIDTHS) {
   test(`admin tour has no overlaps at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/?tour-test");
+    await page.goto("/teams?tour-test");
     await page.waitForFunction(() => "__tour" in window);
-    await page.locator("#tour").scrollIntoViewIfNeeded();
-    // Entrance animations (the hero's rise) settle before anything is measured.
+    await page.locator(".at-fit").scrollIntoViewIfNeeded();
+    // Any finite animation settles before anything is measured.
     await page.evaluate(() => Promise.race([
       Promise.all(document.getAnimations().filter(a => a.playState === "running" && a.effect?.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => undefined))),
       new Promise(resolve => setTimeout(resolve, 2000)),

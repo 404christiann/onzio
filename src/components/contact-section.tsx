@@ -17,11 +17,11 @@ export function ContactSection({ locale, title, intro, defaultInterest }: {
   const dict = getDictionary(locale);
 
   return (
-    <section className="contact-section" id="contact" aria-labelledby="contact-title">
-      <div className="shell contact-grid">
-        <div className="contact-copy">
-          <h2 id="contact-title">{title}</h2>
-          <p>{intro}</p>
+    <section className="section" id="contact" aria-labelledby="contact-title">
+      <div className="shell section-narrow">
+        <div className="section-center">
+          <h2 className="section-title" id="contact-title">{title}</h2>
+          <p className="section-copy">{intro}</p>
         </div>
         <ContactForm dict={dict.contact.form} lang={locale} defaultInterest={defaultInterest} />
       </div>

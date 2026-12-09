@@ -23,111 +23,18 @@ export const en: Dictionary = {
     },
   },
   hero: {
-    titleLead: "Your team. Your league.",
-    titleEmphasis: "One place to run it all online.",
-    copy: "Onzio builds and hosts your website and gives your staff one portal to post scores, update schedules and standings, and run registration. No developer, no GIFs, no PDFs.",
-    bookCall: "Book a 15-minute call",
-    buyersLabel: "Choose your path",
-    buyers: { team: "I run a team", league: "I run a league" },
-  },
-  problem: {
-    title: "Your results shouldn't live in a GIF, a PDF or a group text.",
-    tiles: {
-      gif: {
-        tag: "schedule.gif",
-        title: "The schedule is a GIF",
-        copy: "Sunday's games go out as one image. You can't search it, and every change means making a new one.",
-      },
-      pdf: {
-        tag: "standings.pdf",
-        title: "The standings are a PDF",
-        copy: "Someone rebuilds the file after every game day, so the table is always a step behind.",
-      },
-      chat: {
-        tag: "Group chat",
-        title: "The score is in the group chat",
-        copy: "Field changes and final scores go out by text, and someone always misses them.",
-      },
+    title: "Run your team or league online.",
+    copy: "Onzio gives you a website and one portal to post scores, update schedules and standings, and take registrations. No developer needed.",
+    note: "15 minutes. We quote your plan on the call.",
+    proof: { text: "Rose City FC runs on Onzio.", link: "See the site" },
+    paths: {
+      team: { title: "For teams", copy: "A team website your staff updates in minutes.", link: "See teams" },
+      league: { title: "For leagues", copy: "One website for every team, the schedule, standings, sign-ups and playoffs.", link: "See leagues" },
     },
-  },
-  choosePath: {
-    title: "Built for teams. Built for leagues.",
-    team: {
-      title: "For teams",
-      points: [
-        "A team site that looks like yours",
-        "Match-day pages for every game",
-        "Post the score from your phone",
-      ],
-      link: "See what teams get",
-      visualAlt: "Rose City FC's schedule on a phone, with the next match, past results and match summary links.",
-    },
-    league: {
-      title: "For leagues",
-      points: [
-        "A league hub with every team, the schedule, standings and results",
-        "Waivers, registration and player ID cards",
-        "Announcements for playoffs and finals",
-        "Onzio Assistant: just tell Onzio what changed",
-      ],
-      link: "See what leagues get",
-      visualLabel: "League hub",
-    },
-  },
-  proof: {
-    title: "See it live: Rose City FC",
-    meta: "Rose City FC · UPSL Premier SoCal North · Pasadena",
-    body: "Rose City's site runs on Onzio: the schedule, results, roster, tickets and news are all updated from one portal. Open it and click around.",
-    siteCta: "See the Rose City site",
-    reelCta: "Watch the reel",
-    desktopAlt: "Rose City FC's homepage on a desktop screen, with the team crest, the navigation and a hero photo.",
-    phoneAlt: "Rose City FC's schedule on a phone, with the next match, past results and match summary links.",
-  },
-  staffTools: {
-    titleLine1: "One portal for everything",
-    titleLine2: "your staff updates.",
-    introLine1: "The everyday work behind a great team or league.",
-    introLine2: "All in one place. Easy to keep moving.",
-    cta: "See the admin",
-    tools: {
-      website: {
-        title: "Update your website",
-        subtitle: "Publish without a developer.",
-        copy: "Keep your homepage, programs, tryouts, sponsors, and team or league details current.",
-      },
-      competition: {
-        title: "Run the season",
-        subtitle: "Keep every match in order.",
-        copy: "Manage rosters, schedules, results, standings, and season stats for one team or a whole league.",
-      },
-      staff: {
-        title: "Bring your staff together",
-        subtitle: "Give the right people access.",
-        copy: "Invite approved team or league staff to a workspace separate from the public site.",
-      },
-      analytics: {
-        title: "Understand the season",
-        subtitle: "See how your team is progressing.",
-        copy: "Review match and player performance in one clear view.",
-      },
-    },
-    descriptions: {
-      website: "Illustration: in Rose City FC's admin, a staff member publishes the Tryouts page, and it goes live on the team website.",
-      competition: "Illustration: a staff member enters a 3-1 result, and Rose City FC moves to the top of the standings.",
-      staff: "Illustration: in Team Access, a team administrator invites a coach by email, and they join the list as invited.",
-      analytics: "Illustration: a player's goal contributions per match, read back match by match. Names and numbers are made up.",
-    },
-    replay: "Replay",
-    pauseTour: "Pause tour",
-    playTour: "Play tour",
-    footer: "Built for the work behind every team and league.",
   },
   pricing: {
     title: "Pricing",
-    copy: "One monthly plan, no contract. Every plan starts with the website, hosting, admin, and updates. Add the features you need, for a single team or a whole league. We'll quote it on a short call, including the one-time website setup.",
-    close: "Not sure what you need? Tell us about your team or league and we'll put it together.",
-    cta: "Book a call",
-    planFeaturesLabel: "Every plan includes Website, Hosting, Admin, Updates. For teams and academies: Tryout sign-ups, Registration & waivers, Online payments, Rosters, Schedules, Season results. For leagues and tournaments: Team registration & waivers, Schedules & standings, Tournament brackets, Player ID cards, Announcements, Onzio Assistant, Team accounts, Staff accounts, Online payments.",
+    copy: "One monthly plan, no contract. Every plan includes your website, hosting, the admin portal and updates. We quote it on a short call, based on what your team or league needs.",
   },
   adminTour: {
     stageLabel: "Illustration: Rose City FC's Onzio admin next to its public website. {chapter}. Names and numbers are made up.",
@@ -139,54 +46,33 @@ export const en: Dictionary = {
     backHome: "Back to home",
   },
   faq: {
-    title: "Questions teams and leagues ask",
-    intro: "Costs, what's included, and what your staff can change themselves.",
-    topicsLabel: "FAQ topics",
-    hint: "Choose another topic to explore more questions.",
-    topics: {
-      costs: { label: "Costs", title: "Costs & commitment" },
-      website: { label: "Website", title: "Managing your website" },
-      registrations: { label: "Registrations", title: "Player registrations" },
-    },
-    pictures: {
-      costs: "Every plan includes the website, hosting, admin portal, and updates, and is quoted to what you need. Bring your own domain, or get help with one.",
-      website: "Staff can update the homepage, programs, tryouts, roster, schedule, results, and sponsors.",
-      registrations: "A player registration with the waiver signed and the payment taken through Stripe.",
-    },
+    title: "Questions",
     items: [
       {
         question: "How much does Onzio cost?",
-        answer: "Every plan includes your professional website, hosting, the Onzio admin portal, and platform updates. Your monthly price depends on what your team, league, or tournament needs, and we scope it with you in one conversation.",
+        answer: "One monthly plan, quoted on a short call. It includes your website, hosting, the admin portal and updates.",
       },
       {
         question: "Do I need my own domain?",
         answer: "Bring your own, or we'll help you get one.",
       },
       {
-        question: "Can our team update the website?",
-        answer: "Yes. Approved team staff can use the Onzio portal to update the homepage, programs, tryouts, roster, schedule, match results, sponsors, and other supported team content.",
+        question: "Can our staff update the website?",
+        answer: "Yes. Approved team or league staff post scores, change the schedule, update standings and the roster, and publish news from the Onzio portal. No developer needed.",
       },
       {
-        question: "Is the subscription month-to-month?",
-        answer: "Yes. Onzio is month-to-month with no annual commitment and no special notice period. Cancel before the next renewal and your access continues through the period you already paid for.",
+        question: "Is it month-to-month?",
+        answer: "Yes. There is no annual commitment. If you cancel before the next renewal, your access continues through the period you already paid for.",
       },
       {
-        question: "Does Onzio handle player registration or participant payments?",
-        answer: "Yes. Teams and leagues can create native registration forms, collect participant details and waivers, and accept payments through their connected Stripe account. Existing external registration links can stay in place wherever a team prefers them.",
-      },
-      {
-        question: "Can our league update the site ourselves?",
-        answer: "Yes. League staff post scores, move games, update the schedule and standings, and send announcements from the Onzio portal. No developer needed.",
-      },
-      {
-        question: "Can we run waivers, registration and player ID cards for our whole league?",
-        answer: "Yes. You set up waivers, registration forms and player ID cards in a few taps in the Onzio portal. Each ID card shows the player's photo, name, number and team, with a QR code and a Verified badge.",
+        question: "Does Onzio handle registration and payments?",
+        answer: "Yes. Create registration forms, collect waivers and player details, and take payments through your own Stripe account. Leagues can also issue player ID cards. Your existing registration links can stay where they are.",
       },
     ],
   },
   contact: {
-    title: "Let's talk about your team or league.",
-    intro: "Share a few details and we'll set up a short call about how Onzio can help.",
+    title: "Tell us about your team or league.",
+    intro: "Share a few details and we'll set up a short call.",
     form: {
       ariaLabel: "Team or league inquiry",
       nameLabel: "Name",
@@ -199,7 +85,6 @@ export const en: Dictionary = {
       interests: {
         "team-portal": "Team website and portal",
         "league-portal": "League website and portal",
-        "registration-forms": "Registration, waivers and signup forms",
         "something-else": "Something else",
       },
       submit: "Send inquiry",

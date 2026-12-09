@@ -1,15 +1,15 @@
 import Image from "next/image";
 import type { RoseCityProofCopy } from "@/i18n";
+import { ROSE_CITY_SITE_URL } from "@/lib/site-url";
 import styles from "./rose-city-proof.module.css";
 
-const ROSE_CITY_SITE_URL = "https://rosecityfutbolclub.com";
 const REEL_URL = "https://www.instagram.com/reel/DgdZgUTSpMu/";
 
 /**
  * Proof that Onzio runs a real team site: Rose City FC's homepage in a browser
  * frame, its schedule on a phone laid over it, and links to the live site and
- * the reel. The homepage and the Teams page each pass their own `copy`; the
- * images are the captures in public/images/rose-city (see its README).
+ * the reel. The images are the captures in public/images/rose-city (see its
+ * README).
  */
 export function RoseCityProof({ id, copy, opensInNewTab }: {
   /** The section's id, also the prefix of its heading's id. Defaults to "rose-city-proof". */
