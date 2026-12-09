@@ -15,7 +15,7 @@ export const leaguesEn: LeaguesDictionary = {
   hub: {
     name: "League hub",
     headline: "Every team, the schedule, standings and results, all in one place.",
-    body: "Need to fix a score? Open the game on your phone, type it in and tap save. It's live right away.",
+    body: "Players, parents and fans find every team page, the schedule, standings and results on your league's site. Need to fix a score? Open the game on your phone, type it in and tap save. It's live right away.",
   },
   setup: {
     name: "Setup",

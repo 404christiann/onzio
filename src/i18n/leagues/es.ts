@@ -20,7 +20,7 @@ export const leaguesEs: LeaguesDictionary = {
   hub: {
     name: "Centro de la liga",
     headline: "Todos los equipos, el calendario, las tablas y los resultados, en un solo lugar.",
-    body: "¿Hay que corregir un marcador? Abre el partido en tu celular, escríbelo y toca guardar. Se publica al instante.",
+    body: "Jugadores, familias y aficionados encuentran cada equipo, el calendario, las tablas y los resultados en el sitio de tu liga. ¿Hay que corregir un marcador? Abre el partido en tu celular, escríbelo y toca guardar. Se publica al instante.",
   },
   // DRAFT
   setup: {
