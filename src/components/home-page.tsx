@@ -1,4 +1,4 @@
-import { ContactForm } from "@/components/contact-form";
+import { ContactSection } from "@/components/contact-section";
 import { Faq } from "@/components/faq";
 import { PricingSection } from "@/components/pricing-section";
 import { SitePage } from "@/components/site-page";
@@ -34,15 +34,7 @@ export function HomePage({ locale }: { locale: Locale }) {
 
       <Faq dict={dict.faq} />
 
-      <section className="contact-section" id="contact" aria-labelledby="contact-title">
-        <div className="shell contact-grid">
-          <div className="contact-copy">
-            <h2 id="contact-title">{dict.contact.title}</h2>
-            <p>{dict.contact.intro}</p>
-          </div>
-          <ContactForm dict={dict.contact.form} lang={locale} />
-        </div>
-      </section>
+      <ContactSection locale={locale} title={dict.contact.title} intro={dict.contact.intro} />
     </SitePage>
   );
 }

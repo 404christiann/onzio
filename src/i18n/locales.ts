@@ -19,7 +19,10 @@ export type SitePath = "/" | "/teams" | "/leagues" | "/privacy-choices";
  * Routes that have an EN and an ES page and belong in the sitemap. Add a route
  * here in the PR that creates it.
  */
-export const sitemapRoutes: readonly SitePath[] = ["/", "/privacy-choices"];
+export const sitemapRoutes: readonly SitePath[] = [
+  "/",
+  "/privacy-choices",
+];
 
 /** A path in a locale: en keeps it as is, es prefixes /es ("/" becomes "/es", "/teams" becomes "/es/teams"). */
 export function localePath(locale: Locale, path: string = "/"): string {

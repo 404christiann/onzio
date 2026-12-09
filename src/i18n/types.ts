@@ -1,6 +1,27 @@
 import type { ContactInterest } from "../lib/contact.ts";
+import type { LeaguesDictionary } from "./leagues/types.ts";
+import type { TeamsDictionary } from "./teams/types.ts";
 
 type ToolCopy = { title: string; subtitle: string; copy: string };
+
+/**
+ * The Rose City FC proof section (RoseCityProof). The homepage and the Teams
+ * page each carry their own copy object, so the title and body can differ.
+ */
+export type RoseCityProofCopy = {
+  title: string;
+  /** One line of facts, e.g. the team, its league and its city. */
+  meta: string;
+  body: string;
+  /** Text of the link to the Rose City site. */
+  siteCta: string;
+  /** Text of the link to the reel. */
+  reelCta: string;
+  /** Alt text for the desktop screenshot. */
+  desktopAlt: string;
+  /** Alt text for the phone screenshot. */
+  phoneAlt: string;
+};
 
 export type Dictionary = {
   /** This language's own name, shown on the other locale's language switch. */
@@ -139,4 +160,11 @@ export type Dictionary = {
       optOutButton: string;
     };
   };
+  /** Placeholder frames for media that will be cut from the League Sites reel. */
+  reelSlot: {
+    /** The tag shown in every ReelSlot frame. */
+    placeholder: string;
+  };
+  teams: TeamsDictionary;
+  leagues: LeaguesDictionary;
 };

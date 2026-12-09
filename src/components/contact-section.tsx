@@ -1,0 +1,30 @@
+import { ContactForm } from "@/components/contact-form";
+import { getDictionary, type Locale } from "@/i18n";
+import type { ContactInterest } from "@/lib/contact";
+
+/**
+ * The contact form with its heading. Every page that has one uses id="contact",
+ * so the header's "Book a call" fallback and the footer's Contact link land on
+ * it from any page. The form's own copy comes from the dictionary.
+ */
+export function ContactSection({ locale, title, intro, defaultInterest }: {
+  locale: Locale;
+  title: string;
+  intro: string;
+  /** The form's pre-checked interest, e.g. "league-portal" on the Leagues page. */
+  defaultInterest?: ContactInterest;
+}) {
+  const dict = getDictionary(locale);
+
+  return (
+    <section className="contact-section" id="contact" aria-labelledby="contact-title">
+      <div className="shell contact-grid">
+        <div className="contact-copy">
+          <h2 id="contact-title">{title}</h2>
+          <p>{intro}</p>
+        </div>
+        <ContactForm dict={dict.contact.form} lang={locale} defaultInterest={defaultInterest} />
+      </div>
+    </section>
+  );
+}

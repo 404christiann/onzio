@@ -1,3 +1,5 @@
+import { leaguesEn } from "./leagues/en.ts";
+import { teamsEn } from "./teams/en.ts";
 import type { Dictionary } from "./types.ts";
 
 export const en: Dictionary = {
@@ -133,9 +135,9 @@ export const en: Dictionary = {
       phonePlaceholder: "(555) 123-4567",
       interestLegend: "What are you interested in?",
       interests: {
-        "new-club-website": "Launching a new club website",
-        "replace-club-website": "Replacing our current club website",
-        "learn-about-onzio": "Learning more about Onzio",
+        "team-portal": "Team website and portal",
+        "league-portal": "League website and portal",
+        "registration-forms": "Registration, waivers and signup forms",
         "something-else": "Something else",
       },
       submit: "Send inquiry",
@@ -181,4 +183,9 @@ export const en: Dictionary = {
       optOutButton: "Opt out of sharing",
     },
   },
+  reelSlot: {
+    placeholder: "Reel clip placeholder",
+  },
+  teams: teamsEn,
+  leagues: leaguesEn,
 };

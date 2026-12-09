@@ -1,5 +1,5 @@
 import { contactInterestLabels } from "../contact.ts";
-import type { ContactInterest } from "../contact.ts";
+import type { AcceptedContactInterest } from "../contact.ts";
 import { formatAttributionText, sanitizeAttribution } from "./attribution.ts";
 import type { Attribution } from "./attribution.ts";
 import { buildCapiPayload, buildPostHogCapture, fbcFromFbclid } from "./capi.ts";
@@ -166,14 +166,15 @@ export async function handleContactRequest(request: Request, deps: ContactHandle
   const name = readString(payload.name);
   const email = readString(payload.email).toLowerCase();
   const phone = readString(payload.phone);
-  const interest = readString(payload.interest) as ContactInterest;
+  const interest = readString(payload.interest);
   const companyWebsite = readString(payload.companyWebsite);
 
   if (companyWebsite) return json(leadResponseBody(false));
 
   const emailIsValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const phoneIsValid = /^[+()\d.\-\s]{7,30}$/.test(phone) && phone.replace(/\D/g, "").length >= 7;
-  const interestLabel = contactInterestLabels[interest];
+  // hasOwn: a value like "constructor" must not resolve to something on Object.prototype.
+  const interestLabel = Object.hasOwn(contactInterestLabels, interest) ? contactInterestLabels[interest as AcceptedContactInterest] : undefined;
 
   if (name.length < 2 || name.length > 80 || !emailIsValid || email.length > 254 || !phoneIsValid || !interestLabel) {
     return json({ ok: false, message: "Please complete every field with valid information." }, 400);

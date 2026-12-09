@@ -1,4 +1,6 @@
 // DRAFT: Spanish copy drafted from the English for Christian's review. Not reviewed by a fluent speaker. Do not publish as final.
+import { leaguesEs } from "./leagues/es.ts";
+import { teamsEs } from "./teams/es.ts";
 import type { Dictionary } from "./types.ts";
 
 export const es: Dictionary = {
@@ -135,10 +137,11 @@ export const es: Dictionary = {
       phoneLabel: "Número de teléfono",
       phonePlaceholder: "(555) 123-4567",
       interestLegend: "¿Qué te interesa?",
+      // DRAFT
       interests: {
-        "new-club-website": "Lanzar un nuevo sitio web para el club",
-        "replace-club-website": "Reemplazar el sitio web actual del club",
-        "learn-about-onzio": "Saber más sobre Onzio",
+        "team-portal": "Página web y portal del equipo",
+        "league-portal": "Página web y portal de la liga",
+        "registration-forms": "Inscripciones, responsivas y formularios",
         "something-else": "Otra cosa",
       },
       submit: "Enviar consulta",
@@ -186,4 +189,10 @@ export const es: Dictionary = {
       optOutButton: "Dejar de compartir",
     },
   },
+  // DRAFT: reel placeholder tag.
+  reelSlot: {
+    placeholder: "Espacio para clip del reel",
+  },
+  teams: teamsEs,
+  leagues: leaguesEs,
 };
