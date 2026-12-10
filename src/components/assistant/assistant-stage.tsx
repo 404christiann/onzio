@@ -105,7 +105,7 @@ export function AssistantStage({ dict, locked }: { dict: AssistantDictionary; lo
           <span className={s.sprite}><img ref={sprite} src="/images/assistant/mascot-working.webp" alt="" width={640} height={512} loading="lazy" decoding="async" /></span>
           <span className={s.badge}><AssistantIcon name="check" size={11} /></span>
         </div>
-        <p className={s.greeting} aria-hidden={started || undefined}>{dict.greeting}</p>
+        <p className={s.greeting} aria-hidden={started || undefined}><span>{dict.greeting}</span></p>
 
         <div className={s.thread} ref={log} role="log" aria-live="polite" aria-label={`${dict.title}, ${script.name}`} tabIndex={0}>
           {turns.map(turn => {
@@ -116,14 +116,19 @@ export function AssistantStage({ dict, locked }: { dict: AssistantDictionary; lo
 
         <div className={s.footer}>
           <div className={s.composer} aria-hidden="true">
-            <span className={s.round}><AssistantIcon name="plus" size={22} /></span>
+            <span className={s.tool}><AssistantIcon name="plus" size={22} /></span>
             <span className={s.input}>{draft ? <span className={s.draft}>{draft}</span> : <span className={s.placeholder}>{dict.placeholder}</span>}</span>
-            <span className={s.round}><AssistantIcon name="mic" size={21} /></span>
-            <span className={`${s.round} ${s.send}`} data-on={draft ? true : undefined}><AssistantIcon name="arrowUp" size={18} /></span>
+            <span className={s.tool}><AssistantIcon name="mic" size={21} /></span>
+            <span className={`${s.tool} ${s.send}`} data-on={draft ? true : undefined}><AssistantIcon name="arrowUp" size={18} /></span>
           </div>
           <div className={s.chips} role="group" aria-label={dict.chipsLabel}>
             {script.questions.map(q => (
-              <button type="button" className={s.chip} key={q.id} onClick={() => { trackPostHogOnly(assistantQuestion(audience, q.id)); ask(q.id); }}>
+              <button
+                type="button" className={s.chip} key={q.id}
+                onClick={() => { trackPostHogOnly(assistantQuestion(audience, q.id)); ask(q.id); }}
+                // On a phone the chips are one sideways row, and a browser leaves a half-hidden chip where it is when Tab lands on it.
+                onFocus={event => { if (event.currentTarget.matches(":focus-visible")) event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" }); }}
+              >
                 <span>{q.chip}</span>
               </button>
             ))}
