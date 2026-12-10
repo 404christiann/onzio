@@ -12,6 +12,8 @@ import { Phone } from "@/stageshow/kit/phone";
 import { AdminIcon } from "./admin-icons";
 import { AdminWindow, SiteScreen, type Layout } from "./admin-screens";
 import { beatsFor, CHAPTERS, initialState, posterState, stateAt, type TourState } from "./tour-script";
+// The stage's base rules (.ss-stage: its position, top-left scale origin and type baseline).
+import "@/stageshow/kit/stage.css";
 import "./onzio-look.css";
 import "./admin-tour.css";
 

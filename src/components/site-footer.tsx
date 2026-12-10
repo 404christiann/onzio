@@ -1,9 +1,9 @@
 import Image from "next/image";
 import { TrackedLink } from "@/components/tracking/tracked-link";
 import { homeHref, homeSectionHref, localePath, type Dictionary, type Locale, type SitePath } from "@/i18n";
+import { ROSE_CITY_SITE_URL } from "@/lib/site-url";
 import { languageSwitch } from "@/lib/tracking/posthog-only";
 
-const ROSE_CITY_SITE_URL = "https://rosecityfutbolclub.com";
 const REEL_URL = "https://www.instagram.com/reel/DgdZgUTSpMu/";
 
 // Shared by every page: the logo, one row of links and the copyright. Links to

@@ -28,116 +28,19 @@ export const es: Dictionary = {
   },
   // DRAFT
   hero: {
-    titleLead: "Tu equipo. Tu liga.",
-    titleEmphasis: "Un solo lugar para manejarlo todo en línea.",
-    copy: "Onzio crea y aloja tu página web y le da a tu staff un solo portal para publicar marcadores, actualizar calendarios y tablas, y manejar inscripciones. Sin desarrollador, sin GIFs, sin PDFs.",
-    bookCall: "Agenda una llamada de 15 minutos",
-    buyersLabel: "Elige tu camino",
-    buyers: { team: "Dirijo un equipo", league: "Dirijo una liga" },
-  },
-  // DRAFT
-  problem: {
-    title: "Tus resultados no deberían vivir en un GIF, un PDF o un grupo de WhatsApp.",
-    tiles: {
-      gif: {
-        tag: "calendario.gif",
-        title: "El calendario es un GIF",
-        copy: "Los partidos del domingo salen en una sola imagen. No se puede buscar nada en ella, y cada cambio exige hacer otra.",
-      },
-      pdf: {
-        tag: "tabla.pdf",
-        title: "La tabla es un PDF",
-        copy: "Alguien rehace el archivo después de cada jornada, así que la tabla siempre va un paso atrás.",
-      },
-      chat: {
-        tag: "Grupo de WhatsApp",
-        title: "El marcador está en el grupo",
-        copy: "Los cambios de cancha y los resultados finales salen por mensaje, y siempre alguien se los pierde.",
-      },
+    title: "Maneja tu equipo o tu liga en línea.",
+    copy: "Onzio te da una página web y un solo portal para publicar marcadores, actualizar calendarios y tablas, y recibir inscripciones. Sin desarrollador.",
+    note: "15 minutos. Cotizamos tu plan en la llamada.",
+    proof: { text: "Rose City FC funciona con Onzio.", link: "Ver el sitio" },
+    paths: {
+      team: { title: "Para equipos", copy: "Una página de equipo que tu staff actualiza en minutos.", link: "Ver equipos" },
+      league: { title: "Para ligas", copy: "Un solo sitio para todos los equipos, el calendario, las tablas, las inscripciones y la liguilla.", link: "Ver ligas" },
     },
-  },
-  // DRAFT
-  choosePath: {
-    title: "Hecho para equipos. Hecho para ligas.",
-    team: {
-      title: "Para equipos",
-      points: [
-        "Una página de equipo que se ve como tú",
-        "Páginas del día de partido para cada juego",
-        "Publica el marcador desde tu celular",
-      ],
-      link: "Mira lo que reciben los equipos",
-      visualAlt: "El calendario de Rose City FC en un celular, con el próximo partido, resultados pasados y enlaces al resumen de cada partido.",
-    },
-    league: {
-      title: "Para ligas",
-      points: [
-        "Un sitio de liga con todos los equipos, el calendario, las tablas y los resultados",
-        "Responsivas, inscripciones y credenciales de jugador",
-        "Anuncios de la liguilla y las finales",
-        "Onzio Assistant: solo dile a Onzio qué cambió",
-      ],
-      link: "Mira lo que reciben las ligas",
-      visualLabel: "Sitio de liga",
-    },
-  },
-  // DRAFT
-  proof: {
-    title: "Míralo en vivo: Rose City FC",
-    meta: "Rose City FC · UPSL Premier SoCal North · Pasadena",
-    body: "El sitio de Rose City funciona con Onzio: el calendario, los resultados, la plantilla, los boletos y las noticias se actualizan desde un solo portal. Ábrelo y recórrelo.",
-    siteCta: "Ver el sitio de Rose City",
-    reelCta: "Mira el reel",
-    desktopAlt: "La página de inicio de Rose City FC en una pantalla de escritorio, con el escudo del equipo, la navegación y una foto principal.",
-    phoneAlt: "El calendario de Rose City FC en un celular, con el próximo partido, resultados pasados y enlaces al resumen de cada partido.",
-  },
-  // DRAFT
-  staffTools: {
-    titleLine1: "Un solo portal para todo",
-    titleLine2: "lo que tu staff actualiza.",
-    introLine1: "El trabajo diario detrás de un gran equipo o una gran liga.",
-    introLine2: "Todo en un solo lugar. Fácil de mantener al día.",
-    cta: "Ver el panel",
-    tools: {
-      website: {
-        title: "Actualiza tu sitio web",
-        subtitle: "Publica sin un desarrollador.",
-        copy: "Mantén al día tu página de inicio, programas, pruebas, patrocinadores y los datos de tu equipo o tu liga.",
-      },
-      competition: {
-        title: "Organiza la temporada",
-        subtitle: "Mantén cada partido en orden.",
-        copy: "Gestiona plantillas, calendarios, resultados, tablas de posiciones y estadísticas de la temporada, para un equipo o toda una liga.",
-      },
-      staff: {
-        title: "Reúne a tu staff",
-        subtitle: "Da acceso a las personas indicadas.",
-        copy: "Invita al staff aprobado del equipo o de la liga a un espacio de trabajo separado del sitio público.",
-      },
-      analytics: {
-        title: "Entiende la temporada",
-        subtitle: "Mira cómo avanza tu equipo.",
-        copy: "Revisa el rendimiento de partidos y jugadores en una sola vista clara.",
-      },
-    },
-    descriptions: {
-      website: "Ilustración: en el panel de Rose City FC, un miembro del staff publica la página de pruebas y aparece en el sitio web del equipo.",
-      competition: "Ilustración: un miembro del staff registra un resultado de 3-1 y Rose City FC sube al primer lugar de la tabla.",
-      staff: "Ilustración: en Acceso del equipo, un administrador del equipo invita a un entrenador por correo electrónico y este aparece en la lista como invitado.",
-      analytics: "Ilustración: las contribuciones de gol de un jugador por partido, revisadas partido a partido. Los nombres y las cifras son inventados.",
-    },
-    replay: "Repetir",
-    pauseTour: "Pausar recorrido",
-    playTour: "Reproducir recorrido",
-    footer: "Hecho para el trabajo detrás de cada equipo y cada liga.",
   },
   // DRAFT
   pricing: {
     title: "Precios",
-    copy: "Un plan mensual, sin contrato. Todo plan empieza con el sitio web, el alojamiento, el panel de administración y las actualizaciones. Agrega las funciones que necesites, para un solo equipo o toda una liga. Te damos una cotización en una llamada corta, incluida la configuración única del sitio web.",
-    close: "¿No sabes bien qué necesitas? Cuéntanos sobre tu equipo o tu liga y lo armamos juntos.",
-    cta: "Agenda una llamada",
-    planFeaturesLabel: "Todos los planes incluyen sitio web, alojamiento, panel de administración y actualizaciones. Para equipos y academias: registro para pruebas, inscripciones y responsivas, pagos en línea, plantillas, calendarios, resultados de la temporada. Para ligas y torneos: inscripción de equipos y responsivas, calendarios y tablas, cuadros de torneo, credenciales de jugador, anuncios, Onzio Assistant, cuentas de equipo, cuentas del staff, pagos en línea.",
+    copy: "Un solo plan mensual, sin contrato. Todos los planes incluyen tu página web, el hosting, el portal de administración y las actualizaciones. Lo cotizamos en una llamada corta, según lo que necesite tu equipo o tu liga.",
   },
   adminTour: {
     stageLabel: "Ilustración: el panel de administración de Onzio de Rose City FC junto a su sitio web público. {chapter}. Los nombres y las cifras son inventados.",
@@ -150,55 +53,34 @@ export const es: Dictionary = {
   },
   // DRAFT
   faq: {
-    title: "Preguntas de equipos y ligas",
-    intro: "Costos, qué incluye y qué puede cambiar tu staff por su cuenta.",
-    topicsLabel: "Temas de preguntas frecuentes",
-    hint: "Elige otro tema para ver más preguntas.",
-    topics: {
-      costs: { label: "Costos", title: "Costos y compromiso" },
-      website: { label: "Sitio web", title: "Cómo administrar tu sitio web" },
-      registrations: { label: "Inscripciones", title: "Inscripción de jugadores" },
-    },
-    pictures: {
-      costs: "Todo plan incluye el sitio web, el alojamiento, el panel de administración y las actualizaciones, y se cotiza según lo que necesites. Trae tu propio dominio o te ayudamos con uno.",
-      website: "El staff puede actualizar la página de inicio, los programas, las pruebas, la plantilla, el calendario, los resultados y los patrocinadores.",
-      registrations: "Una inscripción de jugador con la responsiva firmada y el pago realizado con Stripe.",
-    },
+    title: "Preguntas",
     items: [
       {
         question: "¿Cuánto cuesta Onzio?",
-        answer: "Todos los planes incluyen tu sitio web profesional, el alojamiento, el portal de administración de Onzio y las actualizaciones de la plataforma. Tu precio mensual depende de lo que necesite tu equipo, liga o torneo, y lo definimos contigo en una sola conversación.",
+        answer: "Un solo plan mensual, que cotizamos en una llamada corta. Incluye tu página web, el hosting, el portal de administración y las actualizaciones.",
       },
       {
         question: "¿Necesito mi propio dominio?",
-        answer: "Puedes usar el tuyo, o te ayudamos a conseguir uno.",
+        answer: "Trae el tuyo, o te ayudamos a conseguir uno.",
       },
       {
-        question: "¿Nuestro equipo puede actualizar el sitio web?",
-        answer: "Sí. El staff aprobado del equipo puede usar el portal de Onzio para actualizar la página de inicio, programas, pruebas, plantilla, calendario, resultados de partidos, patrocinadores y otro contenido compatible del equipo.",
+        question: "¿Puede mi staff actualizar la página?",
+        answer: "Sí. El staff autorizado de tu equipo o tu liga publica marcadores, cambia el calendario, actualiza las tablas y la plantilla, y publica noticias desde el portal de Onzio. No necesitas un desarrollador.",
       },
       {
-        question: "¿La suscripción es mes a mes?",
-        answer: "Sí. Onzio es mes a mes, sin compromiso anual y sin periodo especial de aviso. Cancela antes de la próxima renovación y conservas tu acceso durante el periodo que ya pagaste.",
+        question: "¿Es mes a mes?",
+        answer: "Sí. No hay compromiso anual. Si cancelas antes de la próxima renovación, tu acceso sigue hasta el final del periodo que ya pagaste.",
       },
       {
-        question: "¿Onzio gestiona la inscripción de jugadores o los pagos de los participantes?",
-        answer: "Sí. Los equipos y las ligas pueden crear formularios de inscripción propios, recopilar los datos y las responsivas de los participantes, y aceptar pagos a través de su cuenta de Stripe conectada. Los enlaces de inscripción externos que ya existen pueden mantenerse donde el equipo lo prefiera.",
-      },
-      {
-        question: "¿Nuestra liga puede actualizar el sitio por su cuenta?",
-        answer: "Sí. El staff de la liga publica marcadores, mueve partidos, actualiza el calendario y las tablas, y envía anuncios desde el portal de Onzio. No se necesita un desarrollador.",
-      },
-      {
-        question: "¿Podemos manejar responsivas, inscripciones y credenciales de jugador para toda la liga?",
-        answer: "Sí. Configuras las responsivas, los formularios de inscripción y las credenciales de jugador en pocos toques en el portal de Onzio. Cada credencial muestra la foto, el nombre, el número y el equipo del jugador, con un código QR y una insignia de verificado.",
+        question: "¿Onzio maneja inscripciones y pagos?",
+        answer: "Sí. Crea formularios de inscripción, recoge responsivas y datos de los jugadores, y cobra con tu propia cuenta de Stripe. Las ligas también pueden emitir credenciales de jugador. Tus enlaces de inscripción actuales pueden seguir donde están.",
       },
     ],
   },
   // DRAFT
   contact: {
-    title: "Hablemos de tu equipo o tu liga.",
-    intro: "Compártenos algunos datos y agendamos una llamada corta para ver cómo Onzio puede ayudarte.",
+    title: "Cuéntanos de tu equipo o tu liga.",
+    intro: "Compártenos algunos datos y agendamos una llamada corta.",
     form: {
       ariaLabel: "Consulta de equipo o liga",
       nameLabel: "Nombre",
@@ -212,7 +94,6 @@ export const es: Dictionary = {
       interests: {
         "team-portal": "Página web y portal del equipo",
         "league-portal": "Página web y portal de la liga",
-        "registration-forms": "Inscripciones, responsivas y formularios",
         "something-else": "Otra cosa",
       },
       submit: "Enviar consulta",
@@ -224,7 +105,7 @@ export const es: Dictionary = {
       errorGeneric: "No pudimos enviar tu consulta. Inténtalo de nuevo.",
     },
   },
-  // DRAFT: footer columns.
+  // DRAFT
   footer: {
     homeLabel: "Inicio de Onzio",
     faq: "Preguntas",
