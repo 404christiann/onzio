@@ -12,9 +12,8 @@ export type TeamsDictionary = {
     copy: string;
     /** One line under the Book a call button. */
     note: string;
-    /** The line under the screenshots; the link to the Rose City site follows it. */
+    /** The line under the note; the link to the Rose City site follows it. */
     caption: string;
-    desktopAlt: string;
     phoneAlt: string;
   };
   /** What the website includes: one row a page. */

@@ -1,30 +1,20 @@
 /* The Teams page. Sections, headings and body copy come from globals.css
    (.section, .section-title, .section-copy); this file holds the hero's two
-   columns and screenshots, the feature rows and the tour's figure. */
+   columns and its phone, the feature rows and the tour's figure. */
 
 .small { margin: 16px 0 0; color: var(--muted); font-size: var(--text-sm); line-height: 20px; }
 
-/* ---------- Hero ---------- */
+/* ---------- Hero: the words, and Rose City's site playing on one phone ---------- */
 
-.hero { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: center; gap: 64px; }
-.heroCopy { min-width: 0; }
+/* The phone runs past the section's foot, so the section clips it and has no bottom padding of its own. */
+.heroSection { overflow: hidden; padding-bottom: 0; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); align-items: center; gap: 64px; }
+.heroCopy { min-width: 0; padding-bottom: var(--section-pad); }
 .heroTitle { margin: 0; font-size: var(--text-display); font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
-.figure { min-width: 0; margin: 0; }
-
-/* The site on a computer, the same site on a phone laid over its lower right
-   corner and hanging a little below it. --phone-w is the phone's width as a
-   share of the visual; its height follows from the crop (780 by 1690). */
-.visual { --phone-w: 24%; display: grid; padding-bottom: 8%; }
-.browser { grid-area: 1 / 1; align-self: start; justify-self: start; width: 92%; min-width: 0; overflow: hidden; border: 1px solid hsl(var(--border)); border-radius: var(--radius-xl); background: #fff; box-shadow: var(--shadow-soft); }
-.chrome { display: flex; align-items: center; gap: 14px; height: 36px; padding-inline: 14px; border-bottom: 1px solid hsl(var(--border)); background: hsl(var(--muted)); }
-.dots { display: inline-flex; gap: 6px; }
-.dots i { display: block; width: 9px; height: 9px; border-radius: 50%; background: hsl(var(--muted-foreground) / 0.3); }
-.address { flex: 1; max-width: 220px; height: 18px; border-radius: 9px; background: hsl(var(--background)); }
-/* The ratios hold each frame's shape if its image fails to load. */
-.shot { display: block; width: 100%; height: auto; aspect-ratio: 1280 / 715; }
-
-.phone { grid-area: 1 / 1; align-self: end; justify-self: end; width: var(--phone-w); overflow: hidden; border: 5px solid hsl(var(--foreground)); border-radius: 28px; background: hsl(var(--foreground)); box-shadow: 0 24px 60px hsl(var(--foreground) / 0.22); transform: translateY(14%); }
-.phoneImage { display: block; width: 100%; height: auto; aspect-ratio: 780 / 1690; border-radius: 22px; }
+.stage { display: flex; justify-content: center; align-self: end; height: 560px; }
+.phone { width: 320px; height: max-content; overflow: hidden; border: 6px solid hsl(var(--foreground)); border-radius: 13% / 6%; background: hsl(var(--foreground)); box-shadow: 0 24px 60px hsl(var(--foreground) / 0.22); }
+/* The ratio holds the phone's shape before the clip loads, and if it never does. */
+.clip { display: block; width: 100%; height: auto; aspect-ratio: 440 / 956; }
 
 /* ---------- What the website includes: rows, two columns on a computer ---------- */
 
@@ -40,13 +30,10 @@
 .leagues { margin: 32px 0 0; color: var(--ink-soft); font-size: var(--text-body); line-height: var(--leading-body); text-align: center; }
 
 @media (max-width: 820px) {
-  .hero { grid-template-columns: minmax(0, 1fr); gap: 48px; }
-  .visual { --phone-w: 28%; }
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .heroCopy { padding-bottom: 0; }
+  .stage { height: 320px; }
+  .phone { width: 240px; }
   .rows { grid-template-columns: minmax(0, 1fr); margin-top: 32px; }
   .tour { margin-top: 32px; }
-}
-
-@media (max-width: 560px) {
-  .phone { border-width: 4px; border-radius: 22px; }
-  .phoneImage { border-radius: 18px; }
 }

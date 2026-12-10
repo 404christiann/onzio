@@ -11,8 +11,7 @@ export const teamsEn: TeamsDictionary = {
     copy: "Onzio runs your team's website and gives your staff one portal to post scores, update the schedule and keep the roster current. No developer needed.",
     note: "One monthly plan, no contract. We quote it on the call.",
     caption: "Rose City FC · UPSL Premier SoCal North · Pasadena.",
-    desktopAlt: "Rose City FC's homepage on a computer, with the team's crest, its menu and a hero photo of players.",
-    phoneAlt: "Rose City FC's homepage on a phone, with the hero photo and the next home match card.",
+    phoneAlt: "Rose City FC's homepage playing on a phone: the team's crest, its menu and the hero video of players.",
   },
   features: {
     title: "Everything fans look for.",
