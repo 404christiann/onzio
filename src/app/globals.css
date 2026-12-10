@@ -71,8 +71,6 @@ svg { flex: none; }
 .button:active, .button-primary:active, .button-secondary:active { transform: scale(0.98); }
 .button-small { min-height: 36px; padding-inline: 16px; border-radius: var(--radius-md); font-size: var(--text-sm); }
 .text-link { display: inline-flex; align-items: center; gap: 8px; color: var(--green-hover); font-size: 14px; font-weight: var(--font-ui-weight); white-space: nowrap; letter-spacing: var(--font-control-tracking); }
-.text-link svg { transition: transform 180ms ease; }
-.text-link:hover svg { transform: translate(2px, -2px); }
 
 .hero { position: relative; padding-block: 74px 47px; overflow: hidden; background: var(--white); text-align: center; }
 .hero-inner { display: flex; flex-direction: column; align-items: center; }
