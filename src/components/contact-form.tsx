@@ -78,7 +78,7 @@ export function ContactForm({ dict, lang, defaultInterest }: {
   if (status === "success") {
     return (
       <div className="contact-form contact-success" role="status" aria-live="polite">
-        <h3 className="section-title">{dict.successTitle}</h3>
+        <h3>{dict.successTitle}</h3>
         <p>{dict.successText}</p>
       </div>
     );
