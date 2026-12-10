@@ -9,7 +9,8 @@ export type BuyerAudience = Exclude<Audience, "other">;
 
 export type PostHogOnlyEvent =
   | { name: "buyer_card_click"; props: { audience: BuyerAudience; target: SitePath } }
-  | { name: "language_switch"; props: { from: Locale; to: Locale } };
+  | { name: "language_switch"; props: { from: Locale; to: Locale } }
+  | { name: "assistant_question"; props: { audience: BuyerAudience; question_id: string } };
 
 // Locale-neutral, so the same card groups together on EN and ES.
 const BUYER_TARGET = { team: "/teams", league: "/leagues" } as const satisfies Record<BuyerAudience, SitePath>;
@@ -22,6 +23,11 @@ export function buyerCardClick(audience: BuyerAudience): PostHogOnlyEvent {
 /** A click on the EN/ES switch: `from` is the page's language, `to` the one it links to. */
 export function languageSwitch(from: Locale, to: Locale): PostHogOnlyEvent {
   return { name: "language_switch", props: { from, to } };
+}
+
+/** A tap on a suggested question in the Ask Onzio chat. `questionId` is the script's id, the same on EN and ES. */
+export function assistantQuestion(audience: BuyerAudience, questionId: string): PostHogOnlyEvent {
+  return { name: "assistant_question", props: { audience, question_id: questionId } };
 }
 
 /** The event's own props plus the page's page_type and lang. */

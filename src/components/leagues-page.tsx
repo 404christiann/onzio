@@ -1,8 +1,10 @@
+import { AssistantSection } from "@/components/assistant/assistant-section";
 import { BookCallButton } from "@/components/booking/book-call-button";
 import { ContactSection } from "@/components/contact-section";
 import { LeagueSection } from "@/components/leagues/league-section";
 import { SitePage } from "@/components/site-page";
 import { getDictionary, type Locale } from "@/i18n";
+import { getAssistantDictionary } from "@/i18n/assistant";
 import styles from "./leagues-page.module.css";
 
 /**
@@ -34,6 +36,7 @@ export function LeaguesPage({ locale }: { locale: Locale }) {
         slotPlaceholder={placeholder}
         orientation="landscape"
       />
+      <AssistantSection dict={getAssistantDictionary(locale)} locked="league" />
       <LeagueSection
         id="league-hub"
         tone="muted"

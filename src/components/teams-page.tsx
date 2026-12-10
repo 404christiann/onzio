@@ -1,16 +1,19 @@
+import { AssistantSection } from "@/components/assistant/assistant-section";
 import { BookCallButton } from "@/components/booking/book-call-button";
 import { ContactSection } from "@/components/contact-section";
 import { SitePage } from "@/components/site-page";
 import { AdminTour } from "@/components/stageshow/admin-tour";
 import { HeroClip } from "@/components/teams/hero-clip";
 import { getDictionary, localePath, type Locale } from "@/i18n";
+import { getAssistantDictionary } from "@/i18n/assistant";
 import { ROSE_CITY_SITE_URL } from "@/lib/site-url";
 import { viewContentAttributes } from "@/lib/tracking/view-content";
 import styles from "./teams-page.module.css";
 
 /**
- * /teams and /es/teams, four sections: the hero with Rose City FC's site
- * playing on a phone, what the website includes (its first 40% in view is the
+ * /teams and /es/teams, five sections: the hero with Rose City FC's site
+ * playing on a phone, the Ask Onzio chat with the team questions, what the
+ * website includes (its first 40% in view is the
  * page's ViewContent, "teams_features"), the admin tour, and the close (the
  * call, then the form with "team-portal" preselected). Copy comes from
  * dictionary.teams; the tour's mock admin stays in English on every locale.
@@ -39,6 +42,8 @@ export function TeamsPage({ locale }: { locale: Locale }) {
           </div>
         </div>
       </section>
+
+      <AssistantSection dict={getAssistantDictionary(locale)} locked="team" />
 
       <section className="section" id="features" aria-labelledby="features-title" {...viewContentAttributes("teams_features")}>
         <div className="shell">
