@@ -20,10 +20,11 @@
 .dots { display: inline-flex; gap: 6px; }
 .dots i { display: block; width: 9px; height: 9px; border-radius: 50%; background: hsl(var(--muted-foreground) / 0.3); }
 .address { flex: 1; max-width: 220px; height: 18px; border-radius: 9px; background: hsl(var(--background)); }
-.shot { display: block; width: 100%; height: auto; }
+/* The ratios hold each frame's shape if its image fails to load. */
+.shot { display: block; width: 100%; height: auto; aspect-ratio: 1280 / 715; }
 
 .phone { grid-area: 1 / 1; align-self: end; justify-self: end; width: var(--phone-w); overflow: hidden; border: 5px solid hsl(var(--foreground)); border-radius: 28px; background: hsl(var(--foreground)); box-shadow: 0 24px 60px hsl(var(--foreground) / 0.22); transform: translateY(14%); }
-.phoneImage { display: block; width: 100%; height: auto; border-radius: 22px; }
+.phoneImage { display: block; width: 100%; height: auto; aspect-ratio: 780 / 1690; border-radius: 22px; }
 
 /* ---------- What the website includes: rows, two columns on a computer ---------- */
 
