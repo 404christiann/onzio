@@ -8,8 +8,6 @@
 .cta { margin-top: 32px; }
 .note, .proof { margin: 16px 0 0; color: var(--muted); font-size: var(--text-sm); line-height: 20px; }
 .proof { margin-top: 8px; }
-/* The inline link gets a 44px-tall hit area without changing the line. */
-.proof a { margin-block: -12px; padding-block: 12px; color: hsl(var(--primary)); text-decoration: underline; text-underline-offset: 3px; transition: color var(--site-hover) ease; }
 
 /* The two paths. The link's hit area covers its whole card. */
 .paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; width: min(720px, 100%); margin-top: 48px; text-align: left; }
@@ -18,11 +16,11 @@
 .path p { margin: 4px 0 0; color: var(--ink-soft); font-size: var(--text-body); line-height: var(--leading-body); text-wrap: pretty; }
 .pathLink { display: inline-flex; align-items: center; min-height: 44px; margin-top: auto; padding-top: 8px; color: hsl(var(--primary)); font-size: var(--text-body); font-weight: 500; transition: color var(--site-hover) ease; }
 .pathLink::after { position: absolute; inset: 0; border-radius: inherit; content: ""; }
-.proof a:active, .path:active .pathLink { color: hsl(var(--primary-hover)); }
+.path:active .pathLink { color: hsl(var(--primary-hover)); }
 .path:active { border-color: hsl(var(--primary) / 0.5); }
 
 @media (hover: hover) and (pointer: fine) {
-  .proof a:hover, .path:hover .pathLink { color: hsl(var(--primary-hover)); }
+  .path:hover .pathLink { color: hsl(var(--primary-hover)); }
   .path:hover { border-color: hsl(var(--primary) / 0.5); }
 }
 

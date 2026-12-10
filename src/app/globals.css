@@ -82,7 +82,10 @@ svg { flex: none; }
 .section-title { margin: 0; font-size: var(--text-section); font-weight: 600; line-height: 1.15; letter-spacing: var(--tracking-title); text-wrap: balance; }
 .section-copy { max-width: var(--measure); margin: 16px 0 0; color: var(--ink-soft); font-size: var(--text-body); line-height: var(--leading-body); text-wrap: pretty; }
 .section-center .section-copy { margin-inline: auto; }
-.section-copy + .button { margin-top: 32px; }
+.section-title + .button, .section-copy + .button { margin-top: 32px; }
+/* A link inside a sentence, with a 44px-tall hit area that does not change the line. */
+.inline-link { margin-block: -12px; padding-block: 12px; color: hsl(var(--primary)); text-decoration: underline; text-underline-offset: 3px; transition: color var(--site-hover) ease; }
+.inline-link:active { color: hsl(var(--primary-hover)); }
 
 .contact-form { position: relative; min-width: 0; margin-top: 30px; padding: 0; color: var(--ink); text-align: left; }
 /* Fields: the admin's input (form-styles.ts): 44px, rounded-xl, a quiet border
@@ -203,5 +206,6 @@ svg { flex: none; }
   .nav-actions .lang-switch:hover { opacity: 1; }
   .footer-links a:hover { color: var(--ink); }
   .button-primary:hover { background: hsl(var(--primary) / 0.9); }
+  .inline-link:hover { color: hsl(var(--primary-hover)); }
   .button-secondary:hover { background: hsl(var(--accent)); }
 }

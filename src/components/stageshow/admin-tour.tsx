@@ -1,17 +1,15 @@
 "use client";
 
-// One persistent stage, four chapters. The stage never remounts: a chapter
-// change resets the scene's state and the screens cross-fade. State changes
-// only at beats; every tween is a CSS transition on transform or opacity.
-// Autoplay starts once the stage is mostly in view and pauses while the
-// pointer is over it, while anything in it has focus, off screen and in a
-// hidden tab. A chapter tab plays that chapter even while paused, then holds.
-// With reduced motion there is no autoplay: each tab shows its chapter's still.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+// One stage, one scene: staff add a match in the admin and it appears on the
+// team's site. State changes only at beats; every tween is a CSS transition on
+// transform or opacity. The tour loops for as long as it is on screen, and
+// waits while it is off screen or in a hidden tab. One button pauses and
+// resumes it. With reduced motion nothing plays: the stage shows the result as
+// a still.
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Phone } from "@/stageshow/kit/phone";
-import { AdminIcon } from "./admin-icons";
 import { AdminWindow, SiteScreen, type Layout } from "./admin-screens";
-import { beatsFor, CHAPTERS, initialState, posterState, stateAt, type TourState } from "./tour-script";
+import { BEATS, INITIAL, POSTER, stateAt, type TourState } from "./tour-script";
 // The stage's base rules (.ss-stage: its position, top-left scale origin and type baseline).
 import "@/stageshow/kit/stage.css";
 import "./onzio-look.css";
@@ -22,30 +20,26 @@ const SIZE: Record<Layout, { w: number; h: number; phone: number }> = {
   compact: { w: 380, h: 720, phone: 300 },
 };
 const COMPACT = "(max-width: 680px)";
-const REST: Record<Layout, { x: number; y: number }> = { wide: { x: 640, y: 560 }, compact: { x: 300, y: 640 } };
+// Where the cursor waits between loops: empty surface in the page header, beside its first press (Add match).
+const REST: Record<Layout, { x: number; y: number }> = { wide: { x: 496, y: 176 }, compact: { x: 304, y: 228 } };
 
 type Cursor = { x: number; y: number; duration: number; presses: number };
 
-/**
- * `stageLabel` may contain `{chapter}`, replaced by the current chapter's label (mock UI, stays English).
- * `onlyChapter` (an index into CHAPTERS) locks the tour to that chapter: it loops on it and shows no chapter tabs.
- */
-export function AdminTour({ labels, onlyChapter }: { labels: { stageLabel: string; chaptersLabel: string }; onlyChapter?: number }) {
+export function AdminTour({ labels }: { labels: { stageLabel: string; play: string; pause: string } }) {
   const fitRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useState<Layout>("wide");
   const [scale, setScale] = useState(0);
   const [ready, setReady] = useState(false);
   const [still, setStill] = useState(false);
-  const [s, setS] = useState<TourState>(() => initialState(onlyChapter ?? 0));
+  const [s, setS] = useState<TourState>(INITIAL);
   const [cursor, setCursor] = useState<Cursor>({ ...REST.wide, duration: 0, presses: 0 });
-  const [running, setRunning] = useState(false);
-  const [cycle, setCycle] = useState(0);
+  const [paused, setPaused] = useState(false);
   const [seeking, setSeeking] = useState(false);
 
   // Playback lives in refs so timers never read a stale render.
-  const flags = useRef({ started: false, inView: false, hover: false, focus: false, hidden: false, manual: false, still: false });
-  const clock = useRef({ chapter: onlyChapter ?? 0, elapsed: 0, startedAt: 0, timers: [] as number[] });
+  const env = useRef({ paused: false, inView: false, hidden: false, still: false });
+  const clock = useRef({ elapsed: 0, startedAt: 0, timers: [] as number[] });
   const layoutRef = useRef<Layout>("wide");
   const scaleRef = useRef(1);
 
@@ -59,66 +53,33 @@ export function AdminTour({ labels, onlyChapter }: { labels: { stageLabel: strin
     return { x: (b.left - a.left) / k + (b.width / k) * fx, y: (b.top - a.top) / k + (b.height / k) * fy };
   }, []);
 
-  const stop = useCallback(() => {
+  /** Starts or stops the beat timers so they match the button and whether anyone can see the stage. */
+  const sync = useCallback(() => {
     const c = clock.current;
-    c.timers.forEach(clearTimeout);
-    if (c.timers.length) c.elapsed += performance.now() - c.startedAt;
-    c.timers = [];
-    setRunning(false);
-  }, []);
-
-  const shouldRun = () => {
-    const f = flags.current;
-    return f.started && f.inView && !f.hidden && !f.still && (f.manual || (!f.hover && !f.focus));
-  };
-
-  const goChapter = useCallback((next: number) => {
-    const c = clock.current;
-    c.timers.forEach(clearTimeout);
-    c.timers = [];
-    c.chapter = next;
-    c.elapsed = 0;
-    setRunning(false);
-    setCycle(n => n + 1);
-    setS(flags.current.still ? posterState(next) : initialState(next));
-    setCursor(cur => ({ ...REST[layoutRef.current], duration: 0, presses: cur.presses }));
-  }, []);
-
-  // `run` and `reconcile` call each other through refs to stay stable.
-  const reconcileRef = useRef<() => void>(() => {});
-  const run = useCallback(() => {
-    const c = clock.current;
-    if (c.timers.length) return;
-    c.startedAt = performance.now();
-    const from = c.elapsed;
-    for (const beat of beatsFor(c.chapter)) {
-      if (beat.at < from) continue;
-      c.timers.push(window.setTimeout(() => {
-        const { action } = beat;
-        if (action.kind === "set") setS(prev => ({ ...prev, ...action.patch }));
-        else if (action.kind === "move") {
-          const to = place(action.target, action.fx ?? 0.5, action.fy ?? 0.5);
-          setCursor(cur => ({ ...cur, ...to, duration: action.duration }));
-        } else if (action.kind === "press") setCursor(cur => ({ ...cur, presses: cur.presses + 1 }));
-        else {
-          c.timers = [];
-          const f = flags.current;
-          if (f.manual && (f.hover || f.focus)) { f.manual = false; setRunning(false); return; }
-          f.manual = false;
-          goChapter(onlyChapter ?? (c.chapter + 1) % CHAPTERS.length);
-          reconcileRef.current();
-        }
-      }, beat.at - from));
+    const e = env.current;
+    const should = !e.paused && e.inView && !e.hidden && !e.still;
+    const busy = c.timers.length > 0;
+    if (!should && busy) {
+      c.timers.forEach(clearTimeout);
+      c.timers = [];
+      c.elapsed += performance.now() - c.startedAt;
     }
-    setRunning(true);
-  }, [goChapter, onlyChapter, place]);
-
-  const reconcile = useCallback(() => {
-    const busy = clock.current.timers.length > 0;
-    if (shouldRun() && !busy) run();
-    else if (!shouldRun() && busy) stop();
-  }, [run, stop]);
-  useEffect(() => { reconcileRef.current = reconcile; }, [reconcile]);
+    if (!should || busy) return;
+    const schedule = () => {
+      c.startedAt = performance.now();
+      for (const { at, action } of BEATS) {
+        if (at < c.elapsed) continue;
+        c.timers.push(window.setTimeout(() => {
+          if (action.kind === "set") setS(prev => ({ ...prev, ...action.patch }));
+          else if (action.kind === "move") setCursor(cur => ({ ...cur, ...place(action.target, action.fx, action.fy), duration: action.duration }));
+          else if (action.kind === "press") setCursor(cur => ({ ...cur, presses: cur.presses + 1 }));
+          // The last frame is the first one again: the loop starts over.
+          else { c.timers = []; c.elapsed = 0; schedule(); }
+        }, at - c.elapsed));
+      }
+    };
+    schedule();
+  }, [place]);
 
   // Layout and scale, measured before paint. The box's height comes from CSS
   // (aspect-ratio per breakpoint), so measuring never moves the page.
@@ -148,33 +109,34 @@ export function AdminTour({ labels, onlyChapter }: { labels: { stageLabel: strin
   useEffect(() => {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const applyMotion = () => {
-      flags.current.still = motion.matches;
+      env.current.still = motion.matches;
       setStill(motion.matches);
-      if (motion.matches) { stop(); setS(posterState(clock.current.chapter)); }
-      else reconcileRef.current();
+      if (motion.matches) {
+        const c = clock.current;
+        c.timers.forEach(clearTimeout);
+        c.timers = [];
+        c.elapsed = 0;
+        setS(POSTER);
+      } else sync();
     };
     applyMotion();
     motion.addEventListener("change", applyMotion);
 
-    const fit = fitRef.current!;
     const observer = new IntersectionObserver(([entry]) => {
-      flags.current.inView = entry.intersectionRatio >= 0.25;
-      if (entry.intersectionRatio >= 0.6) flags.current.started = true;
-      reconcileRef.current();
-    }, { threshold: [0, 0.25, 0.6] });
-    observer.observe(fit);
+      env.current.inView = entry.intersectionRatio >= 0.25;
+      sync();
+    }, { threshold: [0, 0.25] });
+    observer.observe(fitRef.current!);
 
-    // ?tour-test: no autoplay; tests step through beats with window.__tour.seek(chapter, ms).
+    // ?tour-test: no autoplay; tests step through beats with window.__tour.seek(ms).
     if (new URLSearchParams(location.search).has("tour-test")) {
-      flags.current.still = true;
+      env.current.still = true;
       const frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       (window as unknown as { __tour: unknown }).__tour = {
-        chapters: CHAPTERS.map((chapter, index) => ({ id: chapter.id, duration: chapter.duration, beats: beatsFor(index).map(beat => ({ at: beat.at, kind: beat.action.kind, target: beat.action.kind === "move" ? beat.action.target : null })) })),
-        async seek(chapter: number, ms: number) {
-          stop();
+        beats: BEATS.map(({ at, action }) => ({ at, kind: action.kind, target: action.kind === "move" ? action.target : null })),
+        async seek(ms: number) {
           setSeeking(true);
-          clock.current.chapter = chapter;
-          const { state, move } = stateAt(chapter, ms);
+          const { state, move } = stateAt(ms);
           setS(state);
           await frame();
           const to = move ? place(move.target, move.fx, move.fy) : REST[layoutRef.current];
@@ -184,37 +146,26 @@ export function AdminTour({ labels, onlyChapter }: { labels: { stageLabel: strin
       };
     }
 
-    const visibility = () => { flags.current.hidden = document.hidden; reconcileRef.current(); };
+    const visibility = () => { env.current.hidden = document.hidden; sync(); };
     document.addEventListener("visibilitychange", visibility);
-    const timers = clock.current;
+    const { timers } = clock.current;
     return () => {
       motion.removeEventListener("change", applyMotion);
       observer.disconnect();
       document.removeEventListener("visibilitychange", visibility);
-      timers.timers.forEach(clearTimeout);
+      timers.forEach(clearTimeout);
     };
-  }, [place, stop]);
+  }, [place, sync]);
 
-  const select = (index: number) => {
-    flags.current.started = true;
-    if (flags.current.still) { clock.current.chapter = index; setS(posterState(index)); return; }
-    flags.current.manual = true;
-    goChapter(index);
-    reconcileRef.current();
+  const toggle = () => {
+    env.current.paused = !paused;
+    setPaused(!paused);
+    sync();
   };
 
-  const setFlag = (name: "hover" | "focus", value: boolean) => { flags.current[name] = value; reconcile(); };
-
   const size = SIZE[layout];
-  const chapter = CHAPTERS[s.chapter];
   return (
-    <div
-      className="at"
-      onPointerEnter={event => { if (event.pointerType === "mouse") setFlag("hover", true); }}
-      onPointerLeave={event => { if (event.pointerType === "mouse") setFlag("hover", false); }}
-      onFocus={() => setFlag("focus", true)}
-      onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setFlag("focus", false); }}
-    >
+    <div className="at">
       <div className="at-fit onzio-look" ref={fitRef}>
         <div
           ref={stageRef}
@@ -225,28 +176,19 @@ export function AdminTour({ labels, onlyChapter }: { labels: { stageLabel: strin
           data-ready={ready || undefined}
           data-seeking={seeking || undefined}
           role="img"
-          aria-label={labels.stageLabel.replace("{chapter}", chapter.label)}
+          aria-label={labels.stageLabel}
           style={{ width: size.w, height: size.h, transform: `scale(${scale || 1})`, visibility: scale ? "visible" : "hidden" }}
         >
-          <div className="at-admin" lang="en"><AdminWindow s={s} layout={layout} still={still || seeking} /></div>
+          <div className="at-admin" lang="en"><AdminWindow s={s} layout={layout} /></div>
           <div className="at-phone" lang="en">
             <Phone width={size.phone} frame="pro"><SiteScreen s={s} /></Phone>
           </div>
-          <TourCursor cursor={cursor} shown={s.cursorShown && (!still || seeking)} />
+          <TourCursor cursor={cursor} shown={!still || seeking} />
         </div>
       </div>
-
-      {onlyChapter === undefined ? <div className="at-tabs" role="group" aria-label={labels.chaptersLabel}>
-        {CHAPTERS.map((item, index) => (
-          <button key={item.id} type="button" lang="en" className="at-tab" aria-pressed={index === s.chapter} onClick={() => select(index)}>
-            <AdminIcon name={item.icon} size={18} />
-            <span>{item.label}</span>
-            {index === s.chapter && !still ? (
-              <span key={cycle} className="at-progress" data-running={running || undefined} style={{ "--d": `${item.duration}ms` } as CSSProperties} aria-hidden="true" />
-            ) : null}
-          </button>
-        ))}
-      </div> : null}
+      <button type="button" className="button button-secondary at-control" onClick={toggle}>
+        {paused ? labels.play : labels.pause}
+      </button>
     </div>
   );
 }

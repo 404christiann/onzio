@@ -4,6 +4,7 @@ import { alternateLanguages, sitemapEntries } from "../src/i18n/locales.ts";
 import { buildPageMetadata } from "../src/i18n/metadata.ts";
 import { getDictionary } from "../src/i18n/index.ts";
 import { siteUrl } from "../src/lib/site-url.ts";
+import { BEATS, INITIAL, stateAt } from "../src/components/stageshow/tour-script.ts";
 
 const locales = ["en", "es"] as const;
 
@@ -90,33 +91,29 @@ test("the Teams page does not call Onzio a website builder", () => {
 test("the Teams page keeps the plan's section headlines", () => {
   const en = getDictionary("en").teams;
   assert.equal(en.hero.title, "A team website your staff can update in minutes.");
-  assert.equal(en.hero.cta, "Book a 15-minute call");
-  assert.equal(en.teamSite.title, "Your team, your colors, your domain.");
-  assert.equal(en.matchDay.title, "Everything for match day on one page.");
+  assert.equal(en.hero.caption, "Rose City FC · UPSL Premier SoCal North · Pasadena.");
+  assert.equal(en.features.title, "Everything fans look for.");
   assert.equal(en.scorePosting.title, "Final whistle. Score posted.");
-  assert.equal(en.proof.title, "Built for Rose City FC");
-  assert.equal(en.proof.meta, "Rose City FC · UPSL Premier SoCal North · Pasadena");
-  assert.equal(en.proof.siteCta, "See the Rose City site");
-  assert.equal(en.proof.reelCta, "Watch the reel");
-  assert.equal(en.leagues.title, "Run a league? See what Onzio does for leagues.");
-  assert.equal(en.close.contactTitle, "Let's build your team's home.");
+  assert.equal(en.close.title, "Tell us about your team.");
+  assert.equal(`${en.close.leaguesPrompt} ${en.close.leaguesLink}`, "Run a league? See leagues");
 
   const es = getDictionary("es").teams;
   assert.equal(es.hero.title, "La página de tu equipo, actualizada por tu staff en minutos.");
-  assert.equal(es.hero.cta, "Agenda una llamada de 15 minutos");
-  assert.equal(es.teamSite.title, "Tu equipo, tus colores, tu dominio.");
-  assert.equal(es.matchDay.title, "Todo lo del día de partido en una página.");
+  assert.equal(es.features.title, "Todo lo que buscan los aficionados.");
   assert.equal(es.scorePosting.title, "Silbatazo final. Marcador publicado.");
-  assert.equal(es.proof.title, "Hecho para Rose City FC");
-  assert.equal(es.leagues.title, "¿Diriges una liga? Mira lo que Onzio hace por las ligas.");
-  assert.equal(es.close.contactTitle, "Construyamos el hogar de tu equipo.");
+  assert.equal(es.close.title, "Cuéntanos de tu equipo.");
+  assert.equal(`${es.close.leaguesPrompt} ${es.close.leaguesLink}`, "¿Diriges una liga? Ver ligas");
 });
 
-test("every Teams feature list has the same keys in both locales, in the same order", () => {
-  const en = getDictionary("en").teams;
-  const es = getDictionary("es").teams;
-  assert.deepEqual(es.teamSite.items.map((item) => item.key), en.teamSite.items.map((item) => item.key));
-  assert.deepEqual(es.matchDay.items.map((item) => item.key), en.matchDay.items.map((item) => item.key));
-  assert.equal(es.scorePosting.steps.length, en.scorePosting.steps.length);
-  assert.deepEqual(en.teamSite.items.map((item) => item.key), ["homepage", "roster", "schedule", "tickets", "shop", "news", "sponsors"]);
+test("the Teams page lists the same six website rows in both locales", () => {
+  const en = getDictionary("en").teams.features.items;
+  const es = getDictionary("es").teams.features.items;
+  assert.deepEqual(en.map((item) => item.title), ["Homepage", "Roster", "Schedule and results", "Match day", "News", "Shop and sponsors"]);
+  assert.equal(es.length, en.length);
+});
+
+test("the admin tour loops: its last frame is its first, and it runs 10 to 16 seconds", () => {
+  const duration = BEATS[BEATS.length - 1].at;
+  assert.deepEqual(stateAt(duration).state, INITIAL);
+  assert.ok(duration >= 10_000 && duration <= 16_000, `${duration} ms`);
 });

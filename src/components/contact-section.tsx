@@ -7,12 +7,16 @@ import type { ContactInterest } from "@/lib/contact";
  * so the header's "Book a call" fallback and the footer's Contact link land on
  * it from any page. The form's own copy comes from the dictionary.
  */
-export function ContactSection({ locale, title, intro, defaultInterest }: {
+export function ContactSection({ locale, title, intro, action, defaultInterest, children }: {
   locale: Locale;
   title: string;
-  intro: string;
+  intro?: string;
+  /** Shown under the heading, above the form: the page's Book a call button. */
+  action?: React.ReactNode;
   /** The form's pre-checked interest, e.g. "league-portal" on the Leagues page. */
   defaultInterest?: ContactInterest;
+  /** Shown under the form. */
+  children?: React.ReactNode;
 }) {
   const dict = getDictionary(locale);
 
@@ -21,9 +25,11 @@ export function ContactSection({ locale, title, intro, defaultInterest }: {
       <div className="shell section-narrow">
         <div className="section-center">
           <h2 className="section-title" id="contact-title">{title}</h2>
-          <p className="section-copy">{intro}</p>
+          {intro ? <p className="section-copy">{intro}</p> : null}
+          {action}
         </div>
         <ContactForm dict={dict.contact.form} lang={locale} defaultInterest={defaultInterest} />
+        {children}
       </div>
     </section>
   );
