@@ -213,6 +213,6 @@
 /* Reduced motion: no movement, the stills cross-fade. */
 .at-stage[data-still] *, .at-stage[data-still] *::before, .at-stage[data-still] *::after { animation: none !important; transition-property: opacity !important; transition-delay: 0s !important; }
 
-/* ---------- The one control: Pause, Play, then Replay ---------- */
+/* ---------- The one control: Pause and Play ---------- */
 .at-control { display: flex; min-width: 128px; min-height: 44px; margin: 16px auto 0; }
 @media (prefers-reduced-motion: reduce) { .at-control { display: none; } }

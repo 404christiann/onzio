@@ -4,6 +4,7 @@ import { alternateLanguages, sitemapEntries } from "../src/i18n/locales.ts";
 import { buildPageMetadata } from "../src/i18n/metadata.ts";
 import { getDictionary } from "../src/i18n/index.ts";
 import { siteUrl } from "../src/lib/site-url.ts";
+import { BEATS, INITIAL, stateAt } from "../src/components/stageshow/tour-script.ts";
 
 const locales = ["en", "es"] as const;
 
@@ -109,4 +110,10 @@ test("the Teams page lists the same six website rows in both locales", () => {
   const es = getDictionary("es").teams.features.items;
   assert.deepEqual(en.map((item) => item.title), ["Homepage", "Roster", "Schedule and results", "Match day", "News", "Shop and sponsors"]);
   assert.equal(es.length, en.length);
+});
+
+test("the admin tour loops: its last frame is its first, and it runs 10 to 16 seconds", () => {
+  const duration = BEATS[BEATS.length - 1].at;
+  assert.deepEqual(stateAt(duration).state, INITIAL);
+  assert.ok(duration >= 10_000 && duration <= 16_000, `${duration} ms`);
 });

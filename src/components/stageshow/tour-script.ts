@@ -1,15 +1,17 @@
 // The admin tour's scene and beats: staff add a match and it appears on the
-// team's site. Pacing follows the Rose City editor ad (r8): taps about a second
-// apart, 83 ms a character, a half-second pause between a click and the first
-// keystroke, a 900 ms glide for long cursor moves. The admin's own timings
-// drive its UI: Saving holds at least 400 ms.
+// team's site. The result holds for two seconds, then the new match leaves the
+// admin and the site in one motion and the loop starts again from the frame it
+// opened on. The form empties while its dialog is closed. Pacing follows the
+// Rose City editor ad (r8): taps about a second apart, 83 ms a character, a
+// half-second pause between a click and the first keystroke, a 900 ms glide for
+// long cursor moves. The admin's own timings drive its UI: Saving holds at
+// least 400 ms.
 
 export type Save = "clean" | "dirty" | "saving" | "saved";
 
 export type TourState = {
   /** On a phone only one device shows: the admin while staff work, the site for the result. */
   view: "admin" | "site";
-  cursorShown: boolean;
   dialog: boolean;
   popover: boolean;
   focus: string | null;
@@ -25,7 +27,6 @@ export const TYPED = { opponent: "Example United", venue: "Championship Stadium"
 
 export const INITIAL: TourState = {
   view: "admin",
-  cursorShown: false,
   dialog: false,
   popover: false,
   focus: null,
@@ -36,7 +37,7 @@ export const INITIAL: TourState = {
   live: false,
 };
 
-/** The frame most people see: reduced motion, a screenshot, the tour after it has played. The result, on screen. */
+/** The frame most people see: reduced motion, a screenshot. The result, on screen. */
 export const POSTER: TourState = { ...INITIAL, ...TYPED, save: "saved", live: true, view: "site" };
 
 export type Action =
@@ -65,20 +66,23 @@ class Script {
   end(at: number) { this.beats.push({ at, action: { kind: "end" } }); return this.beats.sort((a, b) => a.at - b.at); }
 }
 
+const EMPTY_FORM = { date: "", opponent: "", venue: "", save: "clean" } as const;
+
+// Presses aim inside the target but off its words, so the label stays readable under the cursor.
 export const BEATS: Beat[] = new Script()
-  .set(0, { cursorShown: true })
-  .move(500, "add-match", 900).press(1400, { dialog: true })
+  .move(500, "add-match", 900, 0.9, 0.62).press(1400, { dialog: true })
   .move(1900, "field-date", 700, 0.7).press(2600, { popover: true, focus: "date" })
-  .move(3000, "day-10", 500).press(3500, { popover: false, date: TYPED.date, focus: null, save: "dirty" })
+  .move(3000, "day-10", 500, 0.72, 0.72).press(3500, { popover: false, date: TYPED.date, focus: null, save: "dirty" })
   .move(3900, "field-opponent", 600, 0.8).press(4500, { focus: "opponent" })
   .type(5000, "opponent", TYPED.opponent)
   .move(6400, "field-venue", 500, 0.8).press(6900, { focus: "venue" })
   .type(7400, "venue", TYPED.venue)
-  .move(9300, "match-save", 600).press(9900, { save: "saving", focus: null })
+  .move(9300, "match-save", 600, 0.9, 0.62).press(9900, { save: "saving", focus: null })
   .set(10400, { save: "saved" }).set(11000, { dialog: false, live: true, view: "site" })
   .move(11200, "rest", 900)
-  .set(12800, { cursorShown: false })
-  .end(13500);
+  .set(11400, EMPTY_FORM)
+  .set(13500, { live: false, view: "admin" })
+  .end(14000);
 
 /** The scene at `ms` into the tour, with the last cursor move, for tests that step through every beat. */
 export function stateAt(ms: number) {

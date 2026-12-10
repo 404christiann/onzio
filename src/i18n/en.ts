@@ -40,7 +40,6 @@ export const en: Dictionary = {
     stageLabel: "Illustration: Rose City FC's Onzio admin next to its public website. Add a match. Names and numbers are made up.",
     play: "Play",
     pause: "Pause",
-    replay: "Replay",
   },
   notFound: {
     title: "Page not found",

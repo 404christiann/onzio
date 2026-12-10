@@ -43,12 +43,11 @@ export type Dictionary = {
     title: string;
     copy: string;
   };
-  /** The admin tour on the Teams page: the stage's description and its one button. */
+  /** The admin tour on the Teams page: the stage's description and its button's two labels. */
   adminTour: {
     stageLabel: string;
     play: string;
     pause: string;
-    replay: string;
   };
   notFound: {
     title: string;

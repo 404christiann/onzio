@@ -46,7 +46,6 @@ export const es: Dictionary = {
     stageLabel: "Ilustración: el panel de administración de Onzio de Rose City FC junto a su sitio web público. Agregar un partido. Los nombres y las cifras son inventados.",
     play: "Reproducir",
     pause: "Pausar",
-    replay: "Repetir",
   },
   notFound: {
     title: "Página no encontrada",
