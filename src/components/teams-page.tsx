@@ -1,8 +1,8 @@
-import Image from "next/image";
 import { BookCallButton } from "@/components/booking/book-call-button";
 import { ContactSection } from "@/components/contact-section";
 import { SitePage } from "@/components/site-page";
 import { AdminTour } from "@/components/stageshow/admin-tour";
+import { TeamsHeroPrototype } from "@/components/teams-hero-prototype";
 import { getDictionary, localePath, type Locale } from "@/i18n";
 import { ROSE_CITY_SITE_URL } from "@/lib/site-url";
 import { viewContentAttributes } from "@/lib/tracking/view-content";
@@ -22,52 +22,18 @@ export function TeamsPage({ locale }: { locale: Locale }) {
 
   return (
     <SitePage locale={locale} path="/teams" contactHref="#contact">
-      <section className="section" aria-labelledby="teams-hero-title">
-        <div className={`shell ${styles.hero}`}>
-          <div className={styles.heroCopy}>
-            <h1 className={styles.heroTitle} id="teams-hero-title">{copy.hero.title}</h1>
-            <p className="section-copy">{copy.hero.copy}</p>
-            {bookCall}
-            <p className={styles.small}>{copy.hero.note}</p>
-          </div>
-
-          <figure className={styles.figure}>
-            <div className={styles.visual}>
-              <div className={styles.browser}>
-                <div className={styles.chrome} aria-hidden="true">
-                  <span className={styles.dots}><i /><i /><i /></span>
-                  <span className={styles.address} />
-                </div>
-                <Image
-                  className={styles.shot}
-                  src="/images/rose-city/home-desktop-top.webp"
-                  alt={copy.hero.desktopAlt}
-                  width={1280}
-                  height={715}
-                  sizes="(max-width: 820px) 92vw, 560px"
-                  loading="eager"
-                  fetchPriority="high"
-                />
-              </div>
-              <div className={styles.phone}>
-                <Image
-                  className={styles.phoneImage}
-                  src="/images/teams/hero-phone.webp"
-                  alt={copy.hero.phoneAlt}
-                  width={780}
-                  height={1690}
-                  sizes="(max-width: 820px) 30vw, 160px"
-                  loading="eager"
-                />
-              </div>
-            </div>
-            <figcaption className={styles.small}>
-              {copy.hero.caption}{" "}
-              <a className="inline-link" href={ROSE_CITY_SITE_URL} target="_blank" rel="noopener noreferrer">{dict.hero.proof.link}<span className="sr-only"> {dict.footer.opensInNewTab}</span></a>
-            </figcaption>
-          </figure>
-        </div>
-      </section>
+      <TeamsHeroPrototype
+        title={copy.hero.title}
+        copy={copy.hero.copy}
+        note={copy.hero.note}
+        desktopAlt={copy.hero.desktopAlt}
+        phoneAlt={copy.hero.phoneAlt}
+        action={bookCall}
+        caption={<>
+          {copy.hero.caption}{" "}
+          <a className="inline-link" href={ROSE_CITY_SITE_URL} target="_blank" rel="noopener noreferrer">{dict.hero.proof.link}<span className="sr-only"> {dict.footer.opensInNewTab}</span></a>
+        </>}
+      />
 
       <section className="section" id="features" aria-labelledby="features-title" {...viewContentAttributes("teams_features")}>
         <div className="shell">
