@@ -15,22 +15,22 @@ function leaves(value: unknown, path = ""): Array<[string, string]> {
   throw new Error(`Unexpected ${typeof value} at ${path}`);
 }
 
-test("each assistant script has four questions in EN and ES, with the same ids in the same order", () => {
+test("the Teams script has five requests and the Leagues script four, with the same ids in the same order in EN and ES", () => {
+  const counts = { team: 5, league: 4 } as const;
   for (const audience of audiences) {
     const en = getAssistantDictionary("en").scripts[audience].questions;
     const es = getAssistantDictionary("es").scripts[audience].questions;
-    assert.equal(en.length, 4);
-    assert.equal(es.length, 4);
+    assert.equal(en.length, counts[audience]);
     assert.deepEqual(es.map((q) => q.id), en.map((q) => q.id));
-    assert.deepEqual(es.map((q) => q.card.kind), en.map((q) => q.card.kind));
-    assert.equal(new Set(en.map((q) => q.id)).size, 4);
+    assert.deepEqual(es.map((q) => q.card.rows.length), en.map((q) => q.card.rows.length));
+    assert.equal(new Set(en.map((q) => q.id)).size, en.length);
   }
 });
 
-test("the plan's cards answer the plan's questions", () => {
+test("the scripts cover what Christian asked for", () => {
   const en = getAssistantDictionary("en");
-  assert.deepEqual(en.scripts.team.questions.map((q) => q.card.kind), ["match", "result", "checklist", "registration"]);
-  assert.deepEqual(en.scripts.league.questions.map((q) => q.card.kind), ["standings", "bracket", "playerId", "balances"]);
+  assert.deepEqual(en.scripts.team.questions.map((q) => q.id), ["team_roster", "team_schedule", "team_registration", "team_tryouts", "team_waivers"]);
+  assert.deepEqual(en.scripts.league.questions.map((q) => q.id), ["league_tournament_setup", "league_tournament_result", "league_schedule", "league_standings"]);
   assert.equal(en.heading, "Ask Onzio anything about your season.");
   assert.equal(getAssistantDictionary("es").heading, "Pregúntale a Onzio lo que sea sobre tu temporada.");
   assert.deepEqual(getAssistantDictionary("es").audiences, { team: "Equipos", league: "Ligas" });
@@ -41,6 +41,7 @@ test("Spanish is its own copy, not the English", () => {
   const es = getAssistantDictionary("es");
   for (const audience of audiences) {
     en.scripts[audience].questions.forEach((q, index) => {
+      assert.notEqual(es.scripts[audience].questions[index].chip, q.chip);
       assert.notEqual(es.scripts[audience].questions[index].question, q.question);
       assert.notEqual(es.scripts[audience].questions[index].answer, q.answer);
     });

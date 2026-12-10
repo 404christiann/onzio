@@ -2,83 +2,117 @@ import type { AssistantDictionary, AssistantTeam } from "./types.ts";
 
 // The Teams script uses Rose City FC, its crest and its real fixtures as example data. The people in it are made up.
 const roseCity: AssistantTeam = { name: "Rose City FC", mark: "RC", color: "#111111", logo: "/images/rose-city/crest.webp" };
-const tft: AssistantTeam = { name: "TFT FC", mark: "TF", color: "#3F3F46" };
-const aysd: AssistantTeam = { name: "AYSD D1", mark: "AY", color: "#2563A8" };
 
-// The Leagues script uses the made-up league from the League Sites reel, with its eight crests (public/images/assistant/crests, see CREDITS.md there).
+// The Leagues script uses the made-up league from the League Sites reel, with its crests (public/images/assistant/crests, see CREDITS.md there).
 const crest = (slug: string) => `/images/assistant/crests/${slug}.svg`;
 const rangers: AssistantTeam = { name: "Eastside Rangers", mark: "ER", color: "#1B3A8C", logo: crest("eastside-rangers") };
 const united: AssistantTeam = { name: "Valley United", mark: "VU", color: "#7A1F2B", logo: crest("valley-united") };
 const halcones: AssistantTeam = { name: "Halcones FC", mark: "H", color: "#111827", logo: crest("halcones-fc") };
-const norte: AssistantTeam = { name: "Deportivo Norte", mark: "DN", color: "#0E6E5C", logo: crest("deportivo-norte") };
-const sur: AssistantTeam = { name: "Atlético Sur", mark: "AS", color: "#C2410C", logo: crest("atletico-sur") };
-const lakeview: AssistantTeam = { name: "Lakeview SC", mark: "L", color: "#2563A8", logo: crest("lakeview-sc") };
-const northgate: AssistantTeam = { name: "Northgate City", mark: "NC", color: "#3F3F46", logo: crest("northgate-city") };
-const pinos: AssistantTeam = { name: "Unión Pinos", mark: "UP", color: "#166534", logo: crest("union-pinos") };
+
+const SUB = "Review, then apply to your public site.";
+const APPLY = "Apply";
+const APPLIED = "Applied";
 
 export const assistantEn: AssistantDictionary = {
   heading: "Ask Onzio anything about your season.",
   title: "Onzio Assistant",
-  switchLabel: "Show questions for",
+  switchLabel: "Show examples for",
   audiences: { team: "Teams", league: "Leagues" },
-  chipsLabel: "Questions to try",
+  chipsLabel: "Things to try",
   startOver: "Start over",
-  greeting: "What do you want to know?",
-  placeholder: "Ask Onzio…",
+  greeting: "What changed this week?",
+  placeholder: "Tell Onzio what changed…",
   thinking: "Thinking",
+  cancel: "Cancel",
   scripts: {
     team: {
       name: "Rose City FC",
       questions: [
         {
-          id: "team_next_game",
-          asker: "Parent",
-          question: "What time is Saturday's game and where?",
-          steps: [{ doing: "Checking the schedule", done: "Checked the schedule" }, { doing: "Finding the field", done: "Found the field" }],
-          answer: "Saturday's game kicks off at 5:30 PM at Championship Stadium in Irvine.",
-          card: { kind: "match", label: "Next game", home: roseCity, away: tft, versus: "vs", when: "Saturday, March 13, 5:30 PM", field: "Championship Stadium, Irvine, CA", mapLink: "Open in Maps" },
-        },
-        {
-          id: "team_last_result",
-          asker: "Player",
-          question: "Did we win last night?",
-          steps: [{ doing: "Reading last night's result", done: "Read last night's result" }, { doing: "Finding the scorers", done: "Found the scorers" }],
-          answer: "Yes. Rose City beat AYSD D1 5-3.",
-          card: { kind: "result", label: "Final", home: roseCity, away: aysd, score: [5, 3], scorers: ["M. Ortega 12', 58'", "A. Reyes 31'", "L. Vargas 66', 84'"], recapLink: "Read the recap" },
-        },
-        {
-          id: "team_waivers",
-          asker: "Coach",
-          question: "Who hasn't signed their waiver yet?",
-          steps: [{ doing: "Checking 18 waivers", done: "Checked 18 waivers" }, { doing: "Finding who is missing", done: "3 players are missing" }],
-          answer: "Three players still need a signed waiver.",
+          id: "team_roster",
+          chip: "Update the roster",
+          question: "Add Mateo Ríos, number 14, midfielder. Move Leo Vargas to the reserves.",
+          steps: [{ doing: "Checking number 14", done: "Number 14 is free" }, { doing: "Updating the roster page", done: "Roster page ready" }],
+          answer: "Here's the update: Mateo Ríos joins as number 14, and Leo Vargas moves to the reserves.",
           card: {
-            kind: "checklist",
-            title: "Waivers",
-            summary: "15 of 18 signed",
-            people: [
-              { name: "J. Castillo", status: "Not opened" },
-              { name: "M. Nguyen", status: "Opened, not signed" },
-              { name: "T. Brooks", status: "Sent yesterday" },
+            title: "2 changes ready",
+            sub: SUB,
+            rows: [
+              { icon: "users", title: "Mateo Ríos", detail: "Midfielder", before: "New", after: "#14" },
+              { icon: "users", title: "Leo Vargas", detail: "Forward", before: "First team", after: "Reserves" },
             ],
-            action: "Send reminder",
-            actionDone: "Reminder sent",
+            apply: APPLY,
+            applied: APPLIED,
+          },
+        },
+        {
+          id: "team_schedule",
+          chip: "Move a game",
+          question: "Move Saturday's game against TFT FC to 7:00 PM.",
+          steps: [{ doing: "Checking Championship Stadium", done: "The stadium is free at 7:00 PM" }, { doing: "Updating the schedule", done: "Schedule ready" }],
+          answer: "Here's the update: Saturday's game against TFT FC moves to 7:00 PM.",
+          card: {
+            title: "2 changes ready",
+            sub: SUB,
+            rows: [
+              { team: roseCity, title: "Schedule", detail: "vs TFT FC, Saturday", before: "5:30 PM", after: "7:00 PM" },
+              { icon: "website", title: "Homepage", detail: "Next home match", before: "5:30 PM", after: "7:00 PM" },
+            ],
+            apply: APPLY,
+            applied: APPLIED,
           },
         },
         {
           id: "team_registration",
-          asker: "Parent",
-          question: "Can my son still sign up for spring?",
-          steps: [{ doing: "Checking spring registration", done: "Spring registration is open" }, { doing: "Reading the deadline", done: "It closes March 1" }],
-          answer: "Yes. Spring registration is open until March 1.",
+          chip: "Open registration",
+          question: "Open spring registration until March 1.",
+          steps: [{ doing: "Building the spring form", done: "Spring form ready" }, { doing: "Adding a Register button", done: "Register button ready" }],
+          answer: "Here's the update: spring registration opens today and closes March 1.",
           card: {
-            kind: "registration",
-            title: "Spring season registration",
+            title: "3 changes ready",
+            sub: SUB,
             rows: [
-              { label: "Deadline", value: "March 1" },
-              { label: "Price", value: "Set by your team" },
+              { icon: "form", title: "Registration", detail: "Spring season", before: "Closed", after: "Open" },
+              { icon: "calendar", title: "Deadline", detail: "Spring season", before: "None", after: "March 1" },
+              { icon: "website", title: "Homepage", detail: "Register button", before: "Hidden", after: "Shown" },
             ],
-            action: "Register",
+            apply: APPLY,
+            applied: APPLIED,
+          },
+        },
+        {
+          id: "team_tryouts",
+          chip: "Create a tryout form",
+          question: "Create a sign-up form for the open tryout on April 4.",
+          steps: [{ doing: "Building the tryout form", done: "Tryout form built" }, { doing: "Adding name, age and position", done: "3 fields added" }],
+          answer: "Here's the form: players sign up with their name, age and position.",
+          card: {
+            title: "2 changes ready",
+            sub: SUB,
+            rows: [
+              { icon: "form", title: "Tryout form", detail: "Open tryout, April 4", before: "New", after: "Ready" },
+              { icon: "website", title: "Website", detail: "Tryouts page", before: "Hidden", after: "Shown" },
+            ],
+            apply: APPLY,
+            applied: APPLIED,
+          },
+        },
+        {
+          id: "team_waivers",
+          chip: "Send waivers",
+          question: "Send the 2027 waiver to everyone who hasn't signed.",
+          steps: [{ doing: "Checking 18 waivers", done: "15 of 18 signed" }, { doing: "Finding who is missing", done: "3 players missing" }],
+          answer: "Here's the list: three players still need to sign. Each one gets a reminder.",
+          card: {
+            title: "3 reminders ready",
+            sub: "Review, then send.",
+            rows: [
+              { icon: "waiver", title: "J. Castillo", detail: "Not opened", after: "Remind" },
+              { icon: "waiver", title: "M. Nguyen", detail: "Opened, not signed", after: "Remind" },
+              { icon: "waiver", title: "T. Brooks", detail: "Sent yesterday", after: "Remind" },
+            ],
+            apply: "Send",
+            applied: "Sent",
           },
         },
       ],
@@ -87,65 +121,73 @@ export const assistantEn: AssistantDictionary = {
       name: "Valley Sunday League",
       questions: [
         {
-          id: "league_standings",
-          asker: "Fan",
-          question: "Who's top of the table?",
-          steps: [{ doing: "Reading the standings", done: "Read the standings" }, { doing: "Checking goal difference", done: "Checked goal difference" }],
-          answer: "Halcones FC lead with 13 points. Eastside Rangers are second on goal difference.",
+          id: "league_tournament_setup",
+          chip: "Set up a tournament",
+          question: "Set up a summer tournament: eight teams, two groups, starting July 12.",
+          steps: [{ doing: "Drawing two groups of four", done: "2 groups drawn" }, { doing: "Building the schedule", done: "15 games scheduled" }],
+          answer: "Here's the Summer Cup: two groups of four and 15 games, starting July 12.",
           card: {
-            kind: "standings",
-            title: "Standings",
-            columns: ["P", "GD", "Pts"],
+            title: "Summer Cup ready",
+            sub: "Review, then publish to your public site.",
             rows: [
-              { team: halcones, played: 6, goalDifference: "+7", points: 13 },
-              { team: rangers, played: 6, goalDifference: "+5", points: 12 },
-              { team: united, played: 6, goalDifference: "+4", points: 12 },
-              { team: norte, played: 6, goalDifference: "+1", points: 10 },
-              { team: sur, played: 6, goalDifference: "0", points: 8 },
+              { icon: "cup", title: "Summer Cup", detail: "8 teams, 2 groups", before: "New", after: "Ready" },
+              { icon: "calendar", title: "Schedule", detail: "July 12 to August 2", after: "15 games" },
+              { icon: "website", title: "Website", detail: "Tournament page", before: "Hidden", after: "Shown" },
             ],
+            apply: "Publish",
+            applied: "Published",
           },
         },
         {
-          id: "league_liguilla",
-          asker: "Coach",
-          question: "When does the liguilla start?",
-          steps: [{ doing: "Finding the liguilla announcement", done: "Found the announcement" }, { doing: "Reading the bracket", done: "Read the bracket" }],
-          answer: "The liguilla starts Sunday, May 3. All eight teams qualify.",
+          id: "league_tournament_result",
+          chip: "Enter a cup result",
+          question: "Summer Cup: Halcones beat Pinos 2-1.",
+          steps: [{ doing: "Recalculating Group A", done: "Group A recalculated" }, { doing: "Updating the tournament page", done: "Tournament page ready" }],
+          answer: "Here's the update: Halcones FC go top of Group A.",
           card: {
-            kind: "bracket",
-            title: "Liguilla: quarterfinals",
-            when: "Sunday, May 3",
-            ties: [
-              { home: halcones, homeSeed: 1, away: pinos, awaySeed: 8 },
-              { home: rangers, homeSeed: 2, away: northgate, awaySeed: 7 },
-              { home: united, homeSeed: 3, away: lakeview, awaySeed: 6 },
-              { home: norte, homeSeed: 4, away: sur, awaySeed: 5 },
+            title: "2 changes ready",
+            sub: SUB,
+            rows: [
+              { team: halcones, title: "Result", detail: "Halcones FC vs Unión Pinos", before: "Pending", after: "2-1" },
+              { team: halcones, title: "Group A table", detail: "Halcones FC", before: "2nd", after: "1st" },
             ],
+            apply: APPLY,
+            applied: APPLIED,
           },
         },
         {
-          id: "league_eligibility",
-          asker: "Referee",
-          question: "Is D. Morales eligible to play Sunday?",
-          steps: [{ doing: "Finding D. Morales's player card", done: "Found card VSL-0410" }, { doing: "Checking waiver and suspensions", done: "Waiver signed, no suspension" }],
-          answer: "Yes. D. Morales is registered, has a signed waiver and no suspension.",
-          card: { kind: "playerId", league: "Valley Sunday League", number: "#10", name: "D. Morales", team: rangers, status: "Eligible", idLabel: "Card ID", id: "VSL-0410", photoLabel: "Player photo" },
+          id: "league_schedule",
+          chip: "Move a game",
+          question: "Move Sunday's 2pm game to 4pm.",
+          steps: [{ doing: "Finding a 4 PM slot on Sunday", done: "4 PM on Sunday is free" }, { doing: "Updating the schedule page", done: "Schedule page ready" }],
+          answer: "Here's the update: Sunday's game moves to 4:00 PM on your website.",
+          card: {
+            title: "2 changes ready",
+            sub: SUB,
+            rows: [
+              { icon: "calendar", title: "Schedule", detail: "Lakeview SC vs Northgate City", before: "2:00 PM", after: "4:00 PM" },
+              { icon: "website", title: "Website", detail: "Schedule page", before: "2:00 PM", after: "4:00 PM" },
+            ],
+            apply: APPLY,
+            applied: APPLIED,
+          },
         },
         {
-          id: "league_balances",
-          asker: "League admin",
-          question: "Which teams still owe registration?",
-          steps: [{ doing: "Checking team registrations", done: "Checked 8 teams" }, { doing: "Finding balances due", done: "2 balances due" }],
-          answer: "Two teams have a balance due.",
+          id: "league_standings",
+          chip: "Enter a league score",
+          question: "Rangers beat United 3-1.",
+          steps: [{ doing: "Recalculating standings", done: "Recalculated standings" }, { doing: "Updating the table on your website", done: "Table ready" }],
+          answer: "Here's the update: Eastside Rangers move up to 2nd.",
           card: {
-            kind: "balances",
-            title: "Registration",
-            teams: [
-              { team: lakeview, status: "Balance due" },
-              { team: pinos, status: "Balance due" },
+            title: "3 changes ready",
+            sub: SUB,
+            rows: [
+              { team: rangers, title: "Result", detail: "Rangers vs United", before: "Pending", after: "3-1" },
+              { team: rangers, title: "Standings", detail: "Eastside Rangers", before: "4th", after: "2nd" },
+              { team: united, title: "Standings", detail: "Valley United", before: "2nd", after: "3rd" },
             ],
-            action: "Send reminder",
-            actionDone: "Reminder sent",
+            apply: APPLY,
+            applied: APPLIED,
           },
         },
       ],

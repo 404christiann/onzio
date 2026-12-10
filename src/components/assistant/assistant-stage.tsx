@@ -5,13 +5,15 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import type { AssistantAudience, AssistantDictionary, AssistantQuestion } from "@/i18n/assistant";
 import { trackPostHogOnly } from "@/lib/tracking/browser";
 import { assistantQuestion } from "@/lib/tracking/posthog-only";
-import { Card } from "./cards";
+import { ChangeCard } from "./cards";
 import { AssistantIcon } from "./icons";
-import { STAGE, useAssistantChat, type Turn } from "./use-assistant-chat";
+import { MASCOT_MS, STAGE, useAssistantChat, type Turn } from "./use-assistant-chat";
 import s from "./assistant.module.css";
 
-/** One question and its answer, as far as it has got. */
-function TurnView({ turn, q, thinking }: { turn: Turn; q: AssistantQuestion; thinking: string }) {
+const SPRITE = { frames: 80, columns: 10 };
+
+/** One request and its answer, as far as it has got. */
+function TurnView({ turn, q, thinking, cancel }: { turn: Turn; q: AssistantQuestion; thinking: string; cancel: string }) {
   const { stage } = turn;
   const words = q.answer.split(" ");
   const step = (index: 0 | 1, shownAt: number, doneAt: number) => stage >= shownAt ? (
@@ -23,18 +25,18 @@ function TurnView({ turn, q, thinking }: { turn: Turn; q: AssistantQuestion; thi
 
   return (
     <div className={s.turn} data-instant={turn.instant || undefined}>
-      <div className={s.ask}><p className={s.asker}>{q.asker}</p><p className={s.user}>{q.question}</p></div>
+      <p className={s.user}>{q.question}</p>
       {stage === STAGE.thinking ? <p className={s.thinking} aria-hidden="true"><span className={s.shimmer}>{thinking}</span></p> : null}
       {stage >= STAGE.step1 ? <div className={s.steps}>{step(0, STAGE.step1, STAGE.step1Done)}{step(1, STAGE.step2, STAGE.step2Done)}</div> : null}
       {stage >= STAGE.reply ? (
         <>
           <p className="sr-only">{q.answer}</p>
-          <p className={s.reply} aria-hidden="true" style={{ "--per": `${Math.round(367 / words.length)}ms` } as CSSProperties}>
+          <p className={s.reply} aria-hidden="true" style={{ "--per": `${Math.round(217 / words.length)}ms` } as CSSProperties}>
             {words.map((word, index) => <span key={index}><span className={s.word} style={{ "--i": index } as CSSProperties}>{word}</span>{" "}</span>)}
           </p>
         </>
       ) : null}
-      {stage >= STAGE.card ? <Card card={q.card} /> : null}
+      {stage >= STAGE.card ? <ChangeCard card={q.card} cancel={cancel} /> : null}
       {stage >= STAGE.actions ? (
         <p className={s.actions} aria-hidden="true"><AssistantIcon name="copy" size={18} /><AssistantIcon name="thumbUp" size={18} /><AssistantIcon name="thumbDown" size={18} /><AssistantIcon name="refresh" size={18} /></p>
       ) : null}
@@ -50,13 +52,29 @@ function TurnView({ turn, q, thinking }: { turn: Turn; q: AssistantQuestion; thi
  * Teams | Leagues switch shows (the homepage).
  */
 export function AssistantStage({ dict, locked }: { dict: AssistantDictionary; locked?: AssistantAudience }) {
-  const { audience, setAudience, turns, draft, started, mascot, ask, reset, rootRef } = useAssistantChat(
+  const { audience, setAudience, turns, draft, started, mascot, badge, ask, reset, rootRef } = useAssistantChat(
     locked ?? "team",
     (which, id) => dict.scripts[which].questions.find(q => q.id === id)?.question ?? "",
     which => dict.scripts[which].questions[0].id,
   );
   const script = dict.scripts[audience];
   const log = useRef<HTMLDivElement>(null);
+  const sprite = useRef<HTMLImageElement>(null);
+
+  // The mascot's performance is 80 frames of the reel, 10 to a row, stepped at 30 a second on transform alone.
+  useEffect(() => {
+    const strip = sprite.current;
+    if (mascot !== "playing" || !strip) return;
+    const start = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const frame = Math.min(SPRITE.frames - 1, Math.floor(((now - start) / MASCOT_MS) * SPRITE.frames));
+      strip.style.transform = `translate(${-(frame % SPRITE.columns) * 10}%, ${-Math.floor(frame / SPRITE.columns) * 12.5}%)`;
+      if (frame < SPRITE.frames - 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(raf); strip.style.transform = ""; };
+  }, [mascot]);
 
   // The thread follows its newest content inside its own box. The page never scrolls.
   useEffect(() => {
@@ -81,19 +99,18 @@ export function AssistantStage({ dict, locked }: { dict: AssistantDictionary; lo
           <button type="button" className={s.startOver} onClick={reset} disabled={!started && !draft}><AssistantIcon name="refresh" size={20} /><span>{dict.startOver}</span></button>
         </div>
 
-        <div className={s.mascot} data-mode={mascot} aria-hidden="true">
-          <span className={s.mascotBody}>
-            <Image src="/images/assistant/mascot.png" alt="" width={120} height={120} />
-            <Image className={s.happy} src="/images/assistant/mascot-happy.png" alt="" width={120} height={120} loading="lazy" />
-          </span>
-          <span className={s.badge}><AssistantIcon name="check" size={12} /></span>
+        <div className={s.mascot} data-mode={mascot} data-badge={badge || undefined} aria-hidden="true">
+          <Image className={s.rest} src="/images/assistant/mascot.webp" alt="" width={186} height={186} />
+          {/* eslint-disable-next-line @next/next/no-img-element -- a sprite sheet stepped by transform; next/image would resize and re-encode it */}
+          <span className={s.sprite}><img ref={sprite} src="/images/assistant/mascot-working.webp" alt="" width={640} height={512} loading="lazy" decoding="async" /></span>
+          <span className={s.badge}><AssistantIcon name="check" size={11} /></span>
         </div>
         <p className={s.greeting} aria-hidden={started || undefined}>{dict.greeting}</p>
 
         <div className={s.thread} ref={log} role="log" aria-live="polite" aria-label={`${dict.title}, ${script.name}`} tabIndex={0}>
           {turns.map(turn => {
             const q = script.questions.find(question => question.id === turn.questionId);
-            return q ? <TurnView key={turn.key} turn={turn} q={q} thinking={dict.thinking} /> : null;
+            return q ? <TurnView key={turn.key} turn={turn} q={q} thinking={dict.thinking} cancel={dict.cancel} /> : null;
           })}
         </div>
 
@@ -107,7 +124,7 @@ export function AssistantStage({ dict, locked }: { dict: AssistantDictionary; lo
           <div className={s.chips} role="group" aria-label={dict.chipsLabel}>
             {script.questions.map(q => (
               <button type="button" className={s.chip} key={q.id} onClick={() => { trackPostHogOnly(assistantQuestion(audience, q.id)); ask(q.id); }}>
-                {q.question}
+                <span>{q.chip}</span>
               </button>
             ))}
           </div>

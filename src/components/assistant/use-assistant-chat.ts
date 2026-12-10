@@ -11,14 +11,19 @@ import type { AssistantAudience } from "@/i18n/assistant";
 export const STAGE = { sent: 0, thinking: 1, step1: 2, step2: 3, step1Done: 4, step2Done: 5, reply: 6, card: 7, actions: 8 } as const;
 
 export type Turn = { key: number; questionId: string; stage: number; instant: boolean };
-export type MascotMode = "idle" | "working" | "success";
+/** "playing" runs the reel's own performance: the working roll with its ribbons, then the success hop. */
+export type MascotMode = "idle" | "playing";
 
-// The League Sites reel's beat 5, in milliseconds after the message is sent.
+// The League Sites reel's beat 5 (planBeat5 in its mascotBeat5.ts), in milliseconds after the message is sent:
+// Thinking 30 frames in, the two steps, the reply over 13 frames, the card 90 frames in.
 const AFTER_SEND: Array<[number, number]> = [
-  [250, STAGE.thinking], [417, STAGE.step1], [583, STAGE.step2], [650, STAGE.step1Done], [817, STAGE.step2Done], [850, STAGE.reply], [1250, STAGE.card], [1383, STAGE.actions],
+  [500, STAGE.thinking], [650, STAGE.step1], [850, STAGE.step2], [917, STAGE.step1Done], [1217, STAGE.step2Done], [1250, STAGE.reply], [1500, STAGE.card], [1633, STAGE.actions],
 ];
-const CARD_AT = 1250;
-const SUCCESS_MS = 1500;
+// The mascot's performance starts 26 frames after the send, as its flight lands, and runs 160 frames: it works until the
+// card arrives, hops, and settles. The check badge pops as the hop takes off.
+export const MASCOT_START = 433;
+export const MASCOT_MS = 2667;
+const BADGE_AT = 1800;
 const TYPE_MS = 40;
 
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -35,6 +40,7 @@ export function useAssistantChat(initial: AssistantAudience, questionText: (audi
   const [draft, setDraft] = useState("");
   const [started, setStarted] = useState(false);
   const [mascot, setMascot] = useState<MascotMode>("idle");
+  const [badge, setBadge] = useState(false);
   const timers = useRef<number[]>([]);
   const nextKey = useRef(0);
   const current = useRef(initial);
@@ -56,6 +62,7 @@ export function useAssistantChat(initial: AssistantAudience, questionText: (audi
       ...(unsent ? [{ ...unsent, stage: STAGE.actions, instant: true }] : []),
     ];
     setMascot("idle");
+    setBadge(false);
 
     if (reducedMotion()) {
       setDraft("");
@@ -73,9 +80,9 @@ export function useAssistantChat(initial: AssistantAudience, questionText: (audi
       setStarted(true);
       setTurns(previous => [...previous, { key, questionId, stage: STAGE.sent, instant: false }]);
       for (const [ms, stage] of AFTER_SEND) later(ms, () => setTurns(previous => previous.map(turn => (turn.key === key ? { ...turn, stage } : turn))));
-      later(400, () => setMascot("working"));
-      later(CARD_AT, () => setMascot("success"));
-      later(CARD_AT + SUCCESS_MS, () => setMascot("idle"));
+      later(MASCOT_START, () => setMascot("playing"));
+      later(BADGE_AT, () => setBadge(true));
+      later(MASCOT_START + MASCOT_MS, () => setMascot("idle"));
     };
 
     const text = questionText(current.current, questionId);
@@ -96,6 +103,7 @@ export function useAssistantChat(initial: AssistantAudience, questionText: (audi
     setDraft("");
     setStarted(false);
     setMascot("idle");
+    setBadge(false);
   }, []);
 
   const setAudience = useCallback((next: AssistantAudience) => {
@@ -119,5 +127,5 @@ export function useAssistantChat(initial: AssistantAudience, questionText: (audi
     // eslint-disable-next-line react-hooks/exhaustive-deps -- set up once
   }, []);
 
-  return { audience, setAudience, turns, draft, started, mascot, ask, reset, rootRef };
+  return { audience, setAudience, turns, draft, started, mascot, badge, ask, reset, rootRef };
 }

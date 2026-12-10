@@ -1,5 +1,7 @@
 # Crest credits
 
+Copied from the League Sites reel project. The marketing site uses three of these crests (Eastside Rangers, Valley United, Halcones FC); the other entries are kept for reference.
+
 The 8 club crests and the league logo in this folder are fictional, made for an ad mock. Each one is assembled from the openly licensed parts below: recoloured, scaled and placed inside simple geometric outlines, with text set in OFL fonts converted to outlines.
 None of them uses material from any real club crest, sports team logo or competition mark. The source SVGs are kept in `refs/crest-parts/`.
 
