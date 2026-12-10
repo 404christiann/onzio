@@ -1,13 +1,6 @@
-import type { RoseCityProofCopy } from "../types.ts";
-
-/** The pages a Teams-page feature list can show an icon for. */
-export type TeamSiteItemKey = "homepage" | "roster" | "schedule" | "tickets" | "shop" | "news" | "sponsors";
-
-export type MatchDayItemKey = "next" | "kickoff" | "venue" | "tickets" | "results" | "summary";
-
 /**
- * Copy for the /teams page, in page order: hero, team site, match-day pages,
- * easy score posting, Rose City proof, the cross-link to leagues, the close.
+ * Copy for the /teams page, in page order: hero, what the website includes,
+ * posting a score (the admin tour) and the close.
  */
 export type TeamsDictionary = {
   meta: {
@@ -17,44 +10,27 @@ export type TeamsDictionary = {
   hero: {
     title: string;
     copy: string;
-    cta: string;
-    /** One line under the button. */
+    /** One line under the Book a call button. */
     note: string;
+    /** The line under the screenshots; the link to the Rose City site follows it. */
+    caption: string;
     desktopAlt: string;
     phoneAlt: string;
   };
-  teamSite: {
+  /** What the website includes: one row a page. */
+  features: {
     title: string;
-    intro: string;
-    items: Array<{ key: TeamSiteItemKey; title: string; text: string }>;
-    /** The closing cell of the grid. */
-    liveNote: string;
-  };
-  matchDay: {
-    title: string;
-    intro: string;
-    items: Array<{ key: MatchDayItemKey; title: string; text: string }>;
-    imageAlt: string;
+    items: Array<{ title: string; text: string }>;
   };
   scorePosting: {
     title: string;
     copy: string;
-    steps: string[];
-    stepsLabel: string;
-  };
-  /** The Rose City FC proof section: pass to RoseCityProof as `copy`. */
-  proof: RoseCityProofCopy;
-  leagues: {
-    title: string;
-    cta: string;
   };
   close: {
-    /** The call strip above the contact form. */
-    callLead: string;
-    callCopy: string;
-    cta: string;
-    /** The contact section's heading and intro; the form is the fallback to the call. */
-    contactTitle: string;
-    contactIntro: string;
+    /** The contact section's heading. */
+    title: string;
+    /** "Run a league?" and the text of the link to the Leagues page, under the form. */
+    leaguesPrompt: string;
+    leaguesLink: string;
   };
 };

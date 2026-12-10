@@ -43,8 +43,10 @@ export const es: Dictionary = {
     copy: "Un solo plan mensual, sin contrato. Todos los planes incluyen tu página web, el hosting, el portal de administración y las actualizaciones. Lo cotizamos en una llamada corta, según lo que necesite tu equipo o tu liga.",
   },
   adminTour: {
-    stageLabel: "Ilustración: el panel de administración de Onzio de Rose City FC junto a su sitio web público. {chapter}. Los nombres y las cifras son inventados.",
-    chaptersLabel: "Capítulos del recorrido por el panel de administración",
+    stageLabel: "Ilustración: el panel de administración de Onzio de Rose City FC junto a su sitio web público. Agregar un partido. Los nombres y las cifras son inventados.",
+    play: "Reproducir",
+    pause: "Pausar",
+    replay: "Repetir",
   },
   notFound: {
     title: "Página no encontrada",

@@ -33,7 +33,7 @@ export function HomeHero({ locale, dict, bookCall, opensInNewTab }: {
         <p className={styles.note}>{dict.note}</p>
         <p className={styles.proof}>
           {dict.proof.text}{" "}
-          <a href={ROSE_CITY_SITE_URL} target="_blank" rel="noopener noreferrer">{dict.proof.link}<span className="sr-only"> {opensInNewTab}</span></a>
+          <a className="inline-link" href={ROSE_CITY_SITE_URL} target="_blank" rel="noopener noreferrer">{dict.proof.link}<span className="sr-only"> {opensInNewTab}</span></a>
         </p>
         <div className={styles.paths}>
           {paths.map(path => (

@@ -25,4 +25,4 @@ export {
 export type { Locale, SitePath } from "./locales.ts";
 export type { LeaguesDictionary } from "./leagues/types.ts";
 export type { TeamsDictionary } from "./teams/types.ts";
-export type { Dictionary, RoseCityProofCopy } from "./types.ts";
+export type { Dictionary } from "./types.ts";

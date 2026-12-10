@@ -37,8 +37,10 @@ export const en: Dictionary = {
     copy: "One monthly plan, no contract. Every plan includes your website, hosting, the admin portal and updates. We quote it on a short call, based on what your team or league needs.",
   },
   adminTour: {
-    stageLabel: "Illustration: Rose City FC's Onzio admin next to its public website. {chapter}. Names and numbers are made up.",
-    chaptersLabel: "Admin tour chapters",
+    stageLabel: "Illustration: Rose City FC's Onzio admin next to its public website. Add a match. Names and numbers are made up.",
+    play: "Play",
+    pause: "Pause",
+    replay: "Replay",
   },
   notFound: {
     title: "Page not found",

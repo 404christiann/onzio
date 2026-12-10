@@ -9,40 +9,26 @@ const WIDTHS = [375, 768, 1024, 1280, 1440];
 
 // Pairs that must never intersect while both are visible.
 const PAIRS: [string, string][] = [
-  [".aw-screen[data-on] .pf-heading", ".aw-screen[data-on] .pf-open"],
-  [".aw-screen[data-on] .pf-heading", ".aw-screen[data-on] .pf-save-group"],
-  [".aw-screen[data-on] .pf-open", ".aw-screen[data-on] .pf-save-group"],
-  [".aw-screen[data-on] .pf-header", ".aw-screen[data-on] .ho-toolbar"],
-  [".aw-screen[data-on] .ho-toolbar", ".aw-screen[data-on] .ho-box"],
-  [".aw-screen[data-on] .ap-heading", ".aw-screen[data-on] .ap-actions"],
-  [".aw-screen[data-on] .ap-header", ".aw-screen[data-on] .tabs"],
-  [".aw-screen[data-on] .tabs", ".aw-screen[data-on] .acc"],
-  [".aw-screen[data-on] .ap-header", ".aw-screen[data-on] .sm-list"],
-  [".aw-screen[data-on] .ap-header", ".aw-screen[data-on] .in-columns"],
-  [".aw-screen[data-on] .in-card", ".aw-screen[data-on] .mc-card"],
-  [".aw-screen[data-on] .in-numbers > div", ".aw-screen[data-on] .in-numbers > div"],
+  [".ap-heading", ".ap-actions"],
+  [".ap-header", ".sm-list"],
   [".ed-layer[data-open] .ed-header > *", ".ed-layer[data-open] .ed-header > *"],
   [".ed-layer[data-open] .ed-footer-bar > *", ".ed-layer[data-open] .ed-footer-bar > *"],
-  [".ed-layer[data-open] .ed-footer > *", ".ed-layer[data-open] .ed-footer > *"],
   [".ed-layer[data-open] .ck-stack > *", ".ed-layer[data-open] .ck-stack > *"],
-  [".ed-layer[data-open] .ck-row2 > *, .ed-layer[data-open] .ck-row3 > *", ".ed-layer[data-open] .ck-row2 > *, .ed-layer[data-open] .ck-row3 > *"],
+  [".ed-layer[data-open] .ck-row3 > *", ".ed-layer[data-open] .ck-row3 > *"],
   [".sm-list[data-added] .sm-new", ".sm-list[data-added] .sm-rest"],
   [".rs-schedule[data-added] .rs-sched-card", ".rs-schedule[data-added] .rs-sched-list"],
   [".at-admin", ".at-phone"],
-  [".at-fit", ".at-tabs"],
-  [".at-tab", ".at-tab"],
+  [".at-fit", ".at-control"],
 ];
 
 // Text that must fit its own box.
-const FITS = [".pf-title", ".ap-title", ".ed-title", ".ps-button", ".btn", ".ns-select", ".ed-done", ".ed-cancel", ".sb-item", ".sh-search", ".at-tab", ".in-title", ".mc-label"];
+const FITS = [".ap-title", ".ed-title", ".ps-button", ".btn", ".ns-select", ".ed-cancel", ".sb-item", ".sh-search", ".at-control"];
 
 // Popups that must stay inside a container.
 const INSIDE: [string, string][] = [
   [".ed-layer[data-open] .ed-popup", ".aw-shell"],
   [".cal[data-open]", ".ed-popup"],
-  [".menu[data-open]", ".aw"],
-  [".aw-screen[data-on] .pf-header", ".aw-content"],
-  [".aw-screen[data-on] .ap-header", ".aw-content"],
+  [".ap-header", ".aw-screen"],
 ];
 
 type Problem = string;
@@ -113,21 +99,17 @@ for (const width of WIDTHS) {
       Promise.all(document.getAnimations().filter(a => a.playState === "running" && a.effect?.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => undefined))),
       new Promise(resolve => setTimeout(resolve, 2000)),
     ]));
-    const chapters = await page.evaluate(() => (window as unknown as { __tour: { chapters: { duration: number; beats: { at: number; kind: string; target: string | null }[] }[] } }).__tour.chapters);
+    const beats = await page.evaluate(() => (window as unknown as { __tour: { beats: { at: number; kind: string; target: string | null }[] } }).__tour.beats);
     const start = await anchors(page);
     const problems: string[] = [];
-    for (let c = 0; c < chapters.length; c++) {
-      let lastMove: string | null = null;
-      const steps: { at: number; press: string | null }[] = [];
-      for (const beat of chapters[c].beats) {
-        if (beat.kind === "move") lastMove = beat.target;
-        steps.push({ at: beat.at + (beat.kind === "press" ? 30 : 1), press: beat.kind === "press" ? lastMove : null });
-      }
-      for (const step of steps) {
-        await page.evaluate(([chapter, ms]) => (window as unknown as { __tour: { seek(c: number, m: number): Promise<void> } }).__tour.seek(chapter, ms), [c, step.at]);
-        for (const p of await audit(page, step.press)) problems.push(`chapter ${c + 1} @${step.at}ms: ${p}`);
-        expect(await anchors(page), `page moved at chapter ${c + 1} @${step.at}ms`).toBe(start);
-      }
+    let lastMove: string | null = null;
+    for (const beat of beats) {
+      if (beat.kind === "move") lastMove = beat.target;
+      const press = beat.kind === "press";
+      const at = beat.at + (press ? 30 : 1);
+      await page.evaluate(ms => (window as unknown as { __tour: { seek(m: number): Promise<void> } }).__tour.seek(ms), at);
+      for (const p of await audit(page, press ? lastMove : null)) problems.push(`@${at}ms: ${p}`);
+      expect(await anchors(page), `page moved @${at}ms`).toBe(start);
     }
     expect([...new Set(problems)]).toEqual([]);
   });

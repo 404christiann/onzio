@@ -10,24 +10,6 @@ type PathCopy = {
   link: string;
 };
 
-/**
- * The Rose City FC proof section on the Teams page (RoseCityProof).
- */
-export type RoseCityProofCopy = {
-  title: string;
-  /** One line of facts, e.g. the team, its league and its city. */
-  meta: string;
-  body: string;
-  /** Text of the link to the Rose City site. */
-  siteCta: string;
-  /** Text of the link to the reel. */
-  reelCta: string;
-  /** Alt text for the desktop screenshot. */
-  desktopAlt: string;
-  /** Alt text for the phone screenshot. */
-  phoneAlt: string;
-};
-
 export type Dictionary = {
   /** This language's own name, shown on the other locale's language switch. */
   languageName: string;
@@ -61,10 +43,12 @@ export type Dictionary = {
     title: string;
     copy: string;
   };
+  /** The admin tour on the Teams page: the stage's description and its one button. */
   adminTour: {
-    /** Contains `{chapter}`, replaced by the current chapter's label. */
     stageLabel: string;
-    chaptersLabel: string;
+    play: string;
+    pause: string;
+    replay: string;
   };
   notFound: {
     title: string;
