@@ -22,6 +22,8 @@
   /* The site's color roles, by their short names here. The fill is --secondary, the same gray as the tokens' --muted,
      because globals.css reuses the name --muted for a text color. */
   --ink: hsl(var(--foreground)); --quiet: hsl(var(--muted-foreground)); --faint: hsl(var(--muted-foreground) / 0.7); --hair: hsl(var(--border)); --fill: hsl(var(--secondary)); --surface: hsl(var(--card));
+  /* Apply and the lit Send button are the reel's black, as in ChatGPT. Applied is the admin's Saved button: its green and its dark label. */
+  --black: #0d0d0f; --black-hover: #2a2b30; --saved: var(--ios-green); --saved-ink: hsl(144 82% 7%);
   display: flex; flex-direction: column; align-items: center; gap: 24px;
 }
 .stage :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
@@ -157,12 +159,13 @@
 .cancel { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--hair); background: var(--surface); color: var(--ink); font-weight: 500; }
 .cancel::before { border-radius: calc(var(--radius-btn) - 1px); background: hsl(var(--accent)); }
 /* Apply is the card's one primary button. "Apply" and "Applied" share one cell, so the button is as wide as the longer
-   one from the start; pressing it fades the green and the new label in over the blue and the old one. */
-.apply { display: inline-grid; place-items: center; min-width: 96px; border: 0; background: hsl(var(--primary)); color: #fff; font-weight: 600; }
-.apply::before { background: hsl(var(--primary-hover)); }
-.apply::after { background: hsl(var(--success)); }
+   one from the start; pressing it fades the green and the new label in over the black and the old one. */
+.apply { display: inline-grid; place-items: center; min-width: 96px; border: 0; background: var(--black); color: #fff; font-weight: 600; }
+.apply::before { background: var(--black-hover); }
+.apply::after { background: var(--saved); }
 .face { display: inline-flex; grid-area: 1 / 1; align-items: center; gap: 8px; transition: opacity var(--dur-hover) var(--ease-out); }
 .face svg { flex: none; }
+.face[data-face="done"] { color: var(--saved-ink); }
 .face[data-face="done"], .apply[data-done] .face { opacity: 0; }
 .apply[data-done] .face[data-face="done"], .apply[data-done]::after { opacity: 1; }
 .cancel:active, .apply:active { transform: scale(0.97); }
@@ -176,17 +179,18 @@
 
 .footer { position: absolute; inset: auto 0 0; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; height: var(--footer-h); padding: 0 16px 16px; background: var(--surface); translate: 0 calc(-1 * var(--lift)); transition: translate 233ms var(--ease-out); }
 .panel[data-started] .footer { translate: 0 0; }
-/* The tools sit 6px inside the 12px field (5px of padding and the border), so their corners are 6px. */
-.composer { display: flex; align-items: center; gap: 4px; height: 56px; padding: 5px; border: 1px solid var(--hair); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-sm); }
-.tool { display: grid; flex: none; place-items: center; width: 36px; height: 44px; border-radius: var(--radius-xs); color: var(--quiet); }
+/* ChatGPT's composer: a pill with round tools. They sit 10px inside it (9px of padding and the border), and 18 + 10 is
+   the pill's 28, so the two curves are concentric. */
+.composer { display: flex; align-items: center; gap: 4px; height: 56px; padding: 9px; border: 1px solid var(--hair); border-radius: var(--radius-pill); background: var(--surface); box-shadow: var(--shadow-sm); }
+.tool { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-pill); color: var(--quiet); }
 /* The placeholder stays on one line. A typed question wraps to a second line inside the same box, so nothing already on screen moves. */
-.input { display: flex; flex: 1; align-items: center; min-width: 0; max-height: 40px; margin-inline: 4px; overflow: hidden; color: var(--ink); font-size: 16px; line-height: 24px; }
+.input { display: flex; flex: 1; align-items: center; min-width: 0; max-height: 40px; margin-inline: 8px 4px; overflow: hidden; color: var(--ink); font-size: 16px; line-height: 24px; }
 .placeholder { min-width: 0; overflow: hidden; color: var(--quiet); text-overflow: ellipsis; white-space: nowrap; }
 .draft { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; line-height: 20px; overflow-wrap: anywhere; }
 .draft::after { content: ""; display: inline-block; width: 2px; height: 20px; margin-left: 1px; background: var(--ink); vertical-align: -4px; }
 /* Send lights up when there is something to send. */
-.send { width: 44px; background: hsl(var(--accent)); color: hsl(var(--muted-foreground) / 0.5); }
-.send::before { background: var(--ink); transition-duration: 100ms; }
+.send { background: hsl(var(--accent)); color: hsl(var(--muted-foreground) / 0.5); }
+.send::before { background: var(--black); transition-duration: 100ms; }
 .send[data-on] { color: #fff; }
 .send[data-on]::before { opacity: 1; }
 
