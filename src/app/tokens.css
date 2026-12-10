@@ -103,7 +103,7 @@
   /* The marketing page's own motion; the --motion-* values above are the admin's. */
   --site-press: 160ms; /* a press to scale(0.97), with --ease-out */
   --site-hover: 150ms; /* link and button hover color, with ease */
-  --site-open: 200ms;  /* FAQ open and close, the nav indicator, with --ease-out */
+  --site-open: 200ms;  /* FAQ open and close, with --ease-out */
 }
 
 @media (max-width: 640px) {

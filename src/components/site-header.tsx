@@ -44,6 +44,8 @@ export function SiteHeader({ dict, locale, path, switchHref, switchLabel, switch
   const isCurrentPage = (link: NavLink) => "page" in link && link.page === path;
   const isCurrentSection = (link: NavLink) => isHome && "section" in link && link.section === activeSection;
   const activeIndex = links.findIndex((link) => isCurrentPage(link) || isCurrentSection(link));
+  // While hidden, the indicator waits on the section link, so it fades in and out in place.
+  const indicatorIndex = activeIndex >= 0 ? activeIndex : links.findIndex((link) => "section" in link);
   const currentOf = (link: NavLink): "page" | "location" | undefined =>
     isCurrentPage(link) ? "page" : isCurrentSection(link) ? "location" : undefined;
   const hrefOf = (link: NavLink) => ("page" in link ? localePath(locale, link.page) : homeSectionHref(locale, path, link.section));
@@ -144,7 +146,7 @@ export function SiteHeader({ dict, locale, path, switchHref, switchLabel, switch
 
         <div
           className="nav-pill-links"
-          style={{ "--active-index": Math.max(activeIndex, 0), "--nav-link-count": links.length } as CSSProperties}
+          style={{ "--active-index": indicatorIndex, "--nav-link-count": links.length } as CSSProperties}
         >
           <span className={`nav-pill-indicator${activeIndex < 0 ? " is-hidden" : ""}`} aria-hidden="true" />
           {links.map((link) => (

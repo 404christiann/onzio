@@ -3,7 +3,8 @@ import { siteUrl } from "../lib/site-url.ts";
 import { alternateLanguages, localeUrl, type Locale } from "./locales.ts";
 import { getDictionary } from "./index.ts";
 
-export const viewport: Viewport = { themeColor: "#f5f7f4" };
+// The browser chrome takes the header's color.
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 type Inherited = Pick<ResolvedMetadata, "openGraph" | "twitter">;
 type ImageUrl = string | URL;
