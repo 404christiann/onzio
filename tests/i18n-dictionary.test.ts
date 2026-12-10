@@ -63,18 +63,16 @@ test("getDictionary returns each locale's dictionary", () => {
   assert.equal(getDictionary("es"), es);
 });
 
-test("the chrome copy exists in both locales: header links, book call, footer columns and privacy page", () => {
+test("the chrome copy exists in both locales: header links, book call, footer links and privacy page", () => {
   for (const dict of [en, es]) {
-    assert.deepEqual(Object.keys(dict.header.links), ["teams", "leagues", "pricing", "faq"]);
+    assert.deepEqual(Object.keys(dict.header.links), ["teams", "leagues", "pricing"]);
     for (const text of [
       dict.header.bookCall,
-      dict.footer.exploreHeading,
+      dict.footer.faq,
       dict.footer.contact,
-      dict.footer.seeItLiveHeading,
       dict.footer.roseCityFc,
       dict.footer.reel,
       dict.footer.opensInNewTab,
-      dict.footer.legalHeading,
       dict.footer.privacyChoices,
       dict.privacyChoices.metaTitle,
       dict.privacyChoices.title,
@@ -97,8 +95,8 @@ test("the chrome and privacy copy is translated", () => {
     ["header.bookCall", (d: typeof en) => d.header.bookCall],
     ["header.links.teams", (d: typeof en) => d.header.links.teams],
     ["header.links.leagues", (d: typeof en) => d.header.links.leagues],
-    ["footer.exploreHeading", (d: typeof en) => d.footer.exploreHeading],
-    ["footer.seeItLiveHeading", (d: typeof en) => d.footer.seeItLiveHeading],
+    ["footer.contact", (d: typeof en) => d.footer.contact],
+    ["footer.roseCityFc", (d: typeof en) => d.footer.roseCityFc],
     ["footer.reel", (d: typeof en) => d.footer.reel],
     ["privacyChoices.title", (d: typeof en) => d.privacyChoices.title],
     ["privacyChoices.intro", (d: typeof en) => d.privacyChoices.intro],
