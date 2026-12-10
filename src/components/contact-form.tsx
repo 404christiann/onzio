@@ -78,7 +78,7 @@ export function ContactForm({ dict, lang, defaultInterest }: {
   if (status === "success") {
     return (
       <div className="contact-form contact-success" role="status" aria-live="polite">
-        <h3>{dict.successTitle}</h3>
+        <h3 className="section-title">{dict.successTitle}</h3>
         <p>{dict.successText}</p>
       </div>
     );
@@ -126,13 +126,12 @@ export function ContactForm({ dict, lang, defaultInterest }: {
         <input type="text" name="companyWebsite" tabIndex={-1} autoComplete="off" />
       </label>
 
-      {status === "error" && <p className="form-error" role="alert">{errorMessage}</p>}
-
       {/* Both labels share one cell, so the button never changes width; they cross-fade. */}
       <button className="button button-primary form-submit" type="submit" disabled={status === "sending"} data-state={status === "sending" ? "sending" : "idle"}>
         <span className="form-submit-label" aria-hidden={status === "sending"}>{dict.submit}</span>
         <span className="form-submit-label" aria-hidden={status !== "sending"}><span className="form-submit-ring" />{dict.sending}</span>
       </button>
+      {status === "error" && <p className="form-error" role="alert">{errorMessage}</p>}
       <p className="form-consent">{dict.consent}</p>
     </form>
   );

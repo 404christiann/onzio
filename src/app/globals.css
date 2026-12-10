@@ -92,7 +92,7 @@ svg { flex: none; }
 .form-grid label:last-child { grid-column: 1 / -1; }
 .form-grid label > span:not(.form-control) { font-size: var(--text-sm); font-weight: 500; line-height: 20px; }
 .form-control { position: relative; display: block; min-width: 0; }
-.form-control input { width: 100%; min-height: 44px; min-width: 0; padding: 10px 14px; border: 1px solid hsl(var(--input)); border-radius: var(--radius-xl); color: var(--ink); background: #fff; font-size: var(--text-base); transition: border-color 150ms ease, box-shadow 150ms ease; }
+.form-control input { width: 100%; min-height: 44px; min-width: 0; padding: 10px 14px; border: 1px solid hsl(var(--input)); border-radius: var(--radius-xl); color: var(--ink); background: #fff; font-size: var(--text-base); }
 .form-control input::placeholder { color: hsl(var(--muted-foreground) / 0.7); }
 .form-control input:focus { outline: none; border-color: hsl(var(--ring)); box-shadow: 0 0 0 3px hsl(var(--ring) / 0.15); }
 .form-control input:user-invalid { border-color: hsl(var(--destructive) / 0.6); }
@@ -103,14 +103,14 @@ svg { flex: none; }
 .form-topic-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .form-topic { position: relative; display: grid; min-width: 0; cursor: pointer; }
 .form-topic > input { position: absolute; z-index: 1; top: 50%; right: 14px; width: 16px; height: 16px; margin: 0; transform: translateY(-50%); accent-color: hsl(var(--primary)); cursor: pointer; }
-.form-topic-content { display: flex; align-items: center; min-height: 56px; padding: 12px 40px 12px 14px; border: 1px solid hsl(var(--border)); border-radius: var(--radius-xl); background: #fff; font-size: var(--text-sm); font-weight: 500; line-height: 1.4; transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease, transform 160ms var(--ease-out); }
-.form-topic:active .form-topic-content { transform: scale(0.98); }
+.form-topic-content { display: flex; align-items: center; min-height: 56px; padding: 12px 40px 12px 14px; border: 1px solid hsl(var(--border)); border-radius: var(--radius-xl); background: #fff; font-size: var(--text-sm); font-weight: 500; line-height: 1.4; transition: border-color var(--site-hover) ease, transform var(--site-press) var(--ease-out); }
+.form-topic:active .form-topic-content { transform: scale(0.97); }
 .form-topic > input:checked + .form-topic-content { border-color: hsl(var(--primary) / 0.5); background: hsl(var(--primary) / 0.06); box-shadow: inset 0 0 0 1px hsl(var(--primary) / 0.5); }
 .form-topic > input:focus-visible { outline: none; }
 .form-topic > input:focus-visible + .form-topic-content { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
 .form-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 
-/* An error arrives where the button is, faded in rather than popped. */
+/* An error arrives under the button, so the button never moves; it fades in rather than pops. */
 .form-error { margin: 16px 0 0; padding: 12px 14px; border: 1px solid hsl(var(--destructive) / 0.3); border-radius: var(--radius-lg); color: hsl(var(--destructive)); background: hsl(var(--destructive) / 0.08); font-size: var(--text-sm); line-height: 1.5; transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); }
 @starting-style { .form-error { opacity: 0; transform: translateY(-4px); } }
 
@@ -125,18 +125,16 @@ svg { flex: none; }
 /* The ring only spins while the form is sending, so nothing animates on an idle page. */
 .form-submit[data-state="sending"] .form-submit-ring { animation: form-spin 700ms linear infinite; }
 @keyframes form-spin { to { transform: rotate(360deg); } }
-.form-consent { margin: 12px 0 0; color: var(--muted); font-size: var(--text-xs); line-height: 16px; text-align: center; }
+.form-consent { margin: 12px 0 0; color: var(--muted); font-size: var(--text-sm); line-height: 20px; text-align: center; }
 
 /* Success replaces the form with a short fade and rise. */
 .contact-success { display: flex; min-height: 360px; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out); }
 @starting-style { .contact-success { opacity: 0; transform: translateY(8px); } }
-.contact-success h3 { margin: 0; font-family: var(--font-ui); font-size: 28px; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
 .contact-success > p { max-width: 390px; margin: 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.6; }
 
 @media (max-width: 700px) {
   .form-grid { grid-template-columns: 1fr; gap: 18px; }
   .form-topic-grid { grid-template-columns: 1fr; gap: 9px; }
-  .contact-success h3 { font-size: 24px; }
 }
 
 .site-footer { border-top: 1px solid var(--line); color: var(--muted); background: var(--white); }
@@ -188,10 +186,12 @@ svg { flex: none; }
   .nav-actions .button { padding-inline: 12px; font-size: 12px; white-space: nowrap; }
 }
 
+/* Reduced motion: nothing moves or scales; opacity and color changes stay. The tour shows stills (admin-tour.tsx). */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .button:active, .nav-pill-links a:active, .nav-toggle:active, .form-topic:active .form-topic-content, .form-submit:active:not(:disabled) { transform: none; }
   .form-submit-label[aria-hidden="true"], .form-error, .contact-success { transform: none; }
-  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  @starting-style { .form-error, .contact-success { transform: none; } }
 }
 
 @media (hover: hover) and (pointer: fine) {

@@ -8,6 +8,11 @@
 .item summary::-webkit-details-marker { display: none; }
 .item summary::after { flex: none; width: 8px; height: 8px; margin-inline: 4px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); content: ""; transform: translateY(-2px) rotate(45deg); transition: transform var(--site-open) var(--ease-out); }
 .item[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+.item summary:active { color: var(--ink-soft); }
 .item p { max-width: var(--measure); margin: 0; padding-bottom: 24px; color: var(--ink-soft); font-size: var(--text-body); line-height: var(--leading-body); text-wrap: pretty; }
 .item::details-content { opacity: 0; transition: opacity var(--site-open) var(--ease-out), content-visibility var(--site-open) allow-discrete; }
 .item[open]::details-content { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .item summary::after { transition: none; }
+}
