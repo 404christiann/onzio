@@ -29,7 +29,7 @@
 * { box-sizing: border-box; }
 /* -webkit-tap-highlight-color: every tappable element below has its own :active state instead of the browser's gray flash. */
 html { scroll-behavior: smooth; scroll-padding-top: 104px; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
-body { margin: 0; color: var(--ink); background: var(--paper); font-family: var(--font-ui); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+body { margin: 0; color: var(--ink); background: var(--paper); font-family: var(--font-ui); overflow-wrap: break-word; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
 body::selection { color: var(--green-deep); background: hsl(var(--primary) / 0.18); }
 /* The tour cursor moves off-screen and must not widen the page on phones. */
 main { overflow-x: clip; }
@@ -47,7 +47,7 @@ svg { flex: none; }
 .nav { min-height: 72px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 20px; }
 .wordmark { position: relative; width: 104px; height: 34px; display: block; overflow: hidden; flex: none; }
 .wordmark-image { position: absolute; top: 50%; left: 50%; width: 144px; height: 144px; max-width: none; transform: translate(-50%, -50%); }
-.nav-pill-links { position: relative; width: clamp(285px, calc(100vw - 560px), 345px); display: grid; grid-template-columns: repeat(var(--nav-link-count), minmax(0, 1fr)); padding: 4px; border-radius: var(--radius-xl); color: hsl(var(--secondary-foreground)); background: hsl(var(--secondary)); isolation: isolate; }
+.nav-pill-links { position: relative; width: max-content; min-width: clamp(285px, calc(100vw - 560px), 345px); display: grid; grid-template-columns: repeat(var(--nav-link-count), 1fr); padding: 4px; border-radius: var(--radius-xl); color: hsl(var(--secondary-foreground)); background: hsl(var(--secondary)); isolation: isolate; }
 .nav-pill-links a:active { transform: scale(.97); }
 .nav-pill-links a { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 36px; padding-inline: 12px; border-radius: var(--radius-lg); font-size: var(--text-sm); font-weight: var(--font-ui-weight); white-space: nowrap; transition: color var(--site-hover) ease, transform var(--site-press) var(--ease-out); letter-spacing: var(--font-control-tracking); }
 .nav-pill-links a[aria-current="location"], .nav-pill-links a[aria-current="page"] { color: var(--ink); }
@@ -138,17 +138,18 @@ svg { flex: none; }
 }
 
 .site-footer { border-top: 1px solid var(--line); color: var(--muted); background: var(--white); }
-.footer-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding-block: 24px; font-size: var(--text-sm); line-height: 20px; }
-.footer-brand { position: relative; width: 88px; height: 30px; display: block; overflow: hidden; flex: none; }
+.footer-inner { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 24px; padding-block: 24px; font-size: var(--text-sm); line-height: 20px; }
+.footer-brand { position: relative; width: 88px; height: 30px; display: block; margin-top: 7px; overflow: hidden; flex: none; }
 .footer-brand img { position: absolute; top: 50%; left: 50%; width: 122px; height: 122px; max-width: none; transform: translate(-50%,-50%); }
-.footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin: 0; padding: 0; list-style: none; }
+.footer-links { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 0 16px; min-width: 0; margin: 0; padding: 0; list-style: none; }
 .footer-links a { display: inline-flex; align-items: center; min-height: 44px; transition: color var(--site-hover) ease; }
 .footer-links a:active { color: var(--ink); }
-.footer-copyright { margin: 0 0 0 auto; white-space: nowrap; }
+.footer-copyright { margin: 0; padding-block: 12px; white-space: nowrap; }
 /* Below the full shell width the row cannot hold everything, so it stacks: logo, links, copyright. */
 @media (max-width: 1227px) {
+  .footer-brand { margin-top: 0; }
   .footer-links { flex-basis: 100%; }
-  .footer-copyright { margin-left: 0; }
+  .footer-copyright { padding-block: 0; }
 }
 
 .legal-page { max-width: 720px; padding-block: 64px 96px; }
@@ -168,6 +169,8 @@ svg { flex: none; }
   html { scroll-padding-top: 88px; }
   .nav { min-height: 72px; display: flex; justify-content: space-between; gap: 12px; }
   .nav-pill-links { display: none; }
+  .nav-actions { min-width: 0; flex-shrink: 1; }
+  .nav-actions .button { min-width: 0; min-height: 44px; padding: 4px 15px; flex-shrink: 1; line-height: 1.2; text-align: center; white-space: normal; }
   .nav-toggle { display: grid; }
   .nav-actions .lang-switch { display: none; }
 }
@@ -179,11 +182,10 @@ svg { flex: none; }
   .nav-mobile-menu { top: 74px; }
   .wordmark { width: 91px; }
   .wordmark-image { width: 128px; height: 128px; }
-  .nav-actions .button { min-height: 44px; padding-inline: 15px; }
 }
 
 @media (max-width: 360px) {
-  .nav-actions .button { padding-inline: 12px; font-size: 12px; white-space: nowrap; }
+  .nav-actions .button { padding-inline: 10px; font-size: 12px; }
 }
 
 /* Reduced motion: nothing moves or scales; opacity and color changes stay. The tour shows stills (admin-tour.tsx). */
